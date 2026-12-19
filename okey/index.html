@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Okey · Aile Oyun Salonu</title>
 <meta name="description" content="Ailece canlı Okey. 4 kişi; eksik kalırsa bilgisayar oyuncusu.">
@@ -23,12 +24,28 @@
 <style>
 :root{--bg1:#2c5a4c;--bg2:#234a3f;--bg3:#1b3a32;--acc:#7a5333;--accsh:#4e341f}
 .gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-right:108px;flex-wrap:wrap}
-.opps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
-.opp{background:rgba(255,255,255,.14);color:#fff;border-radius:14px;padding:6px;text-align:center;border:3px solid transparent;font-size:13px}
-.opp.cur{border-color:var(--y);background:rgba(242,198,109,.22)}
-.opp .nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.opp .row2{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:4px;font-weight:800}
-.table{background:var(--noise),radial-gradient(ellipse at 50% 35%,#3a8a6a,#245f4a 70%,#184634);background-blend-mode:soft-light,normal;border:8px solid #8a5f38;border-radius:24px;padding:12px;display:flex;justify-content:space-around;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:inset 0 0 30px rgba(0,0,0,.15),0 8px 22px rgba(20,40,40,.22);color:#fff;font-weight:800;text-align:center}
+.otable{position:relative;margin:6px 0 0;border:14px solid transparent;border-radius:30px;background-image:var(--noise),radial-gradient(ellipse at 50% 45%,#3f936f,#2a6d53 55%,#1a4838 100%),var(--wood);background-origin:padding-box,padding-box,border-box;background-clip:padding-box,padding-box,border-box;background-blend-mode:soft-light,normal,normal;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 0 70px rgba(0,0,0,.45),0 0 0 2px #3e2a18,0 16px 30px rgba(0,0,0,.42);display:grid;grid-template-columns:70px 1fr 70px;grid-template-rows:auto minmax(150px,1fr) auto;grid-template-areas:"tl top tr" "left mid right" "bl bot br";padding:8px 6px 26px;gap:6px;color:#fff}
+.seat{display:grid;justify-items:center;align-content:center;gap:5px;min-width:0;width:100%;justify-self:stretch}
+.seat.top{grid-area:top}.seat.left{grid-area:left}.seat.right{grid-area:right}
+.nmchip{max-width:100%;min-width:0;background:rgba(0,0,0,.34);border:2px solid transparent;border-radius:999px;padding:3px 9px;font:800 12px/1.2 Outfit,Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.nmchip small{display:block;font-size:10px;font-weight:700;opacity:.8}
+.seat.left .nmchip,.seat.right .nmchip{padding:3px 5px;font-size:11px;border-radius:10px;white-space:normal;word-break:break-word}
+.seat.cur .nmchip{border-color:var(--y);background:rgba(233,201,111,.28);box-shadow:0 0 14px rgba(233,201,111,.65)}
+.mrack{display:flex;gap:1px;padding:3px 4px;border-radius:5px;background:var(--noise),var(--wood);background-blend-mode:soft-light,normal;box-shadow:0 2px 0 rgba(255,255,255,.2) inset,0 4px 0 #3e2a18,0 7px 10px rgba(0,0,0,.4)}
+.mrack i{display:block;width:7px;height:12px;border-radius:2px;background:linear-gradient(#fffdf6,#e9ddc2);box-shadow:0 1px 0 #b99f72}
+.seat.left .mrack,.seat.right .mrack{flex-direction:column;padding:4px 3px}
+.seat.left .mrack i,.seat.right .mrack i{width:12px;height:6px}
+.mid{grid-area:mid;display:flex;align-items:center;justify-content:center;gap:clamp(14px,6vw,34px)}
+.mid .lbl,.dsc .lbl{font:800 11px Outfit,Nunito,sans-serif;opacity:.85;text-align:center;white-space:nowrap}
+.gosw{display:grid;justify-items:center;gap:4px}
+.gosw .tile{transform:rotate(-6deg)}
+.dsc{display:grid;justify-items:center;align-content:end;gap:3px}
+.dsc.tl{grid-area:tl;align-content:start}.dsc.tr{grid-area:tr;align-content:start}.dsc.bl{grid-area:bl}.dsc.br{grid-area:br}
+.dslot{width:42px;min-height:60px;border-radius:8px;border:2px dashed rgba(255,255,255,.2);display:grid;place-items:center}
+.dslot:has(.tile){border-color:transparent}
+.dslot .tile{width:42px;font-size:20px;box-shadow:0 1px 0 #fff inset,0 3px 0 #d6c29c,0 5px 0 #b99f72,3px 7px 0 #e8dcc0,3px 9px 0 #b99f72,0 12px 14px rgba(0,0,0,.4)}
+.dsc.tl .tile{transform:rotate(8deg)}.dsc.tr .tile{transform:rotate(-7deg)}.dsc.bl .tile{transform:rotate(-5deg)}.dsc.br .tile{transform:rotate(6deg)}
+#g-left{cursor:pointer}
 .slotbox{display:grid;justify-items:center;gap:4px;font-size:13px}
 .pilebtn{width:52px;height:72px;border-radius:9px;background:linear-gradient(#fffef8,#efe3c9);border:0;box-shadow:0 3px 0 #d4c09a,0 6px 0 #b89d70,3px 9px 0 #a88c60,6px 12px 0 #977c52,0 14px 18px rgba(0,0,0,.35);color:#7a5333;font:800 18px Outfit,Nunito,sans-serif}
 .pilebtn.can,.tile.can{animation:glow 1.2s ease-in-out infinite}
@@ -44,7 +61,7 @@
 .tile.ghost{position:fixed;z-index:90;pointer-events:none;transform:scale(1.15) rotate(-4deg);box-shadow:0 3px 0 #d6c29c,0 5px 0 #b99f72,0 22px 30px rgba(0,0,0,.45);cursor:grabbing}
 .cell.hidden .tile{visibility:hidden}
 .cell.over{background:rgba(233,201,111,.55)!important;border-radius:7px}
-.rack{background:var(--noise),var(--wood);background-blend-mode:soft-light,normal;border-radius:16px;padding:10px 6px 10px;box-shadow:0 2px 0 rgba(255,255,255,.22) inset,0 10px 0 #4e341f,0 18px 30px rgba(0,0,0,.35);margin-top:14px}
+.rack{background:var(--noise),var(--wood);background-blend-mode:soft-light,normal;border-radius:16px;padding:10px 6px 10px;box-shadow:0 2px 0 rgba(255,255,255,.22) inset,0 10px 0 #4e341f,0 18px 30px rgba(0,0,0,.35);margin:-22px 4px 0;position:relative;z-index:2}
 .rrow{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;min-height:40px}
 .rrow+.rrow{margin-top:12px;padding-top:10px;border-top:4px solid rgba(0,0,0,.22);box-shadow:0 -2px 0 rgba(255,255,255,.12) inset}
 .cell{border-radius:6px;min-height:34px;display:block}
@@ -64,15 +81,21 @@
 <section class="scr" id="s-lobby"></section>
 <section class="scr" id="s-game">
   <div class="gtop"><span class="chip" id="g-info"></span><span class="chip" id="g-score"></span></div>
-  <div class="opps" id="g-opps"></div>
-  <div class="table">
-    <div class="slotbox"><span>Soldan al</span><div id="g-left" style="width:46px;min-height:64px"></div></div>
-    <div class="slotbox"><span>Ortadan çek</span><button class="pilebtn" id="g-pile"></button></div>
-    <div class="slotbox"><span>Gösterge</span><div id="g-gos" style="width:46px"></div><span id="g-okey" style="font-size:12px"></span></div>
-    <div class="slotbox"><span>Attığın</span><div id="g-mydisc" style="width:46px;min-height:64px"></div></div>
-  </div>
   <div class="msg" id="g-msg"></div>
   <div class="timer" id="g-timer" style="display:none"><i></i></div>
+  <div class="otable">
+    <div class="dsc tl"><div class="dslot" id="g-dtl"></div></div>
+    <div class="seat top" id="st2"></div>
+    <div class="dsc tr"><div class="dslot" id="g-dtr"></div></div>
+    <div class="seat left" id="st3"></div>
+    <div class="mid">
+      <div class="gosw"><button class="pilebtn" id="g-pile" aria-label="Ortadan çek"></button><span class="lbl">Ortadan çek</span></div>
+      <div class="gosw"><div id="g-gos" style="width:46px"></div><span class="lbl" id="g-okey"></span></div>
+    </div>
+    <div class="seat right" id="st1"></div>
+    <div class="dsc bl"><div class="dslot" id="g-left"></div><span class="lbl">Soldan al</span></div>
+    <div class="dsc br"><div class="dslot" id="g-mydisc"></div><span class="lbl">Attığın</span></div>
+  </div>
   <div class="rack" id="g-rack"><div class="rrow" id="r0"></div><div class="rrow" id="r1"></div></div>
   <div class="sorts"><button class="btn ghost sm" id="b-sseri">Seri diz</button><button class="btn ghost sm" id="b-scift">Çift diz</button></div>
   <div class="acts2"><button class="btn" id="b-throw">Seçili taşı at</button><button class="btn grn" id="b-finish">Bitir 🎉</button></div>
@@ -196,12 +219,14 @@ const nick=pid=>{const p=app.S.players.find(x=>x.pid===pid);return p?p.nick:'?'}
 function draw(){if(!drag)killGhost();const S=app.S,g=S&&S.g;if(!g)return;const pid=app.pid,hand=(app.P&&app.P.hand)||[],mine=g.turn===pid&&!g.result;syncRack(hand,g);
   const i=g.order.indexOf(pid),leftP=g.order[(i+3)%4];
   $('#g-info').textContent=`${g.handNo}. el · ortada ${g.pileN} taş`;$('#g-score').textContent=`Puanın: ${g.scores[pid]||0}`;
-  const opp=[g.order[(i+1)%4],g.order[(i+2)%4],g.order[(i+3)%4]],lbl=['Sağın','Karşın','Solun'];
-  $('#g-opps').innerHTML=opp.map((p,k)=>{const P=S.players.find(x=>x.pid===p)||{nick:'?'};return`<div class="opp${g.turn===p&&!g.result?' cur':''}"><div style="opacity:.8;font-size:11px">${lbl[k]}</div><div class="nm">${P.bot?'🤖 ':''}${esc(P.nick)}${!P.on&&!P.bot?' 💤':''}</div><div class="row2">${g.counts[p]} taş ${g.tops[p]?tileHTML(g.tops[p],g.ok,'mini'):''}</div><div style="font-size:11px;opacity:.85">${g.scores[p]||0} puan</div></div>`}).join('');
+  [1,2,3].forEach(k=>{const p=g.order[(i+k)%4],P=S.players.find(x=>x.pid===p)||{nick:'?'},el=$('#st'+k);el.classList.toggle('cur',g.turn===p&&!g.result);
+    const nm=String(P.nick).replace(/^Bilgisayar\s+/i,'');el.innerHTML=`<div class="nmchip" title="${esc(P.nick)}">${esc(nm)}<small>${!P.bot&&!P.on?'uykuda · ':''}${g.scores[p]||0} puan</small></div><div class="mrack">${'<i></i>'.repeat(Math.min(g.counts[p]||0,15))}</div>`});
+  $('#g-dtr').innerHTML=g.tops[g.order[(i+1)%4]]?tileHTML(g.tops[g.order[(i+1)%4]],g.ok,'big'):'';
+  $('#g-dtl').innerHTML=g.tops[g.order[(i+2)%4]]?tileHTML(g.tops[g.order[(i+2)%4]],g.ok,'big'):'';
   const canDraw=mine&&g.phase==='draw';
-  $('#g-left').innerHTML=g.tops[leftP]?tileHTML(g.tops[leftP],g.ok,'big'+(canDraw?' can':'')):'<span style="opacity:.6">boş</span>';
+  $('#g-left').innerHTML=g.tops[leftP]?tileHTML(g.tops[leftP],g.ok,'big'+(canDraw?' can':'')):'';
   const pb=$('#g-pile');pb.textContent=g.pileN;pb.classList.toggle('can',canDraw&&g.pileN>0);
-  $('#g-gos').innerHTML=tileHTML(g.gos,null,'big');$('#g-okey').innerHTML=`Okey: <b>${OK_CNAME[g.ok.c]} ${g.ok.n}</b>`;
+  $('#g-gos').innerHTML=tileHTML(g.gos,null,'big');$('#g-okey').innerHTML=`Gösterge<br>Okey: <b>${OK_CNAME[g.ok.c]} ${g.ok.n}</b>`;
   $('#g-mydisc').innerHTML=g.tops[pid]?tileHTML(g.tops[pid],g.ok,'big'):'';
   /* istaka */
   for(let r=0;r<2;r++){$('#r'+r).innerHTML=rack.slice(r*13,r*13+13).map((t,k)=>{const idx=r*13+k;return t?`<span class="cell" data-i="${idx}">${tileHTML(t,g.ok,t===sel?'sel':'')}</span>`:`<span class="cell empty${sel?' tgt':''}" data-i="${idx}"></span>`}).join('')}
