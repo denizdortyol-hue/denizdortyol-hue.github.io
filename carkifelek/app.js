@@ -18,7 +18,8 @@ const VOWELS='AEIİOÖUÜ'.split('');
 const CONS=ALPHA.filter(l=>!VOWELS.includes(l));
 const isL=c=>ALPHA.includes(c);
 const WHEEL=[500,'İFLAS',300,700,200,800,'PAS',400,1000,250,600,350,'İFLAS',500,300,900,200,'PAS',650,400,1500,300,450,750];
-const WCOL=['#e8452c','#111','#2f6fe0','#1fae6a','#f08c00','#9b3fd6','#fff','#0aa3b5','#d6336c','#5c7cfa','#2b8a3e','#e67700'];
+const WCOL=['#e07a5f','#6d9dc5','#81b29a','#f2b66d','#9c89b8','#5fa8a0','#e5989b','#7f8fd1','#90be6d','#d4a373','#c77dab','#60a5c9'];
+const lum=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return(.299*r+.587*g+.114*b)};
 const SEG=360/WHEEL.length;
 const TURN_MS=30000,CONS_MS=20000,SOLVE_MS=45000,SPIN_MS=4300,SOLVE_BONUS=500;
 
@@ -28,12 +29,12 @@ function normPuzzle(t){const s=up(clean(t,60)).replace(/[^A-ZÇĞİÖŞÜ' \-]/g
 /* ================= çark çizimi ================= */
 function wheelSVG(gid){const small=false;const R=200,parts=[];WHEEL.forEach((v,i)=>{const a0=(i*SEG-90-SEG/2)*Math.PI/180,a1=((i+1)*SEG-90-SEG/2)*Math.PI/180;
   const x0=R+R*Math.cos(a0),y0=R+R*Math.sin(a0),x1=R+R*Math.cos(a1),y1=R+R*Math.sin(a1);
-  const fill=v==='İFLAS'?'#111':v==='PAS'?'#fff':WCOL[i%WCOL.length];const tc=v==='PAS'?'#1d1a2e':'#fff';
-  parts.push(`<path d="M${R},${R} L${x0.toFixed(2)},${y0.toFixed(2)} A${R},${R} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${fill}" stroke="#ffc93c" stroke-width="2"/>`);
+  const fill=v==='İFLAS'?'#2f3150':v==='PAS'?'#fff6e4':WCOL[i%WCOL.length];const tc=v==='PAS'||(v!=='İFLAS'&&lum(fill)>165)?'#2b2d42':'#fff';
+  parts.push(`<path d="M${R},${R} L${x0.toFixed(2)},${y0.toFixed(2)} A${R},${R} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${fill}" stroke="#f2c66d" stroke-width="2"/>`);
   if(!small){const label=String(v);const fs=label.length>4?17:label.length>3?19:21;
    parts.push(`<g transform="rotate(${i*SEG} ${R} ${R})"><text x="${R}" y="34" text-anchor="middle" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="${fs}" fill="${tc}" transform="rotate(90 ${R} 34)" dominant-baseline="middle" style="letter-spacing:-.5px">${[...label].join('')}</text></g>`)}});
   const dots=Array.from({length:WHEEL.length},(_,i)=>{const a=(i*SEG-90-SEG/2)*Math.PI/180;return`<circle cx="${(R+(R-7)*Math.cos(a)).toFixed(1)}" cy="${(R+(R-7)*Math.sin(a)).toFixed(1)}" r="3.4" fill="#fff6d6"/>`}).join('');
-  return`<svg viewBox="-8 -8 416 416" aria-hidden="true"><circle cx="200" cy="200" r="206" fill="#8a5a00"/><circle cx="200" cy="200" r="203" fill="#ffc93c"/><g id="${gid}">${parts.join('')}${dots}</g></svg>`}
+  return`<svg viewBox="-8 -8 416 416" aria-hidden="true"><circle cx="200" cy="200" r="206" fill="#b58d45"/><circle cx="200" cy="200" r="203" fill="#f2c66d"/><g id="${gid}">${parts.join('')}${dots}</g></svg>`}
 /* text written along the radius: rotate so it reads outward */
 $('#heroWheel').innerHTML=wheelSVG('hw');$('#wheel').innerHTML=wheelSVG('wg');
 
@@ -122,7 +123,7 @@ class Host{
     if(m.t==='hello'){const nick=clean(m.nick,16);if(!nick)return;
       const same=st.players.find(x=>x.nick.toLocaleLowerCase('tr-TR')===nick.toLocaleLowerCase('tr-TR')&&x.pid!==m.pid);
       if(same&&same.on&&Date.now()-(this.seen[same.pid]||0)<20000){pub(topics.to(m.pid),{t:'err',msg:'Bu takma ad odada kullanılıyor. Başka bir ad dene.'});return}
-      if(same){same.pid=m.pid;same.on=true}else if(p){p.on=true;p.nick=nick}else{if(st.players.length>=12){pub(topics.to(m.pid),{t:'err',msg:'Oda dolu (en fazla 12 kişi).'});return}st.players.push({pid:m.pid,nick,score:0,round:0,on:true,pres:false})}
+      if(same){const o=same.pid;same.pid=m.pid;same.on=true;if(st.turn===o)st.turn=m.pid;if(st.author===o)st.author=m.pid;if(st.pz[o]){st.pz[m.pid]=st.pz[o];delete st.pz[o]}this.custom.forEach(x=>{if(x.author===o)x.author=m.pid});this.queue.forEach(x=>{if(x.author===o)x.author=m.pid})}else if(p){p.on=true;p.nick=nick}else{if(st.players.length>=12){pub(topics.to(m.pid),{t:'err',msg:'Oda dolu (en fazla 12 kişi).'});return}st.players.push({pid:m.pid,nick,score:0,round:0,on:true,pres:false})}
       this.seen[m.pid]=Date.now();this.publish();return}
     if(!p)return;this.seen[m.pid]=Date.now();
     if(m.t==='ping'){if(!p.on){p.on=true;this.publish()}return}
@@ -248,7 +249,7 @@ document.querySelectorAll('#l-rounds button,#l-vowel button').forEach(b=>b.addEv
 catsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.classList.toggle('on');if(!catsEl.querySelector('.on'))b.classList.add('on');sendSettings()});
 $('#l-timer').addEventListener('change',sendSettings);$('#l-pres').addEventListener('change',sendSettings);
 $('#b-start').addEventListener('click',()=>send('start'));
-$('#b-pz').addEventListener('click',()=>{const txt=normPuzzle($('#pz-text').value);if(!txt||!wrapRows(txt)){$('#e-pz').textContent='Kelimeler en fazla 12 harf olmalı ve tahtaya (4 satır) sığmalı.';return}$('#e-pz').textContent='';send('addpz',{text:txt,cat:$('#pz-cat').value});$('#pz-text').value=''});
+$('#b-pz').addEventListener('click',()=>{if(/[qwxQWX]/.test($('#pz-text').value)){$('#e-pz').textContent='Türkçede Q, W, X harfleri yok; bu harfleri kullanmadan yaz.';return}const txt=normPuzzle($('#pz-text').value);if(!txt||!wrapRows(txt)){$('#e-pz').textContent='Kelimeler en fazla 12 harf olmalı ve tahtaya (4 satır) sığmalı.';return}$('#e-pz').textContent='';send('addpz',{text:txt,cat:$('#pz-cat').value});$('#pz-text').value=''});
 $('#b-pzclr').addEventListener('click',()=>send('clrpz'));
 function pzInfo(m){if(!m.ok){$('#e-pz').textContent='Bu bulmaca tahtaya sığmıyor.';return}$('#pz-info').textContent=m.clr?'Bulmacaların silindi.':`Eklendi! Senin ${m.n} bulmacan sırada. Kimseye göstermedik 🤫`}
 function renderLobby(){const host=isHost(),s=S.settings;
@@ -264,7 +265,7 @@ function renderLobby(){const host=isHost(),s=S.settings;
   const pzn=Object.values(S.pz).reduce((a,b)=>a+b,0);
   $('#l-summary').textContent=`${s.rounds} bulmaca · sesli harf ${s.vowel} · ${s.timer?'süreli':'süresiz'} · ${s.cats.map(c=>PUZ_CATS[c]).join(', ')}${pzn?` · ailenin yazdığı ${pzn} bulmaca`:''}`;
   $('#b-start').style.display=host?'':'none';$('#b-start').disabled=!real.length;$('#b-start').textContent=real.length<2?'Oyunu başlat (tek kişi de olur)':'Oyunu başlat';
-  $('#l-wait').style.display=host?'none':''}
+  $('#l-wait').style.display='';$('#l-wait').textContent=host?'Oyun senin cihazından yönetilir: oyun boyunca bu sayfayı açık tut, telefonu kilitleme.':'Oda sahibinin oyunu başlatması bekleniyor…'}
 
 /* oyun */
 function renderPlay(prev){const me=S.players.find(p=>p.pid===sess.pid)||{},cur=S.players.find(p=>p.pid===S.turn),mine=S.turn===sess.pid&&S.phase==='play';

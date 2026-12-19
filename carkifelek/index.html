@@ -7,15 +7,15 @@
 <meta name="description" content="Ailece canlı Çarkıfelek. Linke tıkla, takma adını yaz, çarkı çevir.">
 <meta property="og:title" content="Çarkıfelek · Canlı">
 <meta property="og:description" content="Linke tıkla, takma adını yaz, oyuna katıl. Ücretsiz, üyelik yok.">
-<meta name="theme-color" content="#2a1b6e">
+<meta name="theme-color" content="#4a4f8c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#2a1b6e;--bg2:#160e40;--ink:#1d1a2e;--y:#ffc93c;--g:#1fae6a;--r:#e23a4f;--mut:#6b6880;--line:#ece8f2;--tile:#0e7a4f}
+:root{--bg:#4a4f8c;--bg2:#3a3f74;--ink:#2b2d42;--y:#f2c66d;--g:#4fa37f;--r:#d9616a;--mut:#6e7090;--line:#ebe3d6;--tile:#4f9a80;--cream:#fffaf1}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
 body{min-height:100vh;background:var(--bg2);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% -10%,#5b3fd6 0,transparent 55%),radial-gradient(circle at 10% 90%,rgba(255,201,60,.18),transparent 40%),radial-gradient(circle at 90% 70%,rgba(226,58,79,.22),transparent 45%),var(--bg2)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% -5%,rgba(160,150,230,.45),transparent 55%),radial-gradient(circle at 8% 92%,rgba(242,198,109,.22),transparent 42%),radial-gradient(circle at 95% 70%,rgba(229,152,155,.25),transparent 45%),linear-gradient(170deg,#4d5592 0%,#43497f 55%,#4a4270 100%)}
 body.big .wrap{zoom:1.18}
 h1,h2,h3,.b{font-family:'Baloo 2',Nunito,system-ui,sans-serif;line-height:1.05;margin:0}
 button,input,select{font:inherit;color:inherit}
@@ -25,10 +25,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .scr{display:none}.scr.on{display:block;animation:in .35s ease}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.card{background:#fff;border-radius:22px;padding:18px;box-shadow:0 10px 0 rgba(0,0,0,.25),0 20px 40px rgba(0,0,0,.3);margin-bottom:16px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 20px;border-radius:16px;background:var(--y);color:var(--ink);font:800 20px 'Baloo 2',sans-serif;box-shadow:0 5px 0 #c08c00;transition:transform .08s;text-decoration:none}
-.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c08c00}
-.btn.dark{background:var(--bg);color:#fff;box-shadow:0 5px 0 #0c0726}
+.card{background:var(--cream);border-radius:22px;padding:18px;box-shadow:0 6px 0 rgba(30,30,70,.18),0 16px 34px rgba(30,30,70,.22);margin-bottom:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 20px;border-radius:16px;background:var(--y);color:var(--ink);font:800 20px 'Baloo 2',sans-serif;box-shadow:0 5px 0 #b58d45;transition:transform .08s;text-decoration:none}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b58d45}
+.btn.dark{background:#5a5fa3;color:#fff;box-shadow:0 5px 0 #3c4076}
 .btn.red{background:var(--r);color:#fff;box-shadow:0 5px 0 #9b1f30}
 .btn.grn{background:var(--g);color:#fff;box-shadow:0 5px 0 #0f7044}
 .btn.ghost{background:#f3f0f8;box-shadow:0 5px 0 #d6d0e2}
@@ -47,14 +47,14 @@ input.t:focus,select.t:focus{border-color:var(--bg);background:#fff;outline:none
 .chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
 h3.h{font-size:24px;margin-bottom:10px}
 .av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 17px 'Baloo 2',sans-serif}
-#bigtxt{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:30;width:44px;height:44px;border-radius:14px;background:#fff;font:800 18px 'Baloo 2',sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+#bigtxt{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:30;width:44px;height:44px;border-radius:14px;background:var(--cream);font:800 18px 'Baloo 2',sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.3)}
 #conn{display:none;position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:40;background:var(--r);color:#fff;font-weight:800;padding:8px 16px;border-radius:999px;box-shadow:0 4px 0 rgba(0,0,0,.25);max-width:86vw;text-align:center}
 #toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:45;display:grid;gap:8px;width:min(92vw,420px)}
 #toasts div{background:var(--ink);color:#fff;font-weight:800;padding:10px 14px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:in .25s}
 
 /* giriş */
 .hero{text-align:center;color:#fff;padding:14px 0 10px}
-.hero h1{font-size:clamp(46px,13vw,76px);color:var(--y);text-shadow:0 5px 0 #8a5a00,0 10px 30px rgba(0,0,0,.4);letter-spacing:.5px}
+.hero h1{font-size:clamp(46px,13vw,76px);color:var(--y);text-shadow:0 4px 0 #9a7330,0 10px 24px rgba(20,20,60,.3);letter-spacing:.5px}
 .hero p{font-size:18px;font-weight:700;margin:6px auto 0;max-width:30em;opacity:.95}
 .hero svg{width:min(62vw,240px);height:auto;filter:drop-shadow(0 12px 24px rgba(0,0,0,.45));animation:spin0 14s linear infinite}
 @keyframes spin0{to{transform:rotate(360deg)}}
@@ -72,30 +72,30 @@ h3.h{font-size:24px;margin-bottom:10px}
 .plist li button{background:#eee;border-radius:10px;width:34px;height:34px}
 .cats{display:flex;flex-wrap:wrap;gap:8px}
 .cats button{border-radius:999px;padding:8px 14px;background:#f1eef7;font-weight:800;border:2px solid transparent}
-.cats button.on{background:var(--bg);color:#fff}
+.cats button.on{background:#5a5fa3;color:#fff}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{flex:1;min-height:44px;border-radius:12px;background:#f1eef7;font-weight:800}
-.seg button.on{background:var(--y);box-shadow:0 3px 0 #c08c00}
+.seg button.on{background:var(--y);box-shadow:0 3px 0 #b58d45}
 .tog{display:flex;align-items:center;gap:10px;margin:10px 0;font-weight:800}
 .tog input{width:24px;height:24px;accent-color:var(--bg)}
 
 /* oyun */
 .status{padding-right:52px;display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff;margin-bottom:10px;flex-wrap:wrap}
 .catbig{font:800 22px 'Baloo 2',sans-serif;color:var(--y);text-align:center;margin:0 0 8px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
-.board{background:linear-gradient(#1b1150,#2a1b6e);border:5px solid var(--y);border-radius:18px;padding:10px 8px;display:grid;gap:5px;box-shadow:0 0 0 4px #8a5a00,0 14px 40px rgba(0,0,0,.45),inset 0 0 30px rgba(0,0,0,.4)}
+.board{background:linear-gradient(#3b416f,#454c84);border:5px solid var(--y);border-radius:18px;padding:10px 8px;display:grid;gap:5px;box-shadow:0 0 0 3px #b58d45,0 12px 30px rgba(20,20,60,.3),inset 0 0 24px rgba(0,0,0,.18)}
 .brow{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
 .tl{aspect-ratio:3/4;border-radius:6px;background:var(--tile);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
-.tl.l{background:#fff;display:grid;place-items:center;font:800 clamp(16px,5.2vw,32px) 'Baloo 2',sans-serif;color:var(--ink);box-shadow:inset 0 -3px 0 #ddd}
-.tl.h{background:#fff}
+.tl.l{background:var(--cream);display:grid;place-items:center;font:800 clamp(16px,5.2vw,32px) 'Baloo 2',sans-serif;color:var(--ink);box-shadow:inset 0 -3px 0 #ddd}
+.tl.h{background:var(--cream)}
 .tl.new{animation:flip .7s ease}
 .tl.new.hl{background:#5bb6ff}
-@keyframes flip{0%{transform:rotateY(90deg);background:#5bb6ff}60%{transform:rotateY(0);background:#5bb6ff}100%{background:#fff}}
+@keyframes flip{0%{transform:rotateY(90deg);background:#8ecae6}60%{transform:rotateY(0);background:#8ecae6}100%{background:#fffaf1}}
 .tl.p{background:transparent;box-shadow:none;color:#fff;display:grid;place-items:center;font:800 24px 'Baloo 2',Nunito,system-ui,sans-serif}
 .used{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:10px 0 4px}
 .used span{min-width:26px;height:28px;padding:0 4px;border-radius:7px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.4);display:grid;place-items:center;font:800 15px 'Baloo 2',Nunito,system-ui,sans-serif}
 .used span.u{background:rgba(255,255,255,.04);text-decoration:line-through;color:rgba(255,255,255,.25)}
 .used span.hit{background:var(--y);color:var(--ink);text-decoration:none}
-.log{min-height:52px;margin:10px 0;background:#fff;border-radius:16px;padding:10px 14px;text-align:center;font:800 19px 'Baloo 2',sans-serif;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.log{min-height:52px;margin:10px 0;background:var(--cream);border-radius:16px;padding:10px 14px;text-align:center;font:800 19px 'Baloo 2',sans-serif;box-shadow:0 6px 0 rgba(0,0,0,.25)}
 .log.big{animation:pop .45s}
 @keyframes pop{40%{transform:scale(1.05)}}
 .pstrip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
@@ -110,14 +110,14 @@ h3.h{font-size:24px;margin-bottom:10px}
 .pc.au::after{content:"✍️ yazdı";position:absolute;top:-8px;right:-4px;font-size:11px;background:#fff;color:var(--ink);border-radius:999px;padding:1px 6px;font-weight:800}
 .wheelbox{position:relative;width:min(88vw,330px);margin:6px auto 0}
 .wheelbox svg{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 26px rgba(0,0,0,.5))}
-.pointer{position:absolute;left:50%;top:-10px;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid var(--r);filter:drop-shadow(0 3px 0 rgba(0,0,0,.35));z-index:2}
+.pointer{position:absolute;left:50%;top:-10px;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid #e76f6f;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35));z-index:2}
 .wcenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,var(--y) 55%,#b07a00);display:grid;place-items:center;font:800 clamp(12px,3.6vw,16px) 'Baloo 2',Nunito,system-ui,sans-serif;text-align:center;line-height:1;box-shadow:0 4px 10px rgba(0,0,0,.4);color:var(--ink)}
 .act{margin-top:12px}
 .timer{height:8px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden;margin:0 0 10px}
 .timer i{display:block;height:100%;background:var(--y);border-radius:999px;transition:width .3s linear}
 .timer.low i{background:var(--r)}
 .keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.keys button{min-height:48px;border-radius:12px;background:#fff;font:800 22px 'Baloo 2',Nunito,system-ui,sans-serif;box-shadow:0 4px 0 #cfc8de}
+.keys button{min-height:48px;border-radius:12px;background:var(--cream);font:800 22px 'Baloo 2',Nunito,system-ui,sans-serif;box-shadow:0 4px 0 #cfc8de}
 .keys button:disabled{opacity:.25;box-shadow:none}
 .keys.v{grid-template-columns:repeat(4,minmax(0,1fr))}
 .wait{color:#fff;text-align:center;font-weight:800;font-size:18px;padding:8px}
@@ -129,7 +129,7 @@ h3.h{font-size:24px;margin-bottom:10px}
 @keyframes fl{to{transform:translateY(-55vh);opacity:0}}
 
 /* tur sonu ve final */
-.ov{position:fixed;inset:0;z-index:35;background:rgba(10,6,30,.82);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.ov{position:fixed;inset:0;z-index:35;background:rgba(40,42,90,.78);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .ov.on{display:flex;animation:in .3s}
 .ov .card{width:min(100%,560px);text-align:center}
 .solved{font:800 26px 'Baloo 2',Nunito,system-ui,sans-serif;color:var(--bg);margin:8px 0}
@@ -276,7 +276,7 @@ h3.h{font-size:24px;margin-bottom:10px}
 </div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
-<script src="puzzles.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="puzzles.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

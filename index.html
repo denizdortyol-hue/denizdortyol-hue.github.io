@@ -7,14 +7,14 @@
 <meta name="description" content="Ailece canlı oynanan oyunlar: İsim Şehir ve Çarkıfelek. Ücretsiz, üyelik yok.">
 <meta property="og:title" content="Dörtyol Aile Oyun Salonu">
 <meta property="og:description" content="İsim Şehir ve Çarkıfelek. Linke tıkla, takma adını yaz, oyna.">
-<meta name="theme-color" content="#1d1a2e">
+<meta name="theme-color" content="#3d5a80">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#1d1a2e;--y:#ffc93c}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#1d1a2e;color:#fff;font:16px/1.45 Nunito,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 20% 0%,rgba(232,69,44,.55),transparent 45%),radial-gradient(circle at 90% 30%,rgba(91,63,214,.6),transparent 50%),radial-gradient(circle at 50% 110%,rgba(255,201,60,.3),transparent 50%),#1d1a2e}
+body{margin:0;min-height:100vh;background:#3d5a80;color:#fff;font:16px/1.45 Nunito,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 15% 0%,rgba(236,138,111,.40),transparent 45%),radial-gradient(circle at 95% 30%,rgba(160,150,230,.40),transparent 50%),radial-gradient(circle at 50% 110%,rgba(244,201,93,.28),transparent 50%),linear-gradient(170deg,#36677a 0%,#3d5a80 50%,#4a4f8c 100%)}
 .wrap{max-width:820px;margin:0 auto;padding:28px 16px 48px}
 h1,h2{font-family:'Baloo 2',Nunito,sans-serif;line-height:1.05;margin:0}
 header{text-align:center;padding:18px 0 26px}
@@ -24,28 +24,28 @@ header h1{font-size:clamp(40px,10vw,64px);text-shadow:0 5px 0 rgba(0,0,0,.35)}
 header h1 span{color:var(--y)}
 header p{font-size:18px;font-weight:700;opacity:.9;margin:8px auto 0;max-width:28em}
 .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
-a.game{display:block;text-decoration:none;color:var(--ink);background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.3),0 24px 50px rgba(0,0,0,.35);transition:transform .15s}
+a.game{display:block;text-decoration:none;color:var(--ink);background:#fffaf2;border-radius:26px;overflow:hidden;box-shadow:0 6px 0 rgba(20,30,60,.18),0 18px 36px rgba(20,30,60,.22);transition:transform .15s}
 a.game:hover,a.game:focus-visible{transform:translateY(-4px) rotate(-.5deg);outline:none}
 a.game:active{transform:translateY(2px)}
 .art{height:170px;display:grid;place-items:center;position:relative;overflow:hidden}
-.g1 .art{background:#e8452c}
+.g1 .art{background:linear-gradient(160deg,#2f7379,#46699a)}
 .g1 .art::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.06) 22px 44px)}
 .tiles{display:flex;gap:7px;position:relative}
-.tiles span{width:48px;height:56px;border-radius:12px;display:grid;place-items:center;font:800 32px 'Baloo 2';background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.2);animation:bob 2.4s ease-in-out infinite}
-.tiles span:nth-child(odd){background:var(--y)}
+.tiles span{width:48px;height:56px;border-radius:12px;display:grid;place-items:center;font:800 32px 'Baloo 2',Nunito,sans-serif;color:#26324a;background:#fffaf2;box-shadow:0 5px 0 rgba(0,0,0,.2);animation:bob 2.4s ease-in-out infinite}
+.tiles span:nth-child(odd){background:#f4c95d}.tiles span:nth-child(3){background:#ec8a6f;color:#fff}
 .tiles span:nth-child(2){animation-delay:.15s}.tiles span:nth-child(3){animation-delay:.3s}.tiles span:nth-child(4){animation-delay:.45s}
 @keyframes bob{50%{transform:translateY(-7px) rotate(-3deg)}}
-.g2 .art{background:radial-gradient(circle at 50% 0,#5b3fd6,#2a1b6e 70%)}
+.g2 .art{background:radial-gradient(circle at 50% 0,#8d86d6,#4a4f8c 70%)}
 .g2 .art svg{width:150px;height:150px;animation:sp 9s linear infinite;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
 @keyframes sp{to{transform:rotate(360deg)}}
 .g2 .art .ptr{position:absolute;top:6px;left:50%;transform:translateX(-50%);border-left:12px solid transparent;border-right:12px solid transparent;border-top:22px solid #e23a4f}
 .body{padding:18px 20px 20px}
 .body h2{font-size:32px}
-.body p{margin:6px 0 14px;font-weight:700;color:#5c5872}
+.body p{margin:6px 0 14px;font-weight:700;color:#5e6378}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-.tags span{background:#f1eef7;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800}
-.play{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:16px;background:var(--y);font:800 20px 'Baloo 2';box-shadow:0 5px 0 #c08c00}
-.g2 .play{background:#2a1b6e;color:#fff;box-shadow:0 5px 0 #0c0726}
+.tags span{background:#f3ebdf;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800}
+.play{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:16px;background:#f4c95d;font:800 20px 'Baloo 2',Nunito,sans-serif;box-shadow:0 5px 0 #c49a3a}
+.g2 .play{background:#5a5fa3;color:#fff;box-shadow:0 5px 0 #3c4076}.g3 .art{background:linear-gradient(170deg,#1f3f8f,#c8551f);color:#fff;flex-direction:column;gap:4px;text-align:center}.g3 .art b{font:900 34px/1 'Baloo 2',Nunito,sans-serif;letter-spacing:.5px}.g3 .art small{font-weight:800;opacity:.9}.g3 .art .medals{font-size:38px;letter-spacing:6px}.g3 .play{background:#2c5bb8;color:#fff;box-shadow:0 5px 0 #1c3c80}
 .how{margin-top:28px;background:rgba(255,255,255,.08);border-radius:22px;padding:18px 20px}
 .how h2{font-size:24px;margin-bottom:8px}
 .how ol{margin:0;padding-left:22px;font-weight:700;opacity:.92}
@@ -80,6 +80,15 @@ footer{text-align:center;opacity:.6;font-weight:700;font-size:14px;margin-top:26
         <div class="play">Oyna →</div>
       </div>
     </a>
+    <a class="game g3" href="avrupa-oyunlari/">
+      <div class="art"><div class="medals">🥇🥈🥉</div><b>İstanbul 2027</b><small>Avrupa Oyunları · Champions Challenge</small></div>
+      <div class="body">
+        <h2>İstanbul 2027</h2>
+        <p>27 spor dalında 27 mini oyun. Madalya topla, ailenin ortak sıralamasında zirveye çık.</p>
+        <div class="tags"><span>Tek kişilik</span><span>Ortak sıralama</span><span>15–60 sn'lik oyunlar</span></div>
+        <div class="play">Oyna →</div>
+      </div>
+    </a>
   </main>
   <section class="how">
     <h2>Nasıl oynanır?</h2>
@@ -92,9 +101,9 @@ footer{text-align:center;opacity:.6;font-weight:700;font-size:14px;margin-top:26
   <footer>Ücretsiz · Üyelik yok · Reklam yok</footer>
 </div>
 <script>
-(()=>{const c=['#e8452c','#1fae6a','#2f6fe0','#9b3fd6','#f08c00','#111','#0aa3b5','#d6336c','#5c7cfa','#fff','#2b8a3e','#e67700'];let s='<circle cx="50" cy="50" r="49" fill="#ffc93c"/>';
-for(let i=0;i<12;i++){const a0=(i*30-105)*Math.PI/180,a1=((i+1)*30-105)*Math.PI/180;s+=`<path d="M50,50 L${50+46*Math.cos(a0)},${50+46*Math.sin(a0)} A46,46 0 0 1 ${50+46*Math.cos(a1)},${50+46*Math.sin(a1)} Z" fill="${c[i]}" stroke="#ffc93c" stroke-width=".8"/>`}
-s+='<circle cx="50" cy="50" r="11" fill="#ffc93c"/>';document.getElementById('mini').innerHTML=s})();
+(()=>{const c=['#e07a5f','#6d9dc5','#81b29a','#f2b66d','#9c89b8','#2f3150','#5fa8a0','#e5989b','#7f8fd1','#fff6e4','#90be6d','#c77dab'];let s='<circle cx="50" cy="50" r="49" fill="#f2c66d"/>';
+for(let i=0;i<12;i++){const a0=(i*30-105)*Math.PI/180,a1=((i+1)*30-105)*Math.PI/180;s+=`<path d="M50,50 L${50+46*Math.cos(a0)},${50+46*Math.sin(a0)} A46,46 0 0 1 ${50+46*Math.cos(a1)},${50+46*Math.sin(a1)} Z" fill="${c[i]}" stroke="#f2c66d" stroke-width=".8"/>`}
+s+='<circle cx="50" cy="50" r="11" fill="#f2c66d"/>';document.getElementById('mini').innerHTML=s})();
 </script>
 </body>
 </html>
