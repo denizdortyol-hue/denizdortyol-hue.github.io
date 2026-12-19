@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dörtyol Aile Oyun Salonu</title>
-<meta name="description" content="Ailece canlı oynanan oyunlar: İsim Şehir ve Çarkıfelek. Ücretsiz, üyelik yok.">
+<meta name="description" content="Ailece canlı oynanan oyunlar: İsim Şehir, Çarkıfelek, Bilgi Yarışması, Kelime Avı, Pişti, Okey. Ücretsiz, üyelik yok.">
 <meta property="og:title" content="Dörtyol Aile Oyun Salonu">
-<meta property="og:description" content="İsim Şehir ve Çarkıfelek. Linke tıkla, takma adını yaz, oyna.">
+<meta property="og:description" content="İsim Şehir, Çarkıfelek, Bilgi Yarışması, Kelime Avı, Pişti, Okey. Linke tıkla, takma adını yaz, oyna.">
 <meta name="theme-color" content="#3d5a80">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -51,6 +51,12 @@ a.game:active{transform:translateY(2px)}
 .how ol{margin:0;padding-left:22px;font-weight:700;opacity:.92}
 .how li{margin:4px 0}
 footer{text-align:center;opacity:.6;font-weight:700;font-size:14px;margin-top:26px}
+.g4 .art{background:linear-gradient(160deg,#3b7a83,#5a5f9c)}.g5 .art{background:radial-gradient(ellipse at 50% 40%,#4f9a7c,#3b7a62 75%)}.g6 .art{background:linear-gradient(160deg,#4b7a6a,#6a5f8e)}.g7 .art{background:linear-gradient(160deg,#5a7aa8,#8a5f8e)}
+.emo{font-size:70px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.25))}
+.cards2{display:flex;gap:6px}.cards2 span{width:54px;height:76px;border-radius:9px;background:#fffdf7;display:grid;place-items:center;font:800 26px 'Baloo 2',Nunito,sans-serif;box-shadow:0 4px 10px rgba(0,0,0,.25);transform:rotate(-8deg)}.cards2 span:nth-child(2){transform:rotate(4deg);color:#c9504a}.cards2 span:nth-child(3){transform:rotate(12deg)}
+.tiles3{display:flex;gap:5px}.tiles3 span{width:40px;height:56px;border-radius:7px;background:linear-gradient(#fffdf6,#f3ead8);display:grid;place-items:center;font:800 26px 'Baloo 2',Nunito,sans-serif;box-shadow:0 3px 0 #cdbf9f}
+.lgrid{display:grid;grid-template-columns:repeat(3,40px);gap:5px}.lgrid span{height:40px;border-radius:9px;background:linear-gradient(#fffdf6,#f2e8d6);display:grid;place-items:center;font:800 22px 'Baloo 2',Nunito,sans-serif;color:#2b2d42}.lgrid span.on{background:linear-gradient(#ffe39c,#f2c66d)}
+.sec{color:#fff;font:800 22px 'Baloo 2',Nunito,sans-serif;margin:26px 4px 10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -79,6 +85,26 @@ footer{text-align:center;opacity:.6;font-weight:700;font-size:14px;margin-top:26
         <div class="tags"><span>1–12 kişi</span><span>15–30 dk</span><span>Kendi bulmacanı yaz</span></div>
         <div class="play">Oyna →</div>
       </div>
+    </a>
+    <a class="game g4" href="bilgi/">
+      <div class="art"><div class="emo">🧠</div></div>
+      <div class="body"><h2>Bilgi Yarışması</h2><p>Herkes kendi telefonundan cevaplar; doğru ve hızlı olan kazanır. Aileye özel sorular da yazabilirsiniz.</p>
+        <div class="tags"><span>1–16 kişi</span><span>10–15 dk</span><span>Çocuk modu</span></div><div class="play">Oyna →</div></div>
+    </a>
+    <a class="game g7" href="kelime/">
+      <div class="art"><div class="lgrid"><span class="on">K</span><span class="on">E</span><span>A</span><span>R</span><span class="on">D</span><span>M</span><span>İ</span><span class="on">İ</span><span>L</span></div></div>
+      <div class="body"><h2>Kelime Avı</h2><p>Harf tablosunda komşu harfleri birleştir. En çok kelimeyi bulan kazanır; kimsenin bulamadığı kelime çift puan.</p>
+        <div class="tags"><span>1–12 kişi</span><span>5–15 dk</span><span>Türkçe sözlük</span></div><div class="play">Oyna →</div></div>
+    </a>
+    <a class="game g5" href="pisti/">
+      <div class="art"><div class="cards2"><span>J</span><span>A♥</span><span>10</span></div></div>
+      <div class="body"><h2>Pişti</h2><p>Klasik Pişti. Tek, eşli ya da bilgisayara karşı; 51 veya 101'e kadar.</p>
+        <div class="tags"><span>2–4 kişi</span><span>Bilgisayar oyuncusu</span><span>Eşli oyun</span></div><div class="play">Oyna →</div></div>
+    </a>
+    <a class="game g6" href="okey/">
+      <div class="art"><div class="tiles3"><span style="color:#c94a46">7</span><span style="color:#c94a46">8</span><span style="color:#c94a46">9</span><span style="color:#3c8a5a">★</span></div></div>
+      <div class="body"><h2>Okey</h2><p>Klasik Okey: istakanı diz, gösterge ve okeyi kullan, eli ilk bitiren kazansın.</p>
+        <div class="tags"><span>4 kişi</span><span>Bilgisayarla tamamla</span><span>Çiftten bitiş</span></div><div class="play">Oyna →</div></div>
     </a>
     <a class="game g3" href="avrupa-oyunlari/">
       <div class="art"><div class="medals">🥇🥈🥉</div><b>İstanbul 2027</b><small>Avrupa Oyunları · Champions Challenge</small></div>

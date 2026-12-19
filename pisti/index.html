@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pişti · Aile Oyun Salonu</title>
+<meta name="description" content="Ailece canlı Pişti. 2-4 kişi, eksik kalırsa bilgisayar oyuncusu.">
+<meta name="theme-color" content="#3e7a64">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ortak/stil.css?v=1">
+<style>
+:root{--bg1:#3f7f68;--bg2:#3e7a64;--bg3:#4a6b8a;--acc:#3e7a64;--accsh:#2a5646}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-right:52px;flex-wrap:wrap}
+.opps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+.opp{background:rgba(255,255,255,.14);color:#fff;border-radius:16px;padding:8px 10px;min-width:104px;text-align:center;border:3px solid transparent;position:relative}
+.opp.cur{border-color:var(--y);background:rgba(242,198,109,.22)}
+.opp .nm{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.opp .backs{display:flex;justify-content:center;margin:4px 0;height:30px}
+.opp .backs i{width:20px;height:28px;border-radius:4px;margin-left:-8px;background:repeating-linear-gradient(45deg,#5a5fa3 0 4px,#7277b8 4px 8px);border:2px solid #fffaf2;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.opp .backs i:first-child{margin-left:0}
+.opp .st{font-size:12px;font-weight:800;opacity:.9}
+.opp .team{position:absolute;top:-8px;left:-4px;font-size:11px;background:var(--cream);color:var(--ink);border-radius:999px;padding:1px 6px;font-weight:800}
+.felt{position:relative;background:radial-gradient(ellipse at 50% 40%,#4f9a7c,#3b7a62 70%);border:6px solid #c9a86a;border-radius:28px;min-height:230px;display:grid;place-items:center;box-shadow:inset 0 0 40px rgba(0,0,0,.18),0 10px 26px rgba(20,40,40,.25);padding:14px}
+.pile{position:relative;width:96px;height:136px}
+.pile .c{position:absolute;left:0;top:0}
+.deck{position:absolute;left:14px;top:14px;text-align:center;color:#fff;font-weight:800;font-size:13px}
+.deck .back{width:46px;height:64px;border-radius:7px;background:repeating-linear-gradient(45deg,#5a5fa3 0 5px,#7277b8 5px 10px);border:3px solid #fffaf2;box-shadow:2px 2px 0 #e9e1d2,4px 4px 0 #d8cfbd;margin-bottom:4px}
+.pcount{position:absolute;right:14px;top:14px;color:#fff;font-weight:800;font-size:13px;text-align:right}
+.c{width:96px;height:136px;border-radius:12px;background:#fffdf7;box-shadow:0 3px 8px rgba(0,0,0,.25);border:1px solid #e3dccd;color:#2b2d42;display:block;position:relative;user-select:none}
+.c.red{color:#c9504a}
+.c .tl,.c .br{position:absolute;font:800 20px/1 'Baloo 2',Nunito,sans-serif;text-align:center}
+.c .tl{left:8px;top:7px}.c .br{right:8px;bottom:7px;transform:rotate(180deg)}
+.c .tl small,.c .br small{display:block;font-size:17px}
+.c .mid{position:absolute;inset:0;display:grid;place-items:center;font-size:44px}
+.c .mid.face{font:800 40px 'Baloo 2',Nunito,sans-serif}
+.c.back{background:repeating-linear-gradient(45deg,#5a5fa3 0 6px,#7277b8 6px 12px);border:4px solid #fffaf2}
+.c.flash{animation:land .45s ease}
+@keyframes land{from{transform:translateY(-40px) scale(1.1);opacity:.3}}
+.hand{display:flex;justify-content:center;gap:8px;margin:14px 0 4px;min-height:150px;flex-wrap:wrap}
+.hand .c{cursor:pointer;transition:transform .15s}
+.hand.my .c:hover,.hand.my .c:focus-visible{transform:translateY(-10px)}
+.hand:not(.my) .c{opacity:.75;cursor:default}
+.msg{min-height:50px;margin:10px 0;background:var(--cream);border-radius:16px;padding:10px 14px;text-align:center;font:800 18px 'Baloo 2',Nunito,sans-serif;box-shadow:0 5px 0 rgba(30,35,70,.16)}
+.msg.pop{animation:pp .45s}@keyframes pp{40%{transform:scale(1.05)}}
+.mine{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.pisti{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:900 64px 'Baloo 2',Nunito,sans-serif;color:var(--y);text-shadow:0 4px 0 #8a6a2a,0 10px 30px rgba(0,0,0,.3);animation:pz 1.6s ease forwards}
+@keyframes pz{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.15);opacity:1}75%{opacity:1}100%{transform:scale(1);opacity:0}}
+.sum{width:100%;border-collapse:collapse;font-weight:700;margin:10px 0;font-size:15px}
+.sum th,.sum td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
+.sum th:first-child,.sum td:first-child{text-align:left}
+@media (max-width:380px){.c{width:74px;height:106px}.c .mid{font-size:34px}.c .tl,.c .br{font-size:17px}.pile{width:74px;height:106px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="scr on" id="s-enter"></section>
+<section class="scr" id="s-lobby"></section>
+<section class="scr" id="s-game">
+  <div class="gtop"><span class="chip" id="g-info"></span><span class="chip" id="g-score"></span></div>
+  <div class="opps" id="g-opps"></div>
+  <div class="felt" id="g-felt"><div class="deck" id="g-deck"></div><div class="pile" id="g-pile"></div><div class="pcount" id="g-pc"></div></div>
+  <div class="msg" id="g-msg"></div>
+  <div class="timer" id="g-timer" style="display:none"><i></i></div>
+  <div class="mine" id="g-mine"></div>
+  <div class="hand" id="g-hand"></div>
+  <div class="row" id="g-host" style="margin-top:10px;display:none"><button class="btn ghost sm" id="b-endnow">Oyunu bitir</button></div>
+  <div class="fx"><button>😂</button><button>👏</button><button>😱</button><button>🔥</button><button>🤔</button><button>❤️</button></div>
+  <div class="ov" id="ov-sum"><div class="card" style="text-align:center"><h2 id="s-title" style="font-size:32px;color:var(--acc)"></h2><div id="s-body"></div>
+    <div class="acts" style="margin-top:8px"><button class="btn wide" id="b-nexthand">Sonraki el</button><button class="btn wide" id="b-again" style="display:none">Yeni oyun</button><a class="btn ghost wide" id="b-home" href="../" style="display:none">Oyun Salonuna dön</a></div><p class="mut" id="s-wait" style="font-weight:800"></p></div></div>
+</section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
+<script src="../ortak/oda.js?v=1"></script>
+<script>
+const {$,esc,av,LS,shuffle,SND,toast,confetti,podiumHTML,standHTML}=Oda;
+const SUITS={S:'♠',H:'♥',D:'♦',C:'♣'},RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const rk=c=>c.slice(1),st=c=>c[0];
+const FACE={J:'Vale',Q:'Kız',K:'Papaz'};
+function cardHTML(c,cls=''){if(!c)return`<span class="c back ${cls}"></span>`;const s=st(c),r=rk(c),red=s==='H'||s==='D';
+  return`<span class="c ${red?'red':''} ${cls}" data-c="${c}" role="img" aria-label="${r} ${s}"><span class="tl">${r}<small>${SUITS[s]}</small></span><span class="mid ${FACE[r]?'face':''}">${FACE[r]?r+SUITS[s]:SUITS[s]}</span><span class="br">${r}<small>${SUITS[s]}</small></span></span>`}
+function cardPts(c){let p=0;if(rk(c)==='A'||rk(c)==='J')p++;if(c==='C2')p+=2;if(c==='D10')p+=3;return p}
+
+class Engine{
+  constructor(api,saved){this.api=api;this.reset();if(saved)Object.assign(this,saved)}
+  reset(){this.on=false;this.order=[];this.hands={};this.table=[];this.closed=0;this.deck=[];this.cap={};this.turn=0;this.last=null;this.ev=null;this.evId=0;this.total={};this.handNo=0;this.summary=null;this.done=false;this.deadline=0;this.botAt=0;this.dealer=-1}
+  save(){const {api,...r}=this;return JSON.parse(JSON.stringify(r))}
+  teamOf(pid){if(!this.teams)return pid;const i=this.order.indexOf(pid);return 't'+(i%2)}
+  units(){return this.teams?['t0','t1']:this.order}
+  unitName(u){if(!this.teams)return(this.api.P(u)||{}).nick||'?';const idx=u==='t0'?[0,2]:[1,3];return idx.map(i=>(this.api.P(this.order[i])||{}).nick||'?').join(' & ')}
+  start(pids,s){this.reset();this.on=true;this.order=shuffle(pids.slice());this.teams=s.teams&&pids.length===4;this.target=s.target;this.timer=s.timer;this.units().forEach(u=>this.total[u]=0);this.newHand()}
+  newHand(){this.handNo++;this.summary=null;this.dealer=(this.dealer+1)%this.order.length;const d=[];for(const s of'SHDC')for(const r of RANKS)d.push(s+r);this.deck=shuffle(d);
+    this.table=this.deck.splice(0,4);let guard=0;while(rk(this.table[3])==='J'&&guard++<20){this.deck.splice(Math.floor(Math.random()*this.deck.length),0,this.table.pop());this.table.push(this.deck.shift())}
+    this.closed=3;this.cap={};this.units().forEach(u=>this.cap[u]={n:0,pts:0,p10:0,p20:0,c2:0,d10:0});this.last=null;this.deal();this.turn=(this.dealer+1)%this.order.length;this.ev={t:'start',id:++this.evId};this.arm()}
+  deal(){for(let k=0;k<4;k++)for(const p of this.order){(this.hands[p]=this.hands[p]||[]).push(this.deck.shift())}}
+  arm(){this.deadline=this.timer?Date.now()+(this.isBot(this.cur())?0:40000):0;this.botAt=Date.now()+1100}
+  cur(){return this.order[this.turn]}
+  isBot(pid){const p=this.api.P(pid);return!p||p.bot}
+  play(pid,c){const h=this.hands[pid];if(!h||!h.includes(c)||pid!==this.cur()||this.summary)return false;h.splice(h.indexOf(c),1);
+    const top=this.table[this.table.length-1],u=this.teamOf(pid);let ev={t:'play',pid,c,id:++this.evId};
+    if(top&&(rk(top)===rk(c)||rk(c)==='J')){const pisti=this.table.length===1&&rk(top)===rk(c);this.table.push(c);const C=this.cap[u];C.n+=this.table.length;
+      for(const x of this.table){C.pts+=cardPts(x);if(x==='C2')C.c2=1;if(x==='D10')C.d10=1}
+      if(pisti){if(rk(c)==='J')C.p20++;else C.p10++;ev.pisti=rk(c)==='J'?20:10}
+      ev.take=this.table.length;this.table=[];this.closed=0;this.last=u}else{this.table.push(c)}
+    this.ev=ev;this.turn=(this.turn+1)%this.order.length;
+    if(this.order.every(p=>!this.hands[p].length)){if(this.deck.length)this.deal();else return this.endHand()}
+    this.arm();return true}
+  endHand(){if(this.table.length&&this.last){const C=this.cap[this.last];C.n+=this.table.length;for(const x of this.table){C.pts+=cardPts(x);if(x==='C2')C.c2=1;if(x==='D10')C.d10=1}this.table=[];this.closed=0}
+    const U=this.units(),max=Math.max(...U.map(u=>this.cap[u].n)),most=U.filter(u=>this.cap[u].n===max),rows=[];
+    for(const u of U){const C=this.cap[u],cards=most.length===1&&most[0]===u?3:0,pisti=C.p10*10+C.p20*20,sum=C.pts+cards+pisti;this.total[u]+=sum;rows.push({u,name:this.unitName(u),n:C.n,cards,pts:C.pts,pisti,p10:C.p10,p20:C.p20,sum,total:this.total[u]})}
+    const best=Math.max(...U.map(u=>this.total[u]));const done=this.target===0||(best>=this.target&&U.filter(u=>this.total[u]===best).length===1);
+    this.summary={rows,handNo:this.handNo,done};this.deadline=0;this.syncScores();if(done){this.done=true;this.finish()}return true}
+  syncScores(){for(const p of this.api.players){const u=this.teamOf(p.pid);p.score=this.total[u]||0}}
+  finish(){const rank=this.api.players.filter(p=>this.order.includes(p.pid)).map(p=>({pid:p.pid,nick:p.nick,bot:p.bot,score:this.total[this.teamOf(p.pid)]||0})).sort((a,b)=>b.score-a.score);this.rank=rank;this.api.end(rank)}
+  botMove(pid){const h=this.hands[pid];if(!h||!h.length)return;const top=this.table[this.table.length-1];
+    if(top){const same=h.filter(c=>rk(c)===rk(top)&&rk(c)!=='J');if(same.length)return same[0];const val=this.table.reduce((a,c)=>a+cardPts(c),0);const j=h.find(c=>rk(c)==='J');if(j&&(this.table.length>=3||val>=2||(rk(top)==='J'&&this.table.length===1)))return j}
+    const non=h.filter(c=>rk(c)!=='J');const pool=non.length?non:h;return pool.slice().sort((a,b)=>cardPts(a)-cardPts(b)||Math.random()-.5)[0]}
+  onMsg(a,d,p,host,phase){if(phase!=='game')return;const A=this.api;
+    if(a==='play'){if(this.play(p.pid,String(d.c||'')))A.publish();return}
+    if(a==='next'&&host&&this.summary&&!this.done){this.newHand();A.publish();return}
+    if(a==='endnow'&&host&&!this.done){if(!this.summary){this.summary={rows:[],handNo:this.handNo,done:true}}this.done=true;this.syncScores();this.finish();return}}
+  migrate(o,n){const i=this.order.indexOf(o);if(i>=0)this.order[i]=n;if(this.hands[o]){this.hands[n]=this.hands[o];delete this.hands[o]}for(const k of['cap','total'])if(this[k][o]!=null){this[k][n]=this[k][o];delete this[k][o]}if(this.last===o)this.last=n}
+  leave(pid){const P=this.api.P(pid);if(P)P.nick=P.nick.slice(0,10)+' 🤖'}
+  tick(now){if(!this.on||this.summary)return false;const pid=this.cur(),P=this.api.P(pid);
+    if((this.isBot(pid)||this.offSince(pid,now))&&now>this.botAt){const c=this.botMove(pid);if(c){this.play(pid,c);return true}}
+    if(this.deadline&&now>this.deadline){const c=this.botMove(pid);if(c){this.play(pid,c);return true}}return false}
+  offSince(pid,now){this.off=this.off||{};const P=this.api.P(pid);if(P&&P.on){delete this.off[pid];return false}this.off[pid]=this.off[pid]||now;return now-this.off[pid]>15000}
+  pub(){if(!this.on)return null;const top=this.table[this.table.length-1];
+    return{order:this.order,teams:this.teams,turn:this.cur(),deck:this.deck.length,tableN:this.table.length,top:top||null,under:this.table.slice(-4,-1).map((c,i,arr)=>this.table.length-1-arr.length+i<this.closed?null:c),closed:this.closed,
+      counts:Object.fromEntries(this.order.map(p=>[p,(this.hands[p]||[]).length])),cap:this.cap,total:this.total,ev:this.ev,handNo:this.handNo,target:this.target,summary:this.summary,deadline:this.deadline,done:this.done,rank:this.rank||null,last:this.last}}
+  privFor(pid){return{hand:(this.hands[pid]||[]).slice()}}
+}
+
+const app=Oda.start({key:'pisti',title:'Pişti',icon:'🃏',prefix:'aile-pisti/v1/',tagline:'Klasik Pişti. 2–4 kişi; kişi eksikse bilgisayar oyuncusu ekle.',
+  how:['Oda kur, linki gönder','Eksik varsa bilgisayar ekle','Kartını at, pişti yap!'],maxPlayers:4,minPlayers:2,bots:true,noLateJoin:true,Engine,
+  defaults:{target:51,teams:false,timer:true},
+  canStart:S=>S.players.length<2?'En az 2 oyuncu gerekiyor. Bilgisayar oyuncusu ekleyebilirsin.':null,
+  playerNote:S=>S.players.length<2?'Pişti 2, 3 ya da 4 kişiyle oynanır. Kişi eksikse "Bilgisayar ekle"ye bas.':S.players.length===4&&S.settings.teams?'Eşli oyun: 1. ve 3. oyuncu bir takım, 2. ve 4. oyuncu bir takım (oturma sırası oyun başında karışır).':'',
+  settingsHTML:`<label class="f">Oyun kaç sayıda biter?</label><div class="seg" id="s-target"><button data-v="0">Tek el</button><button data-v="51">51</button><button data-v="101">101</button></div>
+    <label class="tog"><input type="checkbox" id="s-teams"> 4 kişide eşli oyna (2'ye 2)</label><label class="tog"><input type="checkbox" id="s-timer"> Hamle süresi (40 sn, dolunca kart otomatik atılır)</label>`,
+  sanitize(s,o){const r={...o};if([0,51,101].includes(+s.target))r.target=+s.target;if(typeof s.teams==='boolean')r.teams=s.teams;if(typeof s.timer==='boolean')r.timer=s.timer;return r},
+  showSettings(s){document.querySelectorAll('#s-target button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.target));$('#s-teams').checked=s.teams;$('#s-timer').checked=s.timer},
+  render:draw});
+const readSet=()=>({target:+($('#s-target .on')?.dataset.v??51),teams:$('#s-teams').checked,timer:$('#s-timer').checked});
+$('#s-target').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#s-target').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));app.sendSettings(readSet())});
+['#s-teams','#s-timer'].forEach(i=>$(i).addEventListener('change',()=>app.sendSettings(readSet())));
+$('#g-hand').addEventListener('click',e=>{const c=e.target.closest('.c[data-c]');const g=app.S&&app.S.g;if(!c||!g||g.turn!==app.pid||g.summary)return;SND.tap();app.act('play',{c:c.dataset.c});c.style.visibility='hidden'});
+$('#b-nexthand').addEventListener('click',()=>app.act('next'));
+$('#b-again').addEventListener('click',()=>app.send('lobby'));
+$('#b-endnow').addEventListener('click',()=>{if(confirm('Oyun şimdi bitirilsin mi?'))app.act('endnow')});
+
+let lastEv=-1,sumShown=null;
+const nick=pid=>{const p=app.S.players.find(x=>x.pid===pid);return p?p.nick:'?'};
+const teamOfC=(g,pid)=>g.teams?'t'+(g.order.indexOf(pid)%2):pid;
+function draw(){const S=app.S,g=S&&S.g;if(!g)return;const pid=app.pid,hand=(app.P&&app.P.hand)||[],mine=g.turn===pid&&!g.summary;
+  $('#g-info').textContent=`${g.handNo}. el · ${g.target?g.target+' sayıya':'tek el'}`;
+  const myU=teamOfC(g,pid);$('#g-score').textContent=`${g.teams?'Takımınız':'Sen'}: ${g.total[myU]||0}`;
+  $('#g-opps').innerHTML=g.order.filter(p=>p!==pid).map(p=>{const P=S.players.find(x=>x.pid===p)||{nick:'?'},u=teamOfC(g,p),C=g.cap[u]||{};const n=g.counts[p]||0;
+    return`<div class="opp${g.turn===p&&!g.summary?' cur':''}">${g.teams?`<span class="team">${u===myU?'Eşin':'Rakip'}</span>`:''}<div class="nm">${P.bot?'🤖 ':''}${esc(P.nick)}${!P.on&&!P.bot?' 💤':''}</div><div class="backs">${'<i></i>'.repeat(n)}</div><div class="st">${C.n||0} kart · ${(C.p10||0)+(C.p20||0)} pişti</div></div>`}).join('');
+  $('#g-deck').innerHTML=g.deck?`<div class="back"></div>${g.deck} kart`:'';
+  $('#g-pc').innerHTML=g.tableN?`Yerde<br>${g.tableN} kart`:'';
+  const fresh=g.ev&&g.ev.id!==lastEv;
+  let pile='';const under=g.under||[];under.forEach((c,i)=>{pile+=`<span style="position:absolute;left:${(i-under.length)*6}px;top:${(i-under.length)*3}px">${cardHTML(c)}</span>`});
+  if(g.top)pile+=`<span style="position:absolute;left:0;top:0">${cardHTML(g.top,fresh&&g.ev.t==='play'?'flash':'')}</span>`;
+  else pile=`<span style="position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.7);font-weight:800;text-align:center">Yer boş</span>`;
+  if(fresh&&g.ev.pisti)pile+=`<div class="pisti">PİŞTİ!${g.ev.pisti===20?'<br><small style="font-size:28px">Valeyle! +20</small>':''}</div>`;
+  $('#g-pile').innerHTML=pile;
+  if(fresh){const e=g.ev,m=$('#g-msg');let t='';
+    if(e.t==='start')t=`${g.handNo}. el başladı. Sıra ${nick(g.turn)}'da.`;
+    else if(e.pisti){t=`${nick(e.pid)} PİŞTİ yaptı! +${e.pisti}`;SND.win()}
+    else if(e.take){t=`${nick(e.pid)} ${e.take} kartı topladı!`;SND.ok()}
+    else{t=`${nick(e.pid)} kart attı.`;if(lastEv>=0)SND.tap()}
+    if(!g.summary&&g.turn===pid){t+=' Sıra sende!';SND.turn()}
+    m.textContent=t;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop');lastEv=e.id}
+  const C=g.cap[myU]||{};$('#g-mine').innerHTML=`<span class="chip">${g.teams?'Takımınız':'Topladığın'}: ${C.n||0} kart</span><span class="chip">Pişti: ${(C.p10||0)+(C.p20||0)}</span>${mine?'<span class="chip" style="background:var(--y);color:var(--ink)">Sıra sende! Bir kart seç</span>':`<span class="chip">Sıra: ${esc(nick(g.turn))}</span>`}`;
+  const hb=$('#g-hand');hb.className='hand'+(mine?' my':'');hb.innerHTML=hand.map(c=>cardHTML(c)).join('');hb.querySelectorAll('.c').forEach(x=>{x.tabIndex=mine?0:-1});
+  $('#g-timer').style.display=g.deadline&&!g.summary?'':'none';
+  $('#g-host').style.display=app.isHost()&&!g.done?'flex':'none';
+  showSummary(g)}
+setInterval(()=>{const g=app.S&&app.S.g;if(!g||!g.deadline)return;const left=g.deadline-app.hnow(),t=$('#g-timer');t.firstChild.style.width=Math.max(0,100*left/40000)+'%';t.classList.toggle('low',left<8000)},300);
+function showSummary(g){const ov=$('#ov-sum');if(!g.summary){ov.classList.remove('on');sumShown=null;return}const key=app.S.gameId+'-'+g.handNo+(g.done?'d':'');if(sumShown===key)return;sumShown=key;
+  const s=g.summary,h=app.isHost();
+  $('#s-title').textContent=g.done?'🏆 Oyun bitti!':`${s.handNo}. el bitti`;
+  let body=s.rows.length?`<div style="overflow-x:auto"><table class="sum"><tr><th></th><th>Kart</th><th>Puan</th><th>Pişti</th><th>Bu el</th><th>Toplam</th></tr>${s.rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${r.n}${r.cards?'<br><small>+3</small>':''}</td><td>${r.pts}</td><td>${r.pisti?'+'+r.pisti:'–'}</td><td><b>+${r.sum}</b></td><td><b>${r.total}</b></td></tr>`).join('')}</table></div>
+    <p class="mut" style="font-size:13px;font-weight:700;margin:0">En çok kart 3 · Sinek 2'si 2 · Karo 10'u 3 · her As ve Vale 1 · pişti 10, valeyle pişti 20</p>`:'';
+  if(g.done&&g.rank){const r=g.rank;body=`<p style="font-weight:800;font-size:18px">${esc(g.teams?r[0].nick+' takımı':r[0].nick)} kazandı!</p>`+body+standHTML(r,app.pid);confetti();SND.win()}
+  $('#s-body').innerHTML=body;
+  $('#b-nexthand').style.display=!g.done&&h?'':'none';$('#b-again').style.display=g.done&&h?'':'none';$('#b-home').style.display=g.done?'':'none';
+  $('#s-wait').textContent=!h&&!g.done?'Oda sahibi sonraki eli başlatacak…':g.target&&!g.done?`Hedef: ${g.target}`:'';
+  setTimeout(()=>ov.classList.add('on'),g.done?300:1200)}
+</script>
+</body>
+</html>
