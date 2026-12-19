@@ -103,5 +103,5 @@ h3.h{font-size:23px;margin-bottom:10px}
 button,a{-webkit-tap-highlight-color:transparent}
 .seg button,.plist li button.x{min-height:44px;min-width:44px}
 .how b{color:var(--bordo)}
-html.has-ahsap{--wood:url(../img/doku-ahsap.webp) center/512px}
+html.has-ahsap{--wood:url(../img/doku-ahsap.webp)}
 html.has-kece body::before{background:url(../img/doku-kece.webp) center/512px repeat,radial-gradient(ellipse at 50% -10%,rgba(255,236,190,.22),transparent 55%),linear-gradient(170deg,var(--bg1),var(--bg3));background-blend-mode:soft-light,normal,normal}
