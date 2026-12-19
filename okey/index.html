@@ -170,10 +170,13 @@ function saveRack(){LS.set('okey_rack_'+rackKey,rack);sel=null;draw()}
 $('#b-sseri').addEventListener('click',sortSeri);$('#b-scift').addEventListener('click',sortCift);
 let drag=null,justDragged=false;
 function moveTo(from,i){if(from===i)return;const t=rack[from],o=rack[i];rack[i]=t;rack[from]=o||null;LS.set('okey_rack_'+rackKey,rack);sel=null;SND.clack();draw()}
-$('#g-rack').addEventListener('pointerdown',e=>{const cell=e.target.closest('.cell');if(!cell||!rack[+cell.dataset.i])return;drag={from:+cell.dataset.i,x:e.clientX,y:e.clientY,el:null,cell}});
-window.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.el){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;const t=drag.cell.querySelector('.tile');if(!t)return;const r=t.getBoundingClientRect();drag.el=t.cloneNode(true);drag.el.classList.add('ghost');drag.el.classList.remove('sel');drag.el.style.width=r.width+'px';drag.el.style.height=r.height+'px';drag.el.style.paddingBottom=(r.width*.18)+'px';drag.el.style.fontSize=getComputedStyle(t).fontSize;drag.ox=r.width/2;drag.oy=r.height/2;document.body.appendChild(drag.el);drag.cell.classList.add('hidden')}
+function killGhost(){document.querySelectorAll('.tile.ghost').forEach(g=>g.remove());document.querySelectorAll('#g-rack .cell.hidden,#g-rack .cell.over').forEach(c=>c.classList.remove('hidden','over'))}
+function cancelDrag(){if(!drag)return;drag=null;killGhost();draw()}
+window.addEventListener('pointercancel',cancelDrag);window.addEventListener('blur',cancelDrag);document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDrag()});
+$('#g-rack').addEventListener('pointerdown',e=>{if(e.button>0)return;killGhost();const cell=e.target.closest('.cell');if(!cell||!rack[+cell.dataset.i])return;drag={from:+cell.dataset.i,x:e.clientX,y:e.clientY,el:null,cell}});
+window.addEventListener('pointermove',e=>{if(!drag)return;if(e.pointerType==='mouse'&&e.buttons===0){cancelDrag();return}if(!drag.el){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;const t=drag.cell.querySelector('.tile');if(!t)return;const r=t.getBoundingClientRect();drag.el=t.cloneNode(true);drag.el.classList.add('ghost');drag.el.classList.remove('sel');drag.el.style.width=r.width+'px';drag.el.style.height=r.height+'px';drag.el.style.paddingBottom=(r.width*.18)+'px';drag.el.style.fontSize=getComputedStyle(t).fontSize;drag.ox=r.width/2;drag.oy=r.height/2;document.body.appendChild(drag.el);drag.cell.classList.add('hidden')}
   drag.el.style.left=(e.clientX-drag.ox)+'px';drag.el.style.top=(e.clientY-drag.oy)+'px';document.querySelectorAll('#g-rack .cell.over').forEach(c=>c.classList.remove('over'));const u=document.elementFromPoint(e.clientX,e.clientY),c=u&&u.closest('#g-rack .cell');if(c&&c!==drag.cell)c.classList.add('over');e.preventDefault()},{passive:false});
-window.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(!d.el)return;d.el.remove();d.cell.classList.remove('hidden');document.querySelectorAll('#g-rack .cell.over').forEach(c=>c.classList.remove('over'));justDragged=true;setTimeout(()=>justDragged=false,50);
+window.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(!d.el)return;killGhost();d.cell.classList.remove('hidden');document.querySelectorAll('#g-rack .cell.over').forEach(c=>c.classList.remove('over'));justDragged=true;setTimeout(()=>justDragged=false,50);
   const u=document.elementFromPoint(e.clientX,e.clientY),c=u&&u.closest('#g-rack .cell');if(c)moveTo(d.from,+c.dataset.i);else draw()});
 $('#g-rack').addEventListener('click',e=>{if(justDragged)return;const cell=e.target.closest('.cell');if(!cell)return;const i=+cell.dataset.i,t=rack[i];
   if(t){if(!sel){sel=t}else if(sel===t){sel=null}else{const j=rack.indexOf(sel);rack[j]=t;rack[i]=sel;sel=null;LS.set('okey_rack_'+rackKey,rack)}}
@@ -190,7 +193,7 @@ $('#b-again').addEventListener('click',()=>app.send('lobby'));
 
 let lastEv=-1,sumShown=null;
 const nick=pid=>{const p=app.S.players.find(x=>x.pid===pid);return p?p.nick:'?'};
-function draw(){const S=app.S,g=S&&S.g;if(!g)return;const pid=app.pid,hand=(app.P&&app.P.hand)||[],mine=g.turn===pid&&!g.result;syncRack(hand,g);
+function draw(){if(!drag)killGhost();const S=app.S,g=S&&S.g;if(!g)return;const pid=app.pid,hand=(app.P&&app.P.hand)||[],mine=g.turn===pid&&!g.result;syncRack(hand,g);
   const i=g.order.indexOf(pid),leftP=g.order[(i+3)%4];
   $('#g-info').textContent=`${g.handNo}. el · ortada ${g.pileN} taş`;$('#g-score').textContent=`Puanın: ${g.scores[pid]||0}`;
   const opp=[g.order[(i+1)%4],g.order[(i+2)%4],g.order[(i+3)%4]],lbl=['Sağın','Karşın','Solun'];
