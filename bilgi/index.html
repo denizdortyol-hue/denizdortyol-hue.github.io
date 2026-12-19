@@ -5,25 +5,43 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Aile Bilgi Yarışması · Aile Oyun Salonu</title>
 <meta name="description" content="Ailece canlı bilgi yarışması. Herkes kendi telefonundan cevaplar, hızlı olan kazanır.">
-<meta name="theme-color" content="#3f6a8a">
+<meta name="theme-color" content="#16213a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dörtyol Aile Oyun Salonu">
+<meta property="og:title" content="Aile Bilgi Yarışması">
+<meta property="og:description" content="Herkes kendi telefonundan cevaplar; doğru ve hızlı olan kazanır. Ücretsiz, üyelik yok.">
+<meta property="og:image" content="https://denizdortyol-hue.github.io/img/og-bilgi.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://denizdortyol-hue.github.io/bilgi/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<script src="../img/gorsel.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../ortak/stil.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Outfit:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ortak/stil.css?v=2">
 <style>
-:root{--bg1:#3b7a83;--bg2:#3f6a8a;--bg3:#5a5f9c;--acc:#3f6a8a;--accsh:#294a63}
-.qtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;padding-right:52px}
-.qcard{background:var(--cream);border-radius:24px;padding:20px 18px;box-shadow:0 6px 0 rgba(30,35,70,.16),0 16px 34px rgba(30,35,70,.2);text-align:center;margin-bottom:12px}
+:root{--bg1:#1d2a45;--bg2:#16213a;--bg3:#0f172a;--acc:#8a3242;--accsh:#5c1f2b}
+body::before{background:var(--noise),radial-gradient(ellipse 70% 45% at 50% -5%,rgba(255,214,140,.30),transparent 70%),radial-gradient(ellipse 45% 60% at -5% 105%,rgba(138,50,66,.45),transparent 70%),radial-gradient(ellipse 45% 60% at 105% 105%,rgba(31,84,70,.55),transparent 70%),linear-gradient(#1b2740,#101828)!important;background-blend-mode:soft-light,normal,normal,normal,normal!important}
+.studio-lights{position:fixed;inset:0 0 auto 0;height:140px;pointer-events:none;z-index:-1;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,230,170,.05) 46px 48px)}
+#g-timer{height:12px;background:rgba(255,255,255,.12);box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}#g-timer i{background:linear-gradient(90deg,#c9a24a,#e9c96f);transition:width .25s linear}#g-timer.low i{background:linear-gradient(90deg,#b5434f,#d96a72)}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;padding-right:108px}
+.qcard{position:relative;background:linear-gradient(#fffaf0,#f6ecd9);border-radius:24px;padding:22px 18px 20px;box-shadow:0 0 0 3px #c9a24a,0 0 0 6px rgba(201,162,74,.25),0 18px 40px rgba(0,0,0,.45),0 0 60px rgba(255,214,140,.18);text-align:center;margin:6px 0 14px}
+.qcard::before{content:"";position:absolute;left:18px;right:18px;top:8px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#c9a24a,transparent);opacity:.7}
 .qcat{display:inline-block;background:var(--soft);border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px;color:var(--mut);margin-bottom:8px}
-.qtext{font:800 clamp(21px,5.8vw,30px)/1.2 'Baloo 2',Nunito,sans-serif}
+.qtext{font:800 clamp(21px,5.8vw,30px)/1.22 var(--fh)}
 .qauthor{margin-top:8px;font-weight:800;color:var(--acc);font-size:14px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:420px){.opts{grid-template-columns:1fr}}
-.opt{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 14px;border-radius:18px;color:#fff;font:800 19px/1.2 'Baloo 2',Nunito,sans-serif;text-align:left;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .1s,opacity .2s,filter .2s}
+.opt{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 14px;border-radius:18px;color:#fff;font:800 19px/1.2 Outfit,Nunito,sans-serif;text-align:left;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .1s,opacity .2s,filter .2s}
 .opt:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
 .opt i{flex:none;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.25);display:grid;place-items:center;font-style:normal;font-size:16px}
 .opt span{flex:1}
 .opt b{font-size:15px;background:rgba(255,255,255,.28);border-radius:999px;padding:2px 9px}
-.o0{background:#d9735c}.o1{background:#4c9a80}.o2{background:#c99a3f}.o3{background:#8670b4}
+.o0{background:linear-gradient(#c96a52,#a9503b)}.o1{background:linear-gradient(#3f8a6f,#2b6b54)}.o2{background:linear-gradient(#d3a54a,#b0842c)}.o3{background:linear-gradient(#7d62a6,#5f4a86)}
+.opt{box-shadow:0 5px 0 rgba(0,0,0,.3),0 10px 18px rgba(0,0,0,.25)}.opt:hover:not([disabled]){transform:translateY(-2px)}
+.opt.bad{opacity:1!important;filter:none!important;outline:4px solid #f3b0b8;outline-offset:2px;animation:shake .45s}.opt.bad span{text-decoration:line-through;text-decoration-thickness:3px}
+.opt .mk{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 18px Nunito,sans-serif;background:#fff;color:#2b6b54}.opt.bad .mk{color:#a9503b}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .opt.sel{outline:4px solid var(--cream);outline-offset:2px}
 .opts.locked .opt:not(.sel){opacity:.55}
 .opts.rev .opt{opacity:.38;filter:saturate(.6)}
@@ -32,7 +50,7 @@
 .opt .bar{position:absolute;left:0;bottom:0;height:5px;background:rgba(255,255,255,.7);border-radius:0 0 0 18px}
 .status{color:#fff;text-align:center;font-weight:800;margin:12px 0;min-height:24px}
 .resbox{background:var(--cream);border-radius:20px;padding:14px;text-align:center;margin:12px 0;box-shadow:0 6px 0 rgba(30,35,70,.16)}
-.resbox .big{font:800 30px 'Baloo 2',Nunito,sans-serif}
+.resbox .big{font:800 30px Outfit,Nunito,sans-serif}
 .resbox .big.ok{color:var(--g)}.resbox .big.no{color:var(--r)}
 .mini{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .mini li{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:6px 10px;font-weight:800}
@@ -46,6 +64,7 @@
 </style>
 </head>
 <body>
+<div class="studio-lights"></div>
 <div class="wrap">
 <section class="scr on" id="s-enter"></section>
 <section class="scr" id="s-lobby"></section>
@@ -60,7 +79,7 @@
   <div class="row" id="g-host" style="margin-top:14px;display:none"><button class="btn" id="b-next">Sonraki soru</button><button class="btn ghost sm" id="b-end">Bitir</button></div>
   <div class="fx"><button>😂</button><button>👏</button><button>😱</button><button>🔥</button><button>🤔</button><button>❤️</button></div>
   <div class="ov" id="ov-final"><div class="card" style="text-align:center">
-    <h2 style="font-size:40px;color:var(--acc)">🏆 Şampiyon!</h2><p id="f-win" style="font-weight:800;font-size:18px;margin:6px 0"></p>
+    <div class="kupa" style="width:72px;margin:0 auto"></div><h2 style="font-size:38px;color:var(--acc)">Şampiyon!</h2><p id="f-win" style="font-weight:800;font-size:18px;margin:6px 0"></p>
     <div id="f-pod" style="background:linear-gradient(170deg,#3b7a83,#5a5f9c);border-radius:18px;padding:6px 0 0"></div>
     <div id="f-stand"></div><div id="f-stats" class="mut" style="font-weight:700"></div>
     <div class="acts" style="margin-top:10px"><button class="btn wide" id="b-again">Yeni oyun</button><a class="btn ghost wide" href="../">Oyun Salonuna dön</a></div>
@@ -68,7 +87,8 @@
 </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
-<script src="../ortak/oda.js?v=1"></script>
+<script src="../ortak/ikon.js?v=1"></script>
+<script src="../ortak/oda.js?v=2"></script>
 <script src="sorular.js?v=1"></script>
 <script>
 const {$,esc,av,clean,LS,shuffle,SND,toast,confetti,podiumHTML,standHTML}=Oda;
@@ -120,7 +140,7 @@ class Engine{
   privFor(pid){const pk=this.picks[pid];return{pick:pk?pk.o:null}}
 }
 
-const app=Oda.start({key:'bq',title:'Aile Bilgi Yarışması',icon:'🧠',prefix:'aile-bilgi/v1/',tagline:'Herkes kendi telefonundan cevaplar. Doğru ve hızlı olan kazanır!',
+const app=Oda.start({key:'bq',title:'Aile Bilgi Yarışması',icon:IKON.bilgi,prefix:'aile-bilgi/v1/',tagline:'Herkes kendi telefonundan cevaplar. Doğru ve hızlı olan kazanır!',
   how:['Oda kur, linki aileye gönder','Aileye özel soru da yaz','Hızlı ve doğru cevapla'],maxPlayers:16,minPlayers:1,Engine,
   defaults:{count:10,time:20,cats:ALLC.filter(c=>c!=='cocuk'),level:'mix',auto:true},
   settingsHTML:`<label class="f">Soru sayısı</label><div class="seg" id="s-count"><button data-v="5">5</button><button data-v="10">10</button><button data-v="15">15</button><button data-v="20">20</button></div>
@@ -162,7 +182,7 @@ function draw(){const S=app.S,g=S&&S.g;if(!g)return;const me=app.me||{},pid=app.
   const au=g.author?S.players.find(p=>p.pid===g.author):null;$('#g-author').textContent=au?`✍️ Bu soruyu ${au.nick} yazdı`:'';
   const rev=g.phase==='reveal'&&g.rev,tot=rev?g.rev.counts.reduce((a,b)=>a+b,0):0;
   const box=$('#g-opts');box.className='opts'+(rev?' rev':pick!=null||isAuthor?' locked':'');
-  box.innerHTML=(g.opts||[]).map((o,i)=>`<button class="opt o${i}${pick===i?' sel':''}${rev&&i===g.rev.c?' ok':''}" data-o="${i}" ${rev||pick!=null||isAuthor?'disabled':''}><i>${SHAPES[i]}</i><span>${esc(o)}</span>${rev?`<b>${g.rev.counts[i]}</b><div class="bar" style="width:${tot?100*g.rev.counts[i]/tot:0}%"></div>`:''}</button>`).join('');
+  box.innerHTML=(g.opts||[]).map((o,i)=>`<button class="opt o${i}${pick===i?' sel':''}${rev&&i===g.rev.c?' ok':''}${rev&&pick===i&&i!==g.rev.c?' bad':''}" data-o="${i}" ${rev||pick!=null||isAuthor?'disabled':''}><i>${SHAPES[i]}</i><span>${esc(o)}</span>${rev&&i===g.rev.c?'<em class="mk">✓</em>':rev&&pick===i?'<em class="mk">✕</em>':''}${rev?`<b>${g.rev.counts[i]}</b><div class="bar" style="width:${tot?100*g.rev.counts[i]/tot:0}%"></div>`:''}</button>`).join('');
   const elig=S.players.filter(p=>p.on&&!p.bot&&p.pid!==g.author).length;
   $('#g-status').textContent=rev?'':hnowLeft()<0?'Süre doldu!':isAuthor?'Bu senin sorun, diğerlerinin cevabını bekle 🤫':pick!=null?`Cevabın alındı! ${g.answered.length}/${elig} kişi cevapladı`:`${g.answered.length}/${elig} kişi cevapladı`;
   const rb=$('#g-res');if(rev){const r=g.rev.res[pid]||{};rb.style.display='';const f=g.rev.fastest?S.players.find(p=>p.pid===g.rev.fastest):null;
@@ -177,7 +197,7 @@ setInterval(()=>{const g=app.S&&app.S.g,t=$('#g-timer');if(!g)return;if(g.phase!
 function showFinal(S){const g=S.g,rank=(g.rank||[]).map(r=>({...r,bot:false}));if(finalShown===S.gameId)return;finalShown=S.gameId;
   $('#f-win').textContent=rank[0]?`${rank[0].nick} ${rank[0].score} puanla kazandı!`:'';$('#f-pod').innerHTML=podiumHTML(rank);$('#f-stand').innerHTML=standHTML(rank,app.pid);
   $('#f-stats').innerHTML=rank.map(r=>`${esc(r.nick)}: ${r.ok} doğru${r.fast?`, ${r.fast} kez en hızlı`:''}`).join(' · ');
-  $('#b-again').style.display=app.isHost()?'':'none';$('#ov-final').classList.add('on');SND.win();confetti();
+  $('#b-again').style.display=app.isHost()?'':'none';document.querySelector('#ov-final .kupa').innerHTML=IKON.kupa;$('#ov-final').classList.add('on');SND.win();confetti();
   const gm=LS.get('bq_games',[]);if(!gm.some(x=>x.id===S.gameId)){gm.unshift({id:S.gameId,at:Date.now(),r:rank.map(x=>[x.nick,x.score])});LS.set('bq_games',gm.slice(0,50))}}
 </script>
 </body>

@@ -4,132 +4,173 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dörtyol Aile Oyun Salonu</title>
-<meta name="description" content="Ailece canlı oynanan oyunlar: İsim Şehir, Çarkıfelek, Bilgi Yarışması, Kelime Avı, Pişti, Okey. Ücretsiz, üyelik yok.">
+<meta name="description" content="Ailece canlı oynanan oyunlar: İsim Şehir, Çarkıfelek, Bilgi Yarışması, Kelime Avı, Pişti, Okey ve İstanbul 2027. Ücretsiz, üyelik yok, reklam yok.">
+<meta name="theme-color" content="#1c4a3e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dörtyol Aile Oyun Salonu">
 <meta property="og:title" content="Dörtyol Aile Oyun Salonu">
 <meta property="og:description" content="İsim Şehir, Çarkıfelek, Bilgi Yarışması, Kelime Avı, Pişti, Okey. Linke tıkla, takma adını yaz, oyna.">
-<meta name="theme-color" content="#3d5a80">
+<meta property="og:image" content="https://denizdortyol-hue.github.io/img/og-salon.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://denizdortyol-hue.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<script src="img/gorsel.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Outfit:wght@500;600;700;800&family=Nunito:wght@600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1d1a2e;--y:#ffc93c}
+:root{--ink:#2a2622;--mut:#6f665a;--cream:#fbf5e9;--soft:#f2e8d5;--bordo:#8a3242;--pirinc:#c9a24a;--zumrut:#1f5446;
+--noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+--wood:repeating-linear-gradient(92deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px,rgba(0,0,0,.06) 9px 11px,transparent 11px 23px),linear-gradient(#a8784a,#8a5f38 55%,#74502f)}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#3d5a80;color:#fff;font:16px/1.45 Nunito,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 15% 0%,rgba(236,138,111,.40),transparent 45%),radial-gradient(circle at 95% 30%,rgba(160,150,230,.40),transparent 50%),radial-gradient(circle at 50% 110%,rgba(244,201,93,.28),transparent 50%),linear-gradient(170deg,#36677a 0%,#3d5a80 50%,#4a4f8c 100%)}
-.wrap{max-width:820px;margin:0 auto;padding:28px 16px 48px}
-h1,h2{font-family:'Baloo 2',Nunito,sans-serif;line-height:1.05;margin:0}
-header{text-align:center;padding:18px 0 26px}
-.dice{font-size:54px;display:inline-block;animation:roll 3s ease-in-out infinite}
-@keyframes roll{50%{transform:rotate(-12deg) translateY(-6px)}}
-header h1{font-size:clamp(40px,10vw,64px);text-shadow:0 5px 0 rgba(0,0,0,.35)}
-header h1 span{color:var(--y)}
-header p{font-size:18px;font-weight:700;opacity:.9;margin:8px auto 0;max-width:28em}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
-a.game{display:block;text-decoration:none;color:var(--ink);background:#fffaf2;border-radius:26px;overflow:hidden;box-shadow:0 6px 0 rgba(20,30,60,.18),0 18px 36px rgba(20,30,60,.22);transition:transform .15s}
-a.game:hover,a.game:focus-visible{transform:translateY(-4px) rotate(-.5deg);outline:none}
-a.game:active{transform:translateY(2px)}
-.art{height:170px;display:grid;place-items:center;position:relative;overflow:hidden}
-.g1 .art{background:linear-gradient(160deg,#2f7379,#46699a)}
-.g1 .art::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.06) 22px 44px)}
-.tiles{display:flex;gap:7px;position:relative}
-.tiles span{width:48px;height:56px;border-radius:12px;display:grid;place-items:center;font:800 32px 'Baloo 2',Nunito,sans-serif;color:#26324a;background:#fffaf2;box-shadow:0 5px 0 rgba(0,0,0,.2);animation:bob 2.4s ease-in-out infinite}
-.tiles span:nth-child(odd){background:#f4c95d}.tiles span:nth-child(3){background:#ec8a6f;color:#fff}
-.tiles span:nth-child(2){animation-delay:.15s}.tiles span:nth-child(3){animation-delay:.3s}.tiles span:nth-child(4){animation-delay:.45s}
-@keyframes bob{50%{transform:translateY(-7px) rotate(-3deg)}}
-.g2 .art{background:radial-gradient(circle at 50% 0,#8d86d6,#4a4f8c 70%)}
-.g2 .art svg{width:150px;height:150px;animation:sp 9s linear infinite;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
-@keyframes sp{to{transform:rotate(360deg)}}
-.g2 .art .ptr{position:absolute;top:6px;left:50%;transform:translateX(-50%);border-left:12px solid transparent;border-right:12px solid transparent;border-top:22px solid #e23a4f}
-.body{padding:18px 20px 20px}
-.body h2{font-size:32px}
-.body p{margin:6px 0 14px;font-weight:700;color:#5e6378}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-.tags span{background:#f3ebdf;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800}
-.play{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:16px;background:#f4c95d;font:800 20px 'Baloo 2',Nunito,sans-serif;box-shadow:0 5px 0 #c49a3a}
-.g2 .play{background:#5a5fa3;color:#fff;box-shadow:0 5px 0 #3c4076}.g3 .art{background:linear-gradient(170deg,#1f3f8f,#c8551f);color:#fff;flex-direction:column;gap:4px;text-align:center}.g3 .art b{font:900 34px/1 'Baloo 2',Nunito,sans-serif;letter-spacing:.5px}.g3 .art small{font-weight:800;opacity:.9}.g3 .art .medals{font-size:38px;letter-spacing:6px}.g3 .play{background:#2c5bb8;color:#fff;box-shadow:0 5px 0 #1c3c80}
-.how{margin-top:28px;background:rgba(255,255,255,.08);border-radius:22px;padding:18px 20px}
-.how h2{font-size:24px;margin-bottom:8px}
-.how ol{margin:0;padding-left:22px;font-weight:700;opacity:.92}
-.how li{margin:4px 0}
-footer{text-align:center;opacity:.6;font-weight:700;font-size:14px;margin-top:26px}
-.g4 .art{background:linear-gradient(160deg,#3b7a83,#5a5f9c)}.g5 .art{background:radial-gradient(ellipse at 50% 40%,#4f9a7c,#3b7a62 75%)}.g6 .art{background:linear-gradient(160deg,#4b7a6a,#6a5f8e)}.g7 .art{background:linear-gradient(160deg,#5a7aa8,#8a5f8e)}
-.emo{font-size:70px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.25))}
-.cards2{display:flex;gap:6px}.cards2 span{width:54px;height:76px;border-radius:9px;background:#fffdf7;display:grid;place-items:center;font:800 26px 'Baloo 2',Nunito,sans-serif;box-shadow:0 4px 10px rgba(0,0,0,.25);transform:rotate(-8deg)}.cards2 span:nth-child(2){transform:rotate(4deg);color:#c9504a}.cards2 span:nth-child(3){transform:rotate(12deg)}
-.tiles3{display:flex;gap:5px}.tiles3 span{width:40px;height:56px;border-radius:7px;background:linear-gradient(#fffdf6,#f3ead8);display:grid;place-items:center;font:800 26px 'Baloo 2',Nunito,sans-serif;box-shadow:0 3px 0 #cdbf9f}
-.lgrid{display:grid;grid-template-columns:repeat(3,40px);gap:5px}.lgrid span{height:40px;border-radius:9px;background:linear-gradient(#fffdf6,#f2e8d6);display:grid;place-items:center;font:800 22px 'Baloo 2',Nunito,sans-serif;color:#2b2d42}.lgrid span.on{background:linear-gradient(#ffe39c,#f2c66d)}
-.sec{color:#fff;font:800 22px 'Baloo 2',Nunito,sans-serif;margin:26px 4px 10px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+body{margin:0;min-height:100vh;color:#fbf5e9;font:16px/1.5 Nunito,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:#1c4a3e}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:var(--noise),radial-gradient(ellipse 80% 50% at 50% -10%,rgba(255,214,140,.32),transparent 70%),radial-gradient(ellipse 60% 50% at 0% 100%,rgba(138,50,66,.35),transparent 70%),linear-gradient(170deg,#21584a 0%,#1c4a3e 55%,#163a31 100%);background-blend-mode:soft-light,normal,normal,normal}
+html.has-ahsap{--wood:url(img/doku-ahsap.webp) center/512px}
+html.has-kece body::before{background:url(img/doku-kece.webp) center/512px repeat,radial-gradient(ellipse 80% 50% at 50% -10%,rgba(255,214,140,.32),transparent 70%),linear-gradient(170deg,#21584a,#163a31);background-blend-mode:soft-light,normal,normal}
+.wrap{max-width:1120px;margin:0 auto;padding:26px 16px 50px}
+header{text-align:center;padding:14px 0 28px}
+.logo{width:92px;height:92px;margin:0 auto 6px;filter:drop-shadow(0 10px 16px rgba(0,0,0,.35));animation:bob 3.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-4deg)}}
+.kicker{display:inline-block;font:700 13px Outfit,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#e9cf8f;border-top:1px solid rgba(233,207,143,.5);border-bottom:1px solid rgba(233,207,143,.5);padding:4px 10px;margin-bottom:8px}
+h1{font:800 clamp(38px,9vw,66px)/1.02 Fraunces,Georgia,serif;margin:0;letter-spacing:-.01em;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+h1 em{font-style:italic;color:#e9cf8f}
+header p{font-size:18px;font-weight:700;opacity:.92;margin:10px auto 0;max-width:30em}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
+a.game{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:var(--cream);border-radius:26px;overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 6px 0 rgba(10,25,20,.3),0 18px 36px rgba(0,0,0,.3);transition:transform .2s cubic-bezier(.2,.8,.3,1),box-shadow .2s}
+a.game:hover,a.game:focus-visible{transform:translateY(-6px);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 0 rgba(10,25,20,.3),0 28px 48px rgba(0,0,0,.38);outline:none}
+a.game:active{transform:translateY(-1px) scale(.98)}
+a.game:focus-visible{box-shadow:0 0 0 4px #e9cf8f,0 18px 36px rgba(0,0,0,.3)}
+.art{height:178px;position:relative;overflow:hidden;display:grid;place-items:center}
+.art svg{display:block}
+.body{padding:16px 20px 20px;display:flex;flex-direction:column;flex:1}
+.body h2{font:800 30px/1.05 Fraunces,Georgia,serif;margin:0;letter-spacing:-.01em}
+.body p{margin:8px 0 14px;font-weight:700;color:#5e564b;font-size:15.5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:auto 0 16px}
+.tags span{background:var(--soft);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800;color:#5e564b}
+.play{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;background:linear-gradient(#2a6b58,#1f5446);color:#fbf5e9;font:700 19px Outfit,sans-serif;box-shadow:0 5px 0 #123a30}
+.play svg{width:20px;height:20px;transition:transform .2s}
+a.game:hover .play svg{transform:translateX(4px)}
+.s-isim{background:var(--noise),linear-gradient(160deg,#2a6b58,#1c4a3e);background-blend-mode:soft-light,normal}
+.paper{width:210px;height:140px;border-radius:6px;transform:rotate(-4deg);background:linear-gradient(90deg,transparent 26px,rgba(181,67,79,.5) 26px 28px,transparent 28px),repeating-linear-gradient(#fffdf6 0 27px,#a9c4d8 27px 28px);box-shadow:0 12px 22px rgba(0,0,0,.35);padding:8px 10px 0 36px;font:700 22px/28px Caveat,cursive;color:#1f3f7a;position:relative}
+.paper b{font:700 13px Outfit,sans-serif;color:#6f665a;margin-right:6px}
+.paper .hg{position:absolute;right:-26px;top:22px;width:46px;height:70px;color:#e9cf8f}
+.s-cark{background:var(--noise),radial-gradient(circle at 50% 30%,#8a3a55,#4a2236 75%);background-blend-mode:soft-light,normal}
+.wheel{width:150px;height:150px;transition:transform 1.6s cubic-bezier(.15,.8,.2,1)}
+a.game:hover .wheel{transform:rotate(200deg)}
+.flap{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:24px solid #e76f6f;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4));z-index:2}
+.s-bilgi{background:var(--noise),radial-gradient(ellipse 70% 60% at 50% 0%,rgba(255,214,140,.35),transparent 70%),linear-gradient(#1b2740,#101828);background-blend-mode:soft-light,normal,normal}
+.s-bilgi .spot{position:absolute;top:-30px;width:90px;height:220px;background:linear-gradient(rgba(255,230,170,.35),transparent);filter:blur(4px)}
+.qbadge{display:grid;justify-items:center;gap:10px;position:relative}
+.qbadge .ic{width:86px;height:86px}
+.qbar{width:200px;height:12px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+.qbar i{display:block;height:100%;width:65%;background:linear-gradient(90deg,#c9a24a,#e9c96f);animation:qb 3s ease-in-out infinite alternate}
+@keyframes qb{from{width:90%}to{width:25%}}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:200px}.qopts span{height:16px;border-radius:6px}
+.s-kelime{background:var(--noise),linear-gradient(160deg,#6a2a42,#3a1b27);background-blend-mode:soft-light,normal}
+.lg{position:relative;display:grid;grid-template-columns:repeat(3,44px);gap:7px;padding:10px;border-radius:16px;background:var(--wood);box-shadow:0 6px 0 #4e341f,0 12px 20px rgba(0,0,0,.35)}
+.lg span{height:44px;border-radius:10px;background:radial-gradient(ellipse at 35% 22%,#fffffb,#f4e9d2 70%);box-shadow:0 3px 0 #d6c29c,0 5px 0 #b99f72;display:grid;place-items:center;font:800 23px Outfit,sans-serif;color:#2a2622}
+.lg span.on{background:radial-gradient(ellipse at 35% 22%,#fff1c4,#e9c96f 70%)}
+.lg svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lg svg polyline{stroke-dasharray:180;stroke-dashoffset:180;animation:dr 2.6s ease-in-out infinite}
+@keyframes dr{40%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-180}}
+.s-pisti{background:var(--noise),radial-gradient(ellipse at 50% 45%,#3a8a6a,#245f4a 70%,#184634);background-blend-mode:soft-light,normal}
+.pc{position:absolute;width:76px;height:108px;border-radius:9px;background:radial-gradient(ellipse at 30% 20%,#fffefa,#f5edde 70%);box-shadow:0 1px 0 #fff inset,0 3px 0 #ded3bd,0 12px 20px rgba(0,0,0,.4);color:#2a2622;font:800 18px/1 Outfit,sans-serif;transition:transform .3s}
+.pc::before{content:"";position:absolute;inset:4px;border:1px solid rgba(138,50,66,.15);border-radius:6px}
+.pc i{position:absolute;left:7px;top:6px;font-style:normal;text-align:center}.pc i small{display:block;font-size:15px}
+.pc b{position:absolute;inset:0;display:grid;place-items:center;font-size:40px}
+.pc.red{color:#b5434f}
+.pc.a{transform:translate(-34px,4px) rotate(-12deg)}.pc.b{transform:translate(34px,-4px) rotate(9deg)}
+a.game:hover .pc.a{transform:translate(-44px,0) rotate(-16deg)}a.game:hover .pc.b{transform:translate(44px,-8px) rotate(13deg)}
+.pc.b b{font:800 34px Fraunces,serif;color:#9c7a2e}
+.s-okey{background:var(--noise),linear-gradient(160deg,#2c5a4c,#1b3a32);background-blend-mode:soft-light,normal}
+.rack{position:relative;padding:0 14px}
+.rack .tl{display:flex;gap:6px;position:relative;z-index:1;margin-bottom:-6px}
+.rack .tl span{width:42px;height:60px;border-radius:8px;background:radial-gradient(ellipse at 35% 20%,#fffffb,#f6ecd6 65%,#ecdfc2);box-shadow:0 1px 0 #fff inset,0 3px 0 #d6c29c,0 5px 0 #b99f72,0 8px 10px rgba(0,0,0,.3);display:grid;place-items:center;padding-bottom:12px;font:800 26px Outfit,sans-serif;position:relative;transition:transform .25s}
+.rack .tl span::after{content:"";position:absolute;bottom:9px;left:50%;width:8px;height:8px;border-radius:50%;transform:translateX(-50%);background:currentColor}
+.rack .tl span.st::after{display:none}
+.rack .tl span.st{padding-bottom:0}
+a.game:hover .rack .tl span:nth-child(2){transform:translateY(-8px)}
+.rack .wd{height:22px;border-radius:6px;background:var(--wood);box-shadow:0 2px 0 rgba(255,255,255,.2) inset,0 6px 0 #4e341f,0 12px 18px rgba(0,0,0,.35)}
+.s-ist{background:linear-gradient(170deg,#0b2a7a,#081a4a 60%,#5a2a10)}
+.s-ist::before{content:"";position:absolute;left:-10%;right:-10%;top:58%;height:26px;background:linear-gradient(90deg,#c98a10,#ffe27a,#c98a10);transform:rotate(-6deg);opacity:.85;box-shadow:0 0 30px rgba(255,199,44,.5)}
+.medals{position:relative;display:flex;gap:10px;align-items:flex-end}
+.medals svg{width:64px;height:64px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45));transition:transform .25s}
+.medals svg:nth-child(2){width:80px;height:80px}
+a.game:hover .medals svg:nth-child(2){transform:translateY(-6px) rotate(-6deg)}
+.s-ist .ttl{position:absolute;left:14px;top:12px;font:800 13px Outfit,sans-serif;letter-spacing:.18em;color:#ffe27a}
+.how{margin-top:30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.step{background:rgba(251,245,233,.08);border:1px solid rgba(251,245,233,.14);border-radius:20px;padding:16px 18px;display:flex;gap:12px;align-items:flex-start}
+.step .n{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#f3d98f,#c9a24a 60%,#8a6a24);color:#2a2622;font:800 20px Fraunces,serif;box-shadow:0 3px 0 #6a4f18}
+.step b{display:block;font:700 17px Outfit,sans-serif}.step span{opacity:.88;font-weight:700;font-size:15px}
+footer{text-align:center;opacity:.75;font-weight:700;font-size:14px;margin-top:28px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+footer i{font-style:normal;color:#e9cf8f}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="dice">🎲</div>
-    <h1>Aile <span>Oyun Salonu</span></h1>
+    <div class="logo" id="logo"></div>
+    <div class="kicker">Dörtyol ailesinin</div>
+    <h1>Aile <em>Oyun Salonu</em></h1>
     <p>Bir oyun seç, oda kur, linki aile grubuna at. Herkes kendi telefonundan katılsın.</p>
   </header>
   <main class="games">
-    <a class="game g1" href="isim-sehir/">
-      <div class="art"><div class="tiles"><span>İ</span><span>S</span><span>İ</span><span>M</span></div></div>
-      <div class="body">
-        <h2>İsim Şehir</h2>
-        <p>Harf gelir, süre başlar. İsim, şehir, hayvan… En hızlı ve en özgün cevabı yazan kazanır.</p>
-        <div class="tags"><span>2–12 kişi</span><span>10–20 dk</span><span>Çocuklara uygun</span></div>
-        <div class="play">Oyna →</div>
-      </div>
+    <a class="game" href="isim-sehir/">
+      <div class="art s-isim"><div class="paper"><div><b>İsim</b>Ayşe</div><div><b>Şehir</b>Ankara</div><div><b>Hayvan</b>Arı</div><div><b>Eşya</b>Ayna</div><div class="hg" id="hg"></div></div></div>
+      <div class="body"><h2>İsim Şehir</h2><p>Harf gelir, süre başlar. İsim, şehir, hayvan… En hızlı ve en özgün cevabı yazan kazanır.</p>
+        <div class="tags"><span>2–12 kişi</span><span>10–20 dk</span><span>Çocuklara uygun</span></div><div class="play">Oyna <span class="arr"></span></div></div>
     </a>
-    <a class="game g2" href="carkifelek/">
-      <div class="art"><div class="ptr"></div><svg viewBox="0 0 100 100" aria-hidden="true" id="mini"></svg></div>
-      <div class="body">
-        <h2>Çarkıfelek</h2>
-        <p>Çarkı çevir, ünsüz söyle, sesli harf al. Atasözünü, yemeği, filmi ilk bulan puanları toplar.</p>
-        <div class="tags"><span>1–12 kişi</span><span>15–30 dk</span><span>Kendi bulmacanı yaz</span></div>
-        <div class="play">Oyna →</div>
-      </div>
+    <a class="game" href="carkifelek/">
+      <div class="art s-cark"><div class="flap"></div><div class="wheel" id="wheel"></div></div>
+      <div class="body"><h2>Çarkıfelek</h2><p>Çarkı çevir, ünsüz söyle, sesli harf al. Atasözünü, yemeği, filmi ilk bulan puanları toplar.</p>
+        <div class="tags"><span>1–12 kişi</span><span>15–30 dk</span><span>Kendi bulmacanı yaz</span></div><div class="play">Oyna <span class="arr"></span></div></div>
     </a>
-    <a class="game g4" href="bilgi/">
-      <div class="art"><div class="emo">🧠</div></div>
+    <a class="game" href="bilgi/">
+      <div class="art s-bilgi"><div class="spot" style="left:12%;transform:rotate(14deg)"></div><div class="spot" style="right:12%;transform:rotate(-14deg)"></div>
+        <div class="qbadge"><div class="ic" id="qic"></div><div class="qbar"><i></i></div><div class="qopts"><span style="background:#b0573f"></span><span style="background:#2f7a5f"></span><span style="background:#b88a2f"></span><span style="background:#6b538f"></span></div></div></div>
       <div class="body"><h2>Bilgi Yarışması</h2><p>Herkes kendi telefonundan cevaplar; doğru ve hızlı olan kazanır. Aileye özel sorular da yazabilirsiniz.</p>
-        <div class="tags"><span>1–16 kişi</span><span>10–15 dk</span><span>Çocuk modu</span></div><div class="play">Oyna →</div></div>
+        <div class="tags"><span>1–16 kişi</span><span>10–15 dk</span><span>Çocuk modu</span></div><div class="play">Oyna <span class="arr"></span></div></div>
     </a>
-    <a class="game g7" href="kelime/">
-      <div class="art"><div class="lgrid"><span class="on">K</span><span class="on">E</span><span>A</span><span>R</span><span class="on">D</span><span>M</span><span>İ</span><span class="on">İ</span><span>L</span></div></div>
+    <a class="game" href="kelime/">
+      <div class="art s-kelime"><div class="lg"><span class="on">K</span><span class="on">E</span><span>A</span><span>R</span><span>M</span><span class="on">D</span><span>L</span><span>İ</span><span class="on">İ</span>
+        <svg viewBox="0 0 166 166"><polyline points="32,32 83,32 134,83 134,134" fill="none" stroke="#c9a24a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/></svg></div></div>
       <div class="body"><h2>Kelime Avı</h2><p>Harf tablosunda komşu harfleri birleştir. En çok kelimeyi bulan kazanır; kimsenin bulamadığı kelime çift puan.</p>
-        <div class="tags"><span>1–12 kişi</span><span>5–15 dk</span><span>Türkçe sözlük</span></div><div class="play">Oyna →</div></div>
+        <div class="tags"><span>1–12 kişi</span><span>5–15 dk</span><span>Türkçe sözlük</span></div><div class="play">Oyna <span class="arr"></span></div></div>
     </a>
-    <a class="game g5" href="pisti/">
-      <div class="art"><div class="cards2"><span>J</span><span>A♥</span><span>10</span></div></div>
+    <a class="game" href="pisti/">
+      <div class="art s-pisti"><div class="pc a red"><i>A<small>♥</small></i><b>♥</b></div><div class="pc b"><i>J<small>♠</small></i><b>J♠</b></div></div>
       <div class="body"><h2>Pişti</h2><p>Klasik Pişti. Tek, eşli ya da bilgisayara karşı; 51 veya 101'e kadar.</p>
-        <div class="tags"><span>2–4 kişi</span><span>Bilgisayar oyuncusu</span><span>Eşli oyun</span></div><div class="play">Oyna →</div></div>
+        <div class="tags"><span>2–4 kişi</span><span>Bilgisayar oyuncusu</span><span>Eşli oyun</span></div><div class="play">Oyna <span class="arr"></span></div></div>
     </a>
-    <a class="game g6" href="okey/">
-      <div class="art"><div class="tiles3"><span style="color:#c94a46">7</span><span style="color:#c94a46">8</span><span style="color:#c94a46">9</span><span style="color:#3c8a5a">★</span></div></div>
-      <div class="body"><h2>Okey</h2><p>Klasik Okey: istakanı diz, gösterge ve okeyi kullan, eli ilk bitiren kazansın.</p>
-        <div class="tags"><span>4 kişi</span><span>Bilgisayarla tamamla</span><span>Çiftten bitiş</span></div><div class="play">Oyna →</div></div>
+    <a class="game" href="okey/">
+      <div class="art s-okey"><div class="rack"><div class="tl"><span style="color:#b5373a">7</span><span style="color:#b5373a">8</span><span style="color:#b5373a">9</span><span class="st" id="star"></span></div><div class="wd"></div></div></div>
+      <div class="body"><h2>Okey</h2><p>Klasik Okey: ıstakanı diz, gösterge ve okeyi kullan, eli ilk bitiren kazansın.</p>
+        <div class="tags"><span>4 kişi</span><span>Bilgisayarla tamamla</span><span>Çiftten bitiş</span></div><div class="play">Oyna <span class="arr"></span></div></div>
     </a>
-    <a class="game g3" href="avrupa-oyunlari/">
-      <div class="art"><div class="medals">🥇🥈🥉</div><b>İstanbul 2027</b><small>Avrupa Oyunları · Champions Challenge</small></div>
-      <div class="body">
-        <h2>İstanbul 2027</h2>
-        <p>27 spor dalında 27 mini oyun. Madalya topla, ailenin ortak sıralamasında zirveye çık.</p>
-        <div class="tags"><span>Tek kişilik</span><span>Ortak sıralama</span><span>15–60 sn'lik oyunlar</span></div>
-        <div class="play">Oyna →</div>
-      </div>
+    <a class="game" href="avrupa-oyunlari/">
+      <div class="art s-ist"><div class="ttl">İSTANBUL 2027</div><div class="medals" id="medals"></div></div>
+      <div class="body"><h2>İstanbul 2027</h2><p>27 spor dalında 27 mini oyun. Madalya topla, ailenin ortak sıralamasında zirveye çık.</p>
+        <div class="tags"><span>Tek kişilik</span><span>Ortak sıralama</span><span>15–60 sn'lik oyunlar</span></div><div class="play">Oyna <span class="arr"></span></div></div>
     </a>
   </main>
-  <section class="how">
-    <h2>Nasıl oynanır?</h2>
-    <ol>
-      <li>Oyunu aç, takma adını yaz, <b>Yeni oda kur</b>'a bas.</li>
-      <li><b>Linki paylaş</b> ile linki WhatsApp'tan aileye gönder.</li>
-      <li>Herkes linke tıklayıp adını yazınca hazırsınız. Oda kuran kişinin sayfası oyun boyunca açık kalsın.</li>
-    </ol>
+  <section class="how" aria-label="Nasıl oynanır">
+    <div class="step"><span class="n">1</span><div><b>Oda kur</b><span>Oyunu aç, takma adını yaz, "Yeni oda kur"a bas.</span></div></div>
+    <div class="step"><span class="n">2</span><div><b>Linki gönder</b><span>"Linki paylaş" ile WhatsApp'tan aileye at.</span></div></div>
+    <div class="step"><span class="n">3</span><div><b>Oynayın</b><span>Herkes adını yazıp katılsın. Oda kuranın sayfası oyun boyunca açık kalsın.</span></div></div>
   </section>
-  <footer>Ücretsiz · Üyelik yok · Reklam yok</footer>
+  <footer><span>Ücretsiz</span><i>•</i><span>Üyelik yok</span><i>•</i><span>Reklam yok</span></footer>
 </div>
+<script src="ortak/ikon.js?v=1"></script>
 <script>
-(()=>{const c=['#e07a5f','#6d9dc5','#81b29a','#f2b66d','#9c89b8','#2f3150','#5fa8a0','#e5989b','#7f8fd1','#fff6e4','#90be6d','#c77dab'];let s='<circle cx="50" cy="50" r="49" fill="#f2c66d"/>';
-for(let i=0;i<12;i++){const a0=(i*30-105)*Math.PI/180,a1=((i+1)*30-105)*Math.PI/180;s+=`<path d="M50,50 L${50+46*Math.cos(a0)},${50+46*Math.sin(a0)} A46,46 0 0 1 ${50+46*Math.cos(a1)},${50+46*Math.sin(a1)} Z" fill="${c[i]}" stroke="#f2c66d" stroke-width=".8"/>`}
-s+='<circle cx="50" cy="50" r="11" fill="#f2c66d"/>';document.getElementById('mini').innerHTML=s})();
+(()=>{const $=s=>document.getElementById(s);$('logo').innerHTML=IKON.zar;$('qic').innerHTML=IKON.bilgi;$('hg').innerHTML=IKON.saat;
+const arr='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';document.querySelectorAll('.arr').forEach(e=>e.outerHTML=arr);
+$('star').innerHTML='<svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 2.5l2.9 6.2 6.6.7-5 4.5 1.5 6.6L12 17.2l-6 3.3 1.5-6.6-5-4.5 6.6-.7z" fill="#3c8a5a" stroke="#2a6a44" stroke-width="1"/></svg>';
+const C=['#c96a52','#3f8a6f','#d9a441','#5b77b0','#a34a5c','#5fa39a','#e0a05a','#7d6aa8','#90be6d','#b56576','#4f86a8','#d4a373'];let w='<svg viewBox="0 0 100 100" width="150" height="150"><circle cx="50" cy="50" r="49" fill="#9c7a2e"/><circle cx="50" cy="50" r="47" fill="#e2bf6a"/>';
+for(let i=0;i<12;i++){const a0=(i*30-105)*Math.PI/180,a1=((i+1)*30-105)*Math.PI/180;w+=`<path d="M50,50 L${(50+44*Math.cos(a0)).toFixed(2)},${(50+44*Math.sin(a0)).toFixed(2)} A44,44 0 0 1 ${(50+44*Math.cos(a1)).toFixed(2)},${(50+44*Math.sin(a1)).toFixed(2)} Z" fill="${C[i]}" stroke="#e2bf6a" stroke-width=".8"/>`;w+=`<circle cx="${(50+45.5*Math.cos(a0)).toFixed(2)}" cy="${(50+45.5*Math.sin(a0)).toFixed(2)}" r="1.6" fill="#fff6d6" stroke="#7a5a1f" stroke-width=".5"/>`}
+w+='<circle cx="50" cy="50" r="11" fill="#e2bf6a" stroke="#7a5a1f" stroke-width="1.5"/><circle cx="46.5" cy="46.5" r="3.5" fill="#fff6d6" opacity=".6"/></svg>';$('wheel').innerHTML=w;
+const G=[['#f0b080','#a8602e','#ffd8b0'],['#f4f7fc','#9aa6bd','#ffffff'],['#ffe27a','#c98a10','#fff6c8']];const md=(k,n)=>`<svg viewBox="0 0 40 40"><defs><linearGradient id="hm${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${G[k][2]}"/><stop offset=".45" stop-color="${G[k][0]}"/><stop offset="1" stop-color="${G[k][1]}"/></linearGradient></defs><path d="M11 1h7l4 13h-7zM29 1h-7l-4 13h7z" fill="#1f4fc8"/><path d="M14.6 1h1.6l4 13h-1.6zM25.4 1h-1.6l-4 13h1.6z" fill="#ffc72c"/><circle cx="20" cy="26" r="12.5" fill="url(#hm${k})" stroke="${G[k][1]}" stroke-width="1.6"/><circle cx="20" cy="26" r="8.6" fill="none" stroke="${G[k][1]}" stroke-opacity=".6" stroke-width="1.2"/><path d="M12 20a10 10 0 0 1 9-6" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" fill="none" stroke-linecap="round"/><text x="20" y="30" text-anchor="middle" font-size="10.5" font-weight="900" font-family="Outfit,sans-serif" fill="${G[k][1]}">${n}</text></svg>`;
+$('medals').innerHTML=md(1,2)+md(2,1)+md(0,3);})();
 </script>
 </body>
 </html>

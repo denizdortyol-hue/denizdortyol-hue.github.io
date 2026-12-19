@@ -15,26 +15,31 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 const BROKERS=['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081'];
 const BOTNAMES=['Bilgisayar Ali','Bilgisayar Ayşe','Bilgisayar Can','Bilgisayar Elif'];
 
-let AC=null;function beep(f,d,v=.1,type='sine'){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+let AC=null;const muted=()=>{try{return localStorage.getItem('aos_mute')==='1'}catch(e){return false}};
+function noise(d,f,q,v){if(muted())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;g.gain.value=v;s.connect(bp);bp.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
+function beep(f,d,v=.1,type='sine'){if(muted())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 document.addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},{once:true});
-const SND={ok:()=>{beep(880,.12);setTimeout(()=>beep(1320,.2),110)},bad:()=>beep(150,.35,.1,'sawtooth'),tick:()=>beep(1500,.03,.05,'square'),tap:()=>beep(660,.06,.07),win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.28,.1,'triangle'),i*130)),turn:()=>{beep(700,.1);if(navigator.vibrate)navigator.vibrate(100)}};
+const SND={ok:()=>{beep(880,.12);setTimeout(()=>beep(1320,.2),110)},bad:()=>beep(150,.35,.1,'sawtooth'),tick:()=>beep(1500,.03,.05,'square'),tap:()=>beep(660,.06,.07),clack:()=>{noise(.05,2400,1.2,.9);beep(1800,.03,.04,'triangle')},swish:()=>noise(.18,3200,.7,.5),peg:()=>noise(.02,4000,2,.6),win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.28,.1,'triangle'),i*130)),turn:()=>{beep(700,.1);if(navigator.vibrate)navigator.vibrate(100)}};
 function toast(t){const d=document.createElement('div');d.textContent=t;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3200);while($('#toasts').children.length>3)$('#toasts').firstChild.remove()}
 function confetti(){const cv=$('#confetti'),c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const ps=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.6,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6,s:6+Math.random()*6,c:['#f2c66d','#fffaf2','#4fa37f','#7fb3e0','#e5989b'][Math.floor(Math.random()*5)]}));let t=0;(function f(){t++;c.clearRect(0,0,cv.width,cv.height);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.r+=.1;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore()}if(t<240)requestAnimationFrame(f);else c.clearRect(0,0,cv.width,cv.height)})()}
 function podiumHTML(rank,meP){const top=rank.slice(0,3),order=[top[1],top[0],top[2]],Hh=[100,150,72],C=['#d9dde6','#f2c66d','#e2b48b'],N=[2,1,3];
   return`<div class="podium">${order.map((p,i)=>p?`<div>${av(p.nick,p.bot)}<div style="margin:4px 0">${esc(p.nick)}</div><i style="height:${Hh[i]}px;background:${C[i]}">${N[i]}</i></div>`:'').join('')}</div>`}
 function standHTML(rank,mePid,gains){return`<ul class="stand">${rank.map((p,i)=>`<li class="${p.pid===mePid?'me':''}"><span>${i+1}.</span>${av(p.nick,p.bot)}<span class="nm">${esc(p.nick)}</span>${gains&&gains[p.pid]?`<span class="gn">+${gains[p.pid]}</span>`:''}<span class="sc">${p.score??0}</span></li>`).join('')}</ul>`}
 
-window.Oda={$,esc,av,col,clean,LS,shuffle,beep,SND,toast,confetti,podiumHTML,standHTML,start};
+window.Oda={$,esc,av,col,clean,LS,shuffle,beep,noise,SND,toast,confetti,podiumHTML,standHTML,start,muted};
 
 function start(cfg){
   const K=cfg.key,PREFIX=cfg.prefix;
-  document.body.insertAdjacentHTML('afterbegin',`<button id="bigtxt" aria-label="Yazıyı büyüt">A+</button><div id="conn"></div><div id="toasts"></div><canvas id="confetti"></canvas>`);
+  document.body.insertAdjacentHTML('afterbegin',`<button id="bigtxt" aria-label="Yazıyı büyüt">A+</button><button id="mute" aria-label="Sesi kapat"></button><div id="conn"></div><div id="toasts"></div><canvas id="confetti"></canvas>`);
+  const IK=window.IKON||{};const muteLbl=()=>{const m=muted();$('#mute').innerHTML=m?(IK.sesKapali||'🔇'):(IK.sesAcik||'🔊');$('#mute').setAttribute('aria-label',m?'Sesi aç':'Sesi kapat');$('#mute').setAttribute('aria-pressed',m?'true':'false')};muteLbl();
+  $('#mute').addEventListener('click',()=>{try{localStorage.setItem('aos_mute',muted()?'0':'1')}catch(e){}muteLbl()});
+  $('#s-game').insertAdjacentHTML('afterbegin',`<div class="hostpin" id="hostpin" style="display:none">${IK.kilit||''}Oda sahibisin: oyun bitene kadar bu sayfa açık kalsın</div>`);
   if(LS.get('aos_big',false))document.body.classList.add('big');
   const bigLbl=()=>$('#bigtxt').textContent=document.body.classList.contains('big')?'A−':'A+';bigLbl();
   $('#bigtxt').addEventListener('click',()=>{LS.set('aos_big',document.body.classList.toggle('big'));bigLbl()});
   /* giriş ekranı */
   $('#s-enter').innerHTML=`<div class="top"><a class="home" href="../">← Oyun Salonu</a></div>
-  <div class="hero"><div class="ico">${cfg.icon||'🎲'}</div><h1>${esc(cfg.title)}</h1><p>${esc(cfg.tagline||'')}</p></div>
+  <div class="hero"><div class="ico">${cfg.icon||IK.zar||''}</div><h1>${esc(cfg.title)}</h1><p>${esc(cfg.tagline||'')}</p></div>
   <div class="card"><form id="f-enter"><label class="f" for="nick">Takma adın</label><input class="t" id="nick" maxlength="16" autocomplete="nickname" placeholder="ör. Deniz" required>
   <div id="joinBox"><label class="f" for="code">Oda kodu</label><input class="t" id="code" maxlength="6" autocomplete="off" placeholder="ör. K7M2P" style="text-transform:uppercase;letter-spacing:3px"></div>
   <p class="err" id="e-enter"></p><div class="acts"><button class="btn wide" type="submit" id="b-join">Odaya katıl</button><button class="btn acc wide" type="button" id="b-create">Yeni oda kur</button></div></form>
@@ -166,7 +171,8 @@ function start(cfg){
   function show2(id){if(!$('#'+id).classList.contains('on'))show(id)}
   const api={get S(){return S},get P(){return P},get me(){return sess&&S?S.players.find(p=>p.pid===sess.pid):null},get pid(){return sess&&sess.pid},get prev(){return prevS},isHost,act,send,hnow,show,toast};
   window.__oda=api;
-  function render(){if(!S||!sess)return;
+  let wlock=null;async function keepAwake(){try{if(wlock&&!wlock.released)return;if('wakeLock'in navigator&&document.visibilityState==='visible')wlock=await navigator.wakeLock.request('screen')}catch(e){}}
+  function render(){if(!S||!sess)return;if(isHost()||S.phase==='game')keepAwake();const hp=$('#hostpin');if(hp)hp.style.display=isHost()?'':'none';
     if(S.phase==='lobby'){show2('s-lobby');renderLobby()}
     else{show2('s-game');try{cfg.render(api)}catch(e){console.error(e)}}}
   function renderLobby(){const host=isHost();$('#l-code').textContent=S.code;$('#l-me').textContent=sess.nick+(host?' · oda sahibi':'');
@@ -179,7 +185,7 @@ function start(cfg){
     $('#b-start').style.display=host?'':'none';
     $('#l-wait').textContent=host?'Oyun senin cihazından yönetilir: oyun boyunca bu sayfayı açık tut, telefonu kilitleme.':'Oda sahibinin oyunu başlatması bekleniyor…'}
   api.sendSettings=s=>{if(isHost())send('settings',{s})};
-  document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){try{if(S&&S.phase==='game'&&'wakeLock'in navigator)await navigator.wakeLock.request('screen')}catch(e){}}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S&&(isHost()||S.phase==='game')){wlock=null;keepAwake()}});
   if(qp.get('debug'))window.__H=()=>H;
   return api;
 }

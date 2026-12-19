@@ -5,38 +5,51 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Okey · Aile Oyun Salonu</title>
 <meta name="description" content="Ailece canlı Okey. 4 kişi; eksik kalırsa bilgisayar oyuncusu.">
-<meta name="theme-color" content="#7a5a3c">
+<meta name="theme-color" content="#2a3f36">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dörtyol Aile Oyun Salonu">
+<meta property="og:title" content="Okey · Aile Oyun Salonu">
+<meta property="og:description" content="Klasik Okey, 4 kişi. Eksik kalan yerlere bilgisayar oyuncusu. Ücretsiz, üyelik yok.">
+<meta property="og:image" content="https://denizdortyol-hue.github.io/img/og-okey.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://denizdortyol-hue.github.io/okey/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<script src="../img/gorsel.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../ortak/stil.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Outfit:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ortak/stil.css?v=2">
 <style>
-:root{--bg1:#4b7a6a;--bg2:#5a6f86;--bg3:#6a5f8e;--acc:#7a5a3c;--accsh:#563e28}
-.gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-right:52px;flex-wrap:wrap}
+:root{--bg1:#2c5a4c;--bg2:#234a3f;--bg3:#1b3a32;--acc:#7a5333;--accsh:#4e341f}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-right:108px;flex-wrap:wrap}
 .opps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
 .opp{background:rgba(255,255,255,.14);color:#fff;border-radius:14px;padding:6px;text-align:center;border:3px solid transparent;font-size:13px}
 .opp.cur{border-color:var(--y);background:rgba(242,198,109,.22)}
 .opp .nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .opp .row2{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:4px;font-weight:800}
-.table{background:radial-gradient(ellipse at 50% 30%,#4f9a7c,#3b7a62 75%);border:6px solid #c9a86a;border-radius:24px;padding:12px;display:flex;justify-content:space-around;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:inset 0 0 30px rgba(0,0,0,.15),0 8px 22px rgba(20,40,40,.22);color:#fff;font-weight:800;text-align:center}
+.table{background:var(--noise),radial-gradient(ellipse at 50% 35%,#3a8a6a,#245f4a 70%,#184634);background-blend-mode:soft-light,normal;border:8px solid #8a5f38;border-radius:24px;padding:12px;display:flex;justify-content:space-around;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:inset 0 0 30px rgba(0,0,0,.15),0 8px 22px rgba(20,40,40,.22);color:#fff;font-weight:800;text-align:center}
 .slotbox{display:grid;justify-items:center;gap:4px;font-size:13px}
-.pilebtn{width:52px;height:72px;border-radius:9px;background:repeating-linear-gradient(45deg,#c9a86a 0 6px,#d9bd85 6px 12px);border:3px solid #fff6e4;box-shadow:2px 2px 0 #e7dcc6,4px 4px 0 #cdbf9f;color:#5a4426;font:800 18px 'Baloo 2',Nunito,sans-serif}
+.pilebtn{width:52px;height:72px;border-radius:9px;background:linear-gradient(#fffef8,#efe3c9);border:0;box-shadow:0 3px 0 #d4c09a,0 6px 0 #b89d70,3px 9px 0 #a88c60,6px 12px 0 #977c52,0 14px 18px rgba(0,0,0,.35);color:#7a5333;font:800 18px Outfit,Nunito,sans-serif}
 .pilebtn.can,.tile.can{animation:glow 1.2s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 0 4px var(--y),0 0 16px var(--y)}}
-.tile{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:.7;border-radius:7px;background:linear-gradient(#fffdf6,#f3ead8);box-shadow:0 2px 0 #cdbf9f,0 3px 6px rgba(0,0,0,.18);font:800 clamp(15px,4.4vw,24px)/1 'Baloo 2',Nunito,sans-serif;user-select:none;padding-bottom:18%}
+.tile{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:.7;border-radius:8px;background:radial-gradient(ellipse at 35% 20%,#fffffb,#f6ecd6 65%,#ecdfc2);box-shadow:0 1px 0 #fff inset,0 -2px 0 rgba(0,0,0,.04) inset,0 3px 0 #d6c29c,0 5px 0 #b99f72,0 7px 10px rgba(0,0,0,.32);transition:transform .15s,box-shadow .15s;cursor:grab;touch-action:none;font:800 clamp(15px,4.4vw,24px)/1 Outfit,Nunito,sans-serif;user-select:none;padding-bottom:18%}
 .tile::after{content:"";position:absolute;bottom:14%;left:50%;width:22%;aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:currentColor;opacity:.85}
-.tile.R{color:#c94a46}.tile.Y{color:#c88a14}.tile.B{color:#3a68b0}.tile.K{color:#2b2d42}
+.tile.R{color:#b5373a}.tile.Y{color:#c08410}.tile.B{color:#2f5ea8}.tile.K{color:#2a2622}
 .tile.fj{color:#3c8a5a}.tile.fj::after{display:none}
 .tile .ok{position:absolute;top:-6px;right:-5px;font-size:9px;background:var(--y);color:var(--ink);border-radius:999px;padding:1px 4px;font-family:Nunito,sans-serif}
 .tile.big{width:46px;font-size:24px}
 .tile.mini{width:30px;font-size:15px;border-radius:5px}
-.tile.sel{transform:translateY(-8px);box-shadow:0 0 0 3px var(--y),0 8px 12px rgba(0,0,0,.25)}
-.rack{background:linear-gradient(#a07a52,#7a5a3c);border-radius:16px;padding:10px 6px 8px;box-shadow:0 8px 0 #563e28,0 14px 26px rgba(0,0,0,.25);margin-top:12px}
+.tile.sel{transform:translateY(-8px);box-shadow:0 0 0 3px #e9c96f,0 3px 0 #d6c29c,0 5px 0 #b99f72,0 14px 18px rgba(0,0,0,.35)}
+.tile.ghost{position:fixed;z-index:90;pointer-events:none;transform:scale(1.15) rotate(-4deg);box-shadow:0 3px 0 #d6c29c,0 5px 0 #b99f72,0 22px 30px rgba(0,0,0,.45);cursor:grabbing}
+.cell.hidden .tile{visibility:hidden}
+.cell.over{background:rgba(233,201,111,.55)!important;border-radius:7px}
+.rack{background:var(--noise),var(--wood);background-blend-mode:soft-light,normal;border-radius:16px;padding:10px 6px 10px;box-shadow:0 2px 0 rgba(255,255,255,.22) inset,0 10px 0 #4e341f,0 18px 30px rgba(0,0,0,.35);margin-top:14px}
 .rrow{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;min-height:40px}
-.rrow+.rrow{margin-top:10px;padding-top:8px;border-top:3px solid rgba(0,0,0,.18)}
+.rrow+.rrow{margin-top:12px;padding-top:10px;border-top:4px solid rgba(0,0,0,.22);box-shadow:0 -2px 0 rgba(255,255,255,.12) inset}
 .cell{border-radius:6px;min-height:34px;display:block}
-.cell.empty{background:rgba(0,0,0,.1)}
+.cell.empty{background:rgba(0,0,0,.14);box-shadow:inset 0 2px 4px rgba(0,0,0,.25)}
 .cell.empty.tgt{background:rgba(242,198,109,.45)}
-.msg{min-height:48px;margin:10px 0;background:var(--cream);border-radius:16px;padding:10px 14px;text-align:center;font:800 17px 'Baloo 2',Nunito,sans-serif;box-shadow:0 5px 0 rgba(30,35,70,.16)}
+.msg{min-height:48px;margin:10px 0;background:var(--cream);border-radius:16px;padding:10px 14px;text-align:center;font:800 17px Outfit,Nunito,sans-serif;box-shadow:0 5px 0 rgba(30,35,70,.16)}
 .acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .sorts{display:flex;gap:8px;margin-top:10px}
 .sorts button{flex:1}
@@ -62,7 +75,7 @@
   <div class="rack" id="g-rack"><div class="rrow" id="r0"></div><div class="rrow" id="r1"></div></div>
   <div class="sorts"><button class="btn ghost sm" id="b-sseri">Seri diz</button><button class="btn ghost sm" id="b-scift">Çift diz</button></div>
   <div class="acts2"><button class="btn" id="b-throw">Seçili taşı at</button><button class="btn grn" id="b-finish">Bitir 🎉</button></div>
-  <p class="mut" style="color:#fff;opacity:.85;font-weight:700;font-size:14px;text-align:center;margin:8px 0 0">Taşı seçmek için dokun; boş yere ya da başka taşa dokunarak yerini değiştir.</p>
+  <p class="mut" style="color:#fff;opacity:.85;font-weight:700;font-size:14px;text-align:center;margin:8px 0 0">Taşları sürükleyerek dizebilirsin. Ya da taşa dokunup seç, sonra boş yere veya başka bir taşa dokun.</p>
   <div class="row" id="g-host" style="margin-top:10px;display:none"><button class="btn ghost sm" id="b-endnow">Oyunu bitir</button></div>
   <div class="fx"><button>😂</button><button>👏</button><button>😱</button><button>🔥</button><button>🤔</button><button>❤️</button></div>
   <div class="ov" id="ov-sum"><div class="card" style="text-align:center"><h2 id="s-title" style="font-size:30px;color:var(--acc)"></h2><div id="s-body"></div>
@@ -70,7 +83,8 @@
 </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
-<script src="../ortak/oda.js?v=1"></script>
+<script src="../ortak/ikon.js?v=1"></script>
+<script src="../ortak/oda.js?v=2"></script>
 <script src="kural.js?v=1"></script>
 <script>
 const {$,esc,av,LS,shuffle,SND,toast,confetti,standHTML}=Oda;
@@ -125,7 +139,7 @@ class Engine{
   privFor(pid){return{hand:(this.hands[pid]||[]).slice()}}
 }
 
-const app=Oda.start({key:'okey',title:'Okey',icon:'🀄',prefix:'aile-okey/v1/',tagline:'Klasik Okey, 4 kişi. Eksik kalan yerlere bilgisayar oyuncusu ekle.',
+const app=Oda.start({key:'okey',title:'Okey',icon:IKON.okey,prefix:'aile-okey/v1/',tagline:'Klasik Okey, 4 kişi. Eksik kalan yerlere bilgisayar oyuncusu ekle.',
   how:['Oda kur, linki gönder','4 kişiye bilgisayarla tamamla','Perlerini diz, eli bitir!'],maxPlayers:4,minPlayers:4,bots:true,noLateJoin:true,Engine,defaults:{timer:true},
   canStart:S=>S.players.length<4?`Okey 4 kişiyle oynanır. ${4-S.players.length} yer boş; "Bilgisayar ekle"ye bas.`:null,
   playerNote:S=>S.players.length<4?`Okey 4 kişiyle oynanır. ${4-S.players.length} kişi eksik; aile gelmezse bilgisayar ekleyebilirsin.`:'Masa tamam!',
@@ -153,10 +167,17 @@ function sortCift(){const g=app.S.g,hand=rack.filter(Boolean),ok=g.ok,wild=hand.
   const m={};rest.forEach(t=>(m[k(t)]=m[k(t)]||[]).push(t));const pairs=Object.values(m).filter(x=>x.length>=2),sing=Object.values(m).filter(x=>x.length<2).flat();rack=placeGroups([...pairs,sing,wild]);saveRack()}
 function saveRack(){LS.set('okey_rack_'+rackKey,rack);sel=null;draw()}
 $('#b-sseri').addEventListener('click',sortSeri);$('#b-scift').addEventListener('click',sortCift);
-$('#g-rack').addEventListener('click',e=>{const cell=e.target.closest('.cell');if(!cell)return;const i=+cell.dataset.i,t=rack[i];
+let drag=null,justDragged=false;
+function moveTo(from,i){if(from===i)return;const t=rack[from],o=rack[i];rack[i]=t;rack[from]=o||null;LS.set('okey_rack_'+rackKey,rack);sel=null;SND.clack();draw()}
+$('#g-rack').addEventListener('pointerdown',e=>{const cell=e.target.closest('.cell');if(!cell||!rack[+cell.dataset.i])return;drag={from:+cell.dataset.i,x:e.clientX,y:e.clientY,el:null,cell}});
+window.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.el){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;const t=drag.cell.querySelector('.tile');if(!t)return;const r=t.getBoundingClientRect();drag.el=t.cloneNode(true);drag.el.classList.add('ghost');drag.el.classList.remove('sel');drag.el.style.width=r.width+'px';drag.el.style.height=r.height+'px';drag.el.style.paddingBottom=(r.width*.18)+'px';drag.el.style.fontSize=getComputedStyle(t).fontSize;drag.ox=r.width/2;drag.oy=r.height/2;document.body.appendChild(drag.el);drag.cell.classList.add('hidden')}
+  drag.el.style.left=(e.clientX-drag.ox)+'px';drag.el.style.top=(e.clientY-drag.oy)+'px';document.querySelectorAll('#g-rack .cell.over').forEach(c=>c.classList.remove('over'));const u=document.elementFromPoint(e.clientX,e.clientY),c=u&&u.closest('#g-rack .cell');if(c&&c!==drag.cell)c.classList.add('over');e.preventDefault()},{passive:false});
+window.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(!d.el)return;d.el.remove();d.cell.classList.remove('hidden');document.querySelectorAll('#g-rack .cell.over').forEach(c=>c.classList.remove('over'));justDragged=true;setTimeout(()=>justDragged=false,50);
+  const u=document.elementFromPoint(e.clientX,e.clientY),c=u&&u.closest('#g-rack .cell');if(c)moveTo(d.from,+c.dataset.i);else draw()});
+$('#g-rack').addEventListener('click',e=>{if(justDragged)return;const cell=e.target.closest('.cell');if(!cell)return;const i=+cell.dataset.i,t=rack[i];
   if(t){if(!sel){sel=t}else if(sel===t){sel=null}else{const j=rack.indexOf(sel);rack[j]=t;rack[i]=sel;sel=null;LS.set('okey_rack_'+rackKey,rack)}}
   else if(sel){const j=rack.indexOf(sel);rack[j]=null;rack[i]=sel;sel=null;LS.set('okey_rack_'+rackKey,rack)}
-  SND.tap();draw()});
+  SND.clack();draw()});
 $('#g-pile').addEventListener('click',()=>{const g=app.S.g;if(g.turn===app.pid&&g.phase==='draw'&&!g.result)app.act('draw',{src:'pile'})});
 $('#g-left').addEventListener('click',()=>{const g=app.S.g;if(g.turn===app.pid&&g.phase==='draw'&&!g.result)app.act('draw',{src:'left'})});
 $('#b-throw').addEventListener('click',()=>{if(sel)app.act('disc',{id:sel})});
@@ -186,7 +207,7 @@ function draw(){const S=app.S,g=S&&S.g;if(!g)return;const pid=app.pid,hand=(app.
     if(e.t==='start')t=g.turn===pid?'El başladı. 15 taşın var: bir taş at ya da elin hazırsa bitir!':`El başladı. ${nick(g.turn)} başlıyor.`;
     else if(e.t==='draw')t=`${nick(e.pid)} ${e.src==='left'?'soldaki taşı aldı':'ortadan çekti'}.`;
     else if(e.t==='disc')t=`${nick(e.pid)} taş attı.`;else if(e.t==='win')t=`${nick(e.pid)} eli bitirdi! 🎉`;
-    if(lastEv>=0)SND.tap();lastEv=e.id;$('#g-msg').dataset.base=t}
+    if(lastEv>=0)SND.clack();lastEv=e.id;$('#g-msg').dataset.base=t}
   let tip=$('#g-msg').dataset.base||'';if(mine&&!g.result)tip+=g.phase==='draw'?' Sıra sende: ortadan çek ya da soldaki taşı al.':' Sıra sende: atacağın taşı seç ve "at"a bas.';else if(!g.result)tip+=` Sıra ${nick(g.turn)}'da.`;
   if(fresh&&mine&&!g.result)SND.turn();$('#g-msg').textContent=tip;
   $('#g-timer').style.display=g.deadline&&!g.result?'':'none';$('#g-host').style.display=app.isHost()&&!g.done?'flex':'none';

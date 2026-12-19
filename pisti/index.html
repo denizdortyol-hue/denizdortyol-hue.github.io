@@ -5,50 +5,65 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pişti · Aile Oyun Salonu</title>
 <meta name="description" content="Ailece canlı Pişti. 2-4 kişi, eksik kalırsa bilgisayar oyuncusu.">
-<meta name="theme-color" content="#3e7a64">
+<meta name="theme-color" content="#1c4a3e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dörtyol Aile Oyun Salonu">
+<meta property="og:title" content="Pişti · Aile Oyun Salonu">
+<meta property="og:description" content="Klasik Pişti: tek, eşli ya da bilgisayara karşı. Linke tıkla, takma adını yaz, oyna.">
+<meta property="og:image" content="https://denizdortyol-hue.github.io/img/og-pisti.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://denizdortyol-hue.github.io/pisti/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<script src="../img/gorsel.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../ortak/stil.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Outfit:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ortak/stil.css?v=2">
 <style>
-:root{--bg1:#3f7f68;--bg2:#3e7a64;--bg3:#4a6b8a;--acc:#3e7a64;--accsh:#2a5646}
-.gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-right:52px;flex-wrap:wrap}
+:root{--acc:#1f5446;--accsh:#123a30}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-right:108px;flex-wrap:wrap}
 .opps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
 .opp{background:rgba(255,255,255,.14);color:#fff;border-radius:16px;padding:8px 10px;min-width:104px;text-align:center;border:3px solid transparent;position:relative}
 .opp.cur{border-color:var(--y);background:rgba(242,198,109,.22)}
 .opp .nm{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
 .opp .backs{display:flex;justify-content:center;margin:4px 0;height:30px}
-.opp .backs i{width:20px;height:28px;border-radius:4px;margin-left:-8px;background:repeating-linear-gradient(45deg,#5a5fa3 0 4px,#7277b8 4px 8px);border:2px solid #fffaf2;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.opp .backs i{width:20px;height:28px;border-radius:4px;margin-left:-8px;background:repeating-linear-gradient(45deg,#8a3242 0 4px,#a34a5c 4px 8px);border:2px solid #fffaf2;box-shadow:0 2px 4px rgba(0,0,0,.2)}
 .opp .backs i:first-child{margin-left:0}
 .opp .st{font-size:12px;font-weight:800;opacity:.9}
 .opp .team{position:absolute;top:-8px;left:-4px;font-size:11px;background:var(--cream);color:var(--ink);border-radius:999px;padding:1px 6px;font-weight:800}
-.felt{position:relative;background:radial-gradient(ellipse at 50% 40%,#4f9a7c,#3b7a62 70%);border:6px solid #c9a86a;border-radius:28px;min-height:230px;display:grid;place-items:center;box-shadow:inset 0 0 40px rgba(0,0,0,.18),0 10px 26px rgba(20,40,40,.25);padding:14px}
+.felt{position:relative;margin:6px 0 4px;border:12px solid transparent;background-image:var(--noise),radial-gradient(ellipse at 50% 42%,#3a8a6a 0,#276c52 55%,#184634 100%),var(--wood);background-origin:padding-box,padding-box,border-box,border-box;background-clip:padding-box,padding-box,border-box,border-box;background-blend-mode:soft-light,normal,normal,normal;border-radius:32px;min-height:250px;display:grid;place-items:center;box-shadow:inset 0 0 0 2px rgba(0,0,0,.3),inset 0 0 70px rgba(0,0,0,.5),0 0 0 2px #4e341f,0 16px 30px rgba(0,0,0,.4);padding:22px 14px}
+.felt.glow{animation:fglow 1.2s ease}@keyframes fglow{30%{box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),inset 0 0 70px rgba(255,214,120,.6),0 0 46px rgba(255,214,120,.75)}}
 .pile{position:relative;width:96px;height:136px}
 .pile .c{position:absolute;left:0;top:0}
 .deck{position:absolute;left:14px;top:14px;text-align:center;color:#fff;font-weight:800;font-size:13px}
-.deck .back{width:46px;height:64px;border-radius:7px;background:repeating-linear-gradient(45deg,#5a5fa3 0 5px,#7277b8 5px 10px);border:3px solid #fffaf2;box-shadow:2px 2px 0 #e9e1d2,4px 4px 0 #d8cfbd;margin-bottom:4px}
+.deck .back{width:46px;height:64px;border-radius:7px;background:repeating-linear-gradient(45deg,#8a3242 0 5px,#a34a5c 5px 10px);border:3px solid #fffaf2;box-shadow:2px 2px 0 #e9e1d2,4px 4px 0 #d8cfbd;margin-bottom:4px}
 .pcount{position:absolute;right:14px;top:14px;color:#fff;font-weight:800;font-size:13px;text-align:right}
-.c{width:96px;height:136px;border-radius:12px;background:#fffdf7;box-shadow:0 3px 8px rgba(0,0,0,.25);border:1px solid #e3dccd;color:#2b2d42;display:block;position:relative;user-select:none}
-.c.red{color:#c9504a}
-.c .tl,.c .br{position:absolute;font:800 20px/1 'Baloo 2',Nunito,sans-serif;text-align:center}
+.c{width:96px;height:136px;border-radius:12px;background:radial-gradient(ellipse at 30% 20%,#fffefa,#f7f0e1 70%);box-shadow:0 1px 0 #fff inset,0 3px 0 #ded3bd,0 6px 14px rgba(0,0,0,.3);border:1px solid #e0d6c2;color:#2a2622;display:block;position:relative;user-select:none}
+.c::before{content:"";position:absolute;inset:5px;border:1px solid rgba(138,50,66,.12);border-radius:8px;pointer-events:none}
+.c.red{color:#b5434f}
+.c .tl,.c .br{position:absolute;font:800 20px/1 Outfit,Nunito,sans-serif;text-align:center}
 .c .tl{left:8px;top:7px}.c .br{right:8px;bottom:7px;transform:rotate(180deg)}
 .c .tl small,.c .br small{display:block;font-size:17px}
 .c .mid{position:absolute;inset:0;display:grid;place-items:center;font-size:44px}
-.c .mid.face{font:800 40px 'Baloo 2',Nunito,sans-serif}
-.c.back{background:repeating-linear-gradient(45deg,#5a5fa3 0 6px,#7277b8 6px 12px);border:4px solid #fffaf2}
-.c.flash{animation:land .45s ease}
-@keyframes land{from{transform:translateY(-40px) scale(1.1);opacity:.3}}
+.c .mid.face{font:800 38px var(--fh);color:#9c7a2e}.c.red .mid.face{color:#b5434f}
+.c.back{background:repeating-linear-gradient(45deg,#8a3242 0 6px,#a34a5c 6px 12px);border:4px solid #fbf5e9}
+.c.back::before{border-color:rgba(255,255,255,.35)}
+.c.flash{animation:land .5s cubic-bezier(.2,.8,.25,1)}
+@keyframes land{from{transform:translate(var(--fx,-30px),var(--fy,120px)) rotate(var(--fr,-25deg)) scale(1.08);opacity:.2}}
 .hand{display:flex;justify-content:center;gap:8px;margin:14px 0 4px;min-height:150px;flex-wrap:wrap}
-.hand .c{cursor:pointer;transition:transform .15s}
-.hand.my .c:hover,.hand.my .c:focus-visible{transform:translateY(-10px)}
+.hand .c{cursor:pointer;transition:transform .18s,box-shadow .18s}
+.hand.my .c:active{transform:translateY(-4px) scale(.98)}
+.hand.my .c:hover,.hand.my .c:focus-visible{transform:translateY(-12px);box-shadow:0 3px 0 #ded3bd,0 16px 24px rgba(0,0,0,.35)}
 .hand:not(.my) .c{opacity:.75;cursor:default}
-.msg{min-height:50px;margin:10px 0;background:var(--cream);border-radius:16px;padding:10px 14px;text-align:center;font:800 18px 'Baloo 2',Nunito,sans-serif;box-shadow:0 5px 0 rgba(30,35,70,.16)}
+.msg{min-height:50px;margin:10px 0;background:var(--cream);border-radius:16px;padding:10px 14px;text-align:center;font:800 18px Outfit,Nunito,sans-serif;box-shadow:0 5px 0 rgba(30,35,70,.16)}
 .msg.pop{animation:pp .45s}@keyframes pp{40%{transform:scale(1.05)}}
 .mine{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.pisti{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:900 64px 'Baloo 2',Nunito,sans-serif;color:var(--y);text-shadow:0 4px 0 #8a6a2a,0 10px 30px rgba(0,0,0,.3);animation:pz 1.6s ease forwards}
+.pisti{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:800 62px var(--fh);color:#f0d389;text-shadow:0 3px 0 #7a5a1f,0 0 30px rgba(255,214,120,.8);animation:pz 1.6s ease forwards}
 @keyframes pz{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.15);opacity:1}75%{opacity:1}100%{transform:scale(1);opacity:0}}
 .sum{width:100%;border-collapse:collapse;font-weight:700;margin:10px 0;font-size:15px}
 .sum th,.sum td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
 .sum th:first-child,.sum td:first-child{text-align:left}
+@media (max-width:440px){.hand{gap:6px}.hand .c{width:78px;height:112px}.hand .c .mid{font-size:34px}.hand .c .mid.face{font-size:30px}}
 @media (max-width:380px){.c{width:74px;height:106px}.c .mid{font-size:34px}.c .tl,.c .br{font-size:17px}.pile{width:74px;height:106px}}
 </style>
 </head>
@@ -71,14 +86,16 @@
 </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
-<script src="../ortak/oda.js?v=1"></script>
+<script src="../ortak/ikon.js?v=1"></script>
+<script src="../ortak/oda.js?v=2"></script>
 <script>
 const {$,esc,av,LS,shuffle,SND,toast,confetti,podiumHTML,standHTML}=Oda;
 const SUITS={S:'♠',H:'♥',D:'♦',C:'♣'},RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const rk=c=>c.slice(1),st=c=>c[0];
 const FACE={J:'Vale',Q:'Kız',K:'Papaz'};
-function cardHTML(c,cls=''){if(!c)return`<span class="c back ${cls}"></span>`;const s=st(c),r=rk(c),red=s==='H'||s==='D';
-  return`<span class="c ${red?'red':''} ${cls}" data-c="${c}" role="img" aria-label="${r} ${s}"><span class="tl">${r}<small>${SUITS[s]}</small></span><span class="mid ${FACE[r]?'face':''}">${FACE[r]?r+SUITS[s]:SUITS[s]}</span><span class="br">${r}<small>${SUITS[s]}</small></span></span>`}
+const ang=c=>{let h=0;for(const ch of String(c))h=(h*31+ch.charCodeAt(0))>>>0;return(h%15)-7};
+function cardHTML(c,cls='',st2=''){if(!c)return`<span class="c back ${cls}" style="${st2}"></span>`;const s=st(c),r=rk(c),red=s==='H'||s==='D';
+  return`<span class="c ${red?'red':''} ${cls}" style="${st2}" data-c="${c}" role="img" aria-label="${r} ${s}"><span class="tl">${r}<small>${SUITS[s]}</small></span><span class="mid ${FACE[r]?'face':''}">${FACE[r]?r+SUITS[s]:SUITS[s]}</span><span class="br">${r}<small>${SUITS[s]}</small></span></span>`}
 function cardPts(c){let p=0;if(rk(c)==='A'||rk(c)==='J')p++;if(c==='C2')p+=2;if(c==='D10')p+=3;return p}
 
 class Engine{
@@ -131,7 +148,7 @@ class Engine{
   privFor(pid){return{hand:(this.hands[pid]||[]).slice()}}
 }
 
-const app=Oda.start({key:'pisti',title:'Pişti',icon:'🃏',prefix:'aile-pisti/v1/',tagline:'Klasik Pişti. 2–4 kişi; kişi eksikse bilgisayar oyuncusu ekle.',
+const app=Oda.start({key:'pisti',title:'Pişti',icon:IKON.pisti,prefix:'aile-pisti/v1/',tagline:'Klasik Pişti. 2–4 kişi; kişi eksikse bilgisayar oyuncusu ekle.',
   how:['Oda kur, linki gönder','Eksik varsa bilgisayar ekle','Kartını at, pişti yap!'],maxPlayers:4,minPlayers:2,bots:true,noLateJoin:true,Engine,
   defaults:{target:51,teams:false,timer:true},
   canStart:S=>S.players.length<2?'En az 2 oyuncu gerekiyor. Bilgisayar oyuncusu ekleyebilirsin.':null,
@@ -160,16 +177,16 @@ function draw(){const S=app.S,g=S&&S.g;if(!g)return;const pid=app.pid,hand=(app.
   $('#g-deck').innerHTML=g.deck?`<div class="back"></div>${g.deck} kart`:'';
   $('#g-pc').innerHTML=g.tableN?`Yerde<br>${g.tableN} kart`:'';
   const fresh=g.ev&&g.ev.id!==lastEv;
-  let pile='';const under=g.under||[];under.forEach((c,i)=>{pile+=`<span style="position:absolute;left:${(i-under.length)*6}px;top:${(i-under.length)*3}px">${cardHTML(c)}</span>`});
-  if(g.top)pile+=`<span style="position:absolute;left:0;top:0">${cardHTML(g.top,fresh&&g.ev.t==='play'?'flash':'')}</span>`;
+  let pile='';const under=g.under||[];under.forEach((c,i)=>{pile+=`<span style="position:absolute;left:${(i-under.length)*6}px;top:${(i-under.length)*3}px;transform:rotate(${ang((c||'x')+i)}deg)">${cardHTML(c)}</span>`});
+  if(g.top){const me=g.ev&&g.ev.pid===pid;const fl=fresh&&g.ev.t==='play'?`--fx:${me?0:(Math.random()*80-40).toFixed(0)}px;--fy:${me?160:-160}px;--fr:${(Math.random()*50-25).toFixed(0)}deg`:'';pile+=`<span style="position:absolute;left:0;top:0;transform:rotate(${ang(g.top)}deg)">${cardHTML(g.top,fresh&&g.ev.t==='play'?'flash':'',fl)}</span>`}
   else pile=`<span style="position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.7);font-weight:800;text-align:center">Yer boş</span>`;
   if(fresh&&g.ev.pisti)pile+=`<div class="pisti">PİŞTİ!${g.ev.pisti===20?'<br><small style="font-size:28px">Valeyle! +20</small>':''}</div>`;
   $('#g-pile').innerHTML=pile;
   if(fresh){const e=g.ev,m=$('#g-msg');let t='';
     if(e.t==='start')t=`${g.handNo}. el başladı. Sıra ${nick(g.turn)}'da.`;
-    else if(e.pisti){t=`${nick(e.pid)} PİŞTİ yaptı! +${e.pisti}`;SND.win()}
-    else if(e.take){t=`${nick(e.pid)} ${e.take} kartı topladı!`;SND.ok()}
-    else{t=`${nick(e.pid)} kart attı.`;if(lastEv>=0)SND.tap()}
+    else if(e.pisti){t=`${nick(e.pid)} PİŞTİ yaptı! +${e.pisti}`;SND.swish();setTimeout(SND.win,150);const f=$('#g-felt');f.classList.remove('glow');void f.offsetWidth;f.classList.add('glow');confetti()}
+    else if(e.take){t=`${nick(e.pid)} ${e.take} kartı topladı!`;SND.swish();setTimeout(SND.ok,120)}
+    else{t=`${nick(e.pid)} kart attı.`;if(lastEv>=0)SND.swish()}
     if(!g.summary&&g.turn===pid){t+=' Sıra sende!';SND.turn()}
     m.textContent=t;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop');lastEv=e.id}
   const C=g.cap[myU]||{};$('#g-mine').innerHTML=`<span class="chip">${g.teams?'Takımınız':'Topladığın'}: ${C.n||0} kart</span><span class="chip">Pişti: ${(C.p10||0)+(C.p20||0)}</span>${mine?'<span class="chip" style="background:var(--y);color:var(--ink)">Sıra sende! Bir kart seç</span>':`<span class="chip">Sıra: ${esc(nick(g.turn))}</span>`}`;
