@@ -45,7 +45,10 @@
 .dslot:has(.tile){border-color:transparent}
 .dslot .tile{width:42px;font-size:20px;box-shadow:0 1px 0 #fff inset,0 3px 0 #d6c29c,0 5px 0 #b99f72,3px 7px 0 #e8dcc0,3px 9px 0 #b99f72,0 12px 14px rgba(0,0,0,.4)}
 .dsc.tl .tile{transform:rotate(8deg)}.dsc.tr .tile{transform:rotate(-7deg)}.dsc.bl .tile{transform:rotate(-5deg)}.dsc.br .tile{transform:rotate(6deg)}
-#g-left{cursor:pointer}
+#g-left{cursor:pointer;touch-action:none}#g-pile{touch-action:none;cursor:grab}
+.tile.back{background:linear-gradient(#fffdf6,#e9ddc2);color:transparent}.tile.back::after{display:none}.tile.back .ok{display:none}.tile.back{background:radial-gradient(ellipse at 35% 20%,#fffdf6,#efe4cb 70%,#e2d4b3)}
+.dslot.dropok{border:2px solid var(--y);background:rgba(233,201,111,.25);box-shadow:0 0 18px rgba(233,201,111,.7)}
+.dragsrc{opacity:.45}
 .slotbox{display:grid;justify-items:center;gap:4px;font-size:13px}
 .pilebtn{width:52px;height:72px;border-radius:9px;background:linear-gradient(#fffef8,#efe3c9);border:0;box-shadow:0 3px 0 #d4c09a,0 6px 0 #b89d70,3px 9px 0 #a88c60,6px 12px 0 #977c52,0 14px 18px rgba(0,0,0,.35);color:#7a5333;font:800 18px Outfit,Nunito,sans-serif}
 .pilebtn.can,.tile.can{animation:glow 1.2s ease-in-out infinite}
@@ -99,7 +102,7 @@
   <div class="rack" id="g-rack"><div class="rrow" id="r0"></div><div class="rrow" id="r1"></div></div>
   <div class="sorts"><button class="btn ghost sm" id="b-sseri">Seri diz</button><button class="btn ghost sm" id="b-scift">Çift diz</button></div>
   <div class="acts2"><button class="btn" id="b-throw">Seçili taşı at</button><button class="btn grn" id="b-finish">Bitir 🎉</button></div>
-  <p class="mut" style="color:#fff;opacity:.85;font-weight:700;font-size:14px;text-align:center;margin:8px 0 0">Taşları sürükleyerek dizebilirsin. Ya da taşa dokunup seç, sonra boş yere veya başka bir taşa dokun.</p>
+  <p class="mut" style="color:#fff;opacity:.85;font-weight:700;font-size:14px;text-align:center;margin:8px 0 0">Taşları sürükleyerek dizebilirsin. Bir taşa iki kez dokunursan ters çevrilir (okeyi saklamak için). Taşı masaya sürükleyip bırakınca atarsın; ortadaki desteden ya da soldaki taştan ıstakana sürükleyerek çekersin. Ya da taşa dokunup seç, sonra boş yere veya başka bir taşa dokun.</p>
   <div class="row" id="g-host" style="margin-top:10px;display:none"><button class="btn ghost sm" id="b-endnow">Oyunu bitir</button></div>
   <div class="fx"><button>😂</button><button>👏</button><button>😱</button><button>🔥</button><button>🤔</button><button>❤️</button></div>
   <div class="ov" id="ov-sum"><div class="card" style="text-align:center"><h2 id="s-title" style="font-size:30px;color:var(--acc)"></h2><div id="s-body"></div>
@@ -176,8 +179,8 @@ $('#s-timer').addEventListener('change',()=>app.sendSettings({timer:$('#s-timer'
 
 /* ===== istaka (taş dizimi sadece bu cihazda) ===== */
 let rack=new Array(26).fill(null),sel=null,rackKey='';
-function syncRack(hand,g){const key=app.S.gameId+'-'+g.handNo;if(key!==rackKey){rackKey=key;rack=LS.get('okey_rack_'+key,null)||new Array(26).fill(null);sel=null}
-  rack=rack.map(x=>x&&hand.includes(x)?x:null);for(const t of hand)if(!rack.includes(t)){let i=rack.indexOf(null);if(i<0){rack.push(null);i=rack.length-1}rack[i]=t}
+function syncRack(hand,g){const key=app.S.gameId+'-'+g.handNo;if(key!==rackKey){rackKey=key;rack=LS.get('okey_rack_'+key,null)||new Array(26).fill(null);flipped=LS.get('okey_flip_'+key,null)||{};sel=null}
+  rack=rack.map(x=>x&&hand.includes(x)?x:null);for(const t of hand)if(!rack.includes(t)){let i=pendingIdx!=null&&!rack[pendingIdx]?pendingIdx:rack.indexOf(null);pendingIdx=null;if(i<0){rack.push(null);i=rack.length-1}rack[i]=t}
   if(sel&&!hand.includes(sel))sel=null;LS.set('okey_rack_'+key,rack)}
 function placeGroups(groups){const r=new Array(26).fill(null);let pos=0;for(const gr of groups){if(!gr.length)continue;let row=pos<13?0:1;if(row===0&&pos+gr.length>13){pos=13;row=1}if(pos+gr.length>26)pos=Math.max(0,26-gr.length);for(const t of gr){while(r[pos]&&pos<26)pos++;r[pos++]=t}pos++}
   const left=groups.flat().filter(t=>!r.includes(t));for(const t of left){const i=r.indexOf(null);r[i]=t}return r}
@@ -191,22 +194,37 @@ function sortCift(){const g=app.S.g,hand=rack.filter(Boolean),ok=g.ok,wild=hand.
   const m={};rest.forEach(t=>(m[k(t)]=m[k(t)]||[]).push(t));const pairs=Object.values(m).filter(x=>x.length>=2),sing=Object.values(m).filter(x=>x.length<2).flat();rack=placeGroups([...pairs,sing,wild]);saveRack()}
 function saveRack(){LS.set('okey_rack_'+rackKey,rack);sel=null;draw()}
 $('#b-sseri').addEventListener('click',sortSeri);$('#b-scift').addEventListener('click',sortCift);
-let drag=null,justDragged=false;
+let drag=null,justDragged=false,pendingIdx=null,lastTap={},flipped={};
 function moveTo(from,i){if(from===i)return;const t=rack[from],o=rack[i];rack[i]=t;rack[from]=o||null;LS.set('okey_rack_'+rackKey,rack);sel=null;SND.clack();draw()}
-function killGhost(){document.querySelectorAll('.tile.ghost').forEach(g=>g.remove());document.querySelectorAll('#g-rack .cell.hidden,#g-rack .cell.over').forEach(c=>c.classList.remove('hidden','over'))}
+function killGhost(){document.querySelectorAll('.tile.ghost').forEach(g=>g.remove());document.querySelectorAll('#g-rack .cell.hidden,#g-rack .cell.over,.dropok').forEach(c=>c.classList.remove('hidden','over','dropok'));document.querySelectorAll('.dragsrc').forEach(c=>c.classList.remove('dragsrc'))}
 function cancelDrag(){if(!drag)return;drag=null;killGhost();draw()}
+function gstate(){const g=app.S&&app.S.g;return g&&g.turn===app.pid&&!g.result?g.phase:null}
 window.addEventListener('pointercancel',cancelDrag);window.addEventListener('blur',cancelDrag);document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDrag()});
-$('#g-rack').addEventListener('pointerdown',e=>{if(e.button>0)return;killGhost();const cell=e.target.closest('.cell');if(!cell||!rack[+cell.dataset.i])return;drag={from:+cell.dataset.i,x:e.clientX,y:e.clientY,el:null,cell}});
-window.addEventListener('pointermove',e=>{if(!drag)return;if(e.pointerType==='mouse'&&e.buttons===0){cancelDrag();return}if(!drag.el){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;const t=drag.cell.querySelector('.tile');if(!t)return;const r=t.getBoundingClientRect();drag.el=t.cloneNode(true);drag.el.classList.add('ghost');drag.el.classList.remove('sel');drag.el.style.width=r.width+'px';drag.el.style.height=r.height+'px';drag.el.style.paddingBottom=(r.width*.18)+'px';drag.el.style.fontSize=getComputedStyle(t).fontSize;drag.ox=r.width/2;drag.oy=r.height/2;document.body.appendChild(drag.el);drag.cell.classList.add('hidden')}
-  drag.el.style.left=(e.clientX-drag.ox)+'px';drag.el.style.top=(e.clientY-drag.oy)+'px';document.querySelectorAll('#g-rack .cell.over').forEach(c=>c.classList.remove('over'));const u=document.elementFromPoint(e.clientX,e.clientY),c=u&&u.closest('#g-rack .cell');if(c&&c!==drag.cell)c.classList.add('over');e.preventDefault()},{passive:false});
-window.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(!d.el)return;killGhost();d.cell.classList.remove('hidden');document.querySelectorAll('#g-rack .cell.over').forEach(c=>c.classList.remove('over'));justDragged=true;setTimeout(()=>justDragged=false,50);
-  const u=document.elementFromPoint(e.clientX,e.clientY),c=u&&u.closest('#g-rack .cell');if(c)moveTo(d.from,+c.dataset.i);else draw()});
+function startDrag(e,kind,src,from){if(e.button>0)return;killGhost();drag={kind,from,x:e.clientX,y:e.clientY,el:null,src}}
+$('#g-rack').addEventListener('pointerdown',e=>{const cell=e.target.closest('.cell');if(!cell||!rack[+cell.dataset.i])return;startDrag(e,'rack',cell,+cell.dataset.i)});
+$('#g-left').addEventListener('pointerdown',e=>{if(gstate()!=='draw')return;const t=e.currentTarget.querySelector('.tile');if(t)startDrag(e,'left',e.currentTarget)});
+$('#g-pile').addEventListener('pointerdown',e=>{if(gstate()!=='draw'||!app.S.g.pileN)return;startDrag(e,'pile',e.currentTarget)});
+function makeGhost(){const d=drag;let el,r;
+  if(d.kind==='pile'){const ref=document.querySelector('#g-rack .tile')||document.querySelector('#g-left .tile');r=ref?ref.getBoundingClientRect():{width:46,height:66};el=document.createElement('div');el.className='tile back ghost'}
+  else{const t=d.src.querySelector('.tile');if(!t)return false;r=t.getBoundingClientRect();if(d.kind==='left'){const ref=document.querySelector('#g-rack .tile');if(ref)r=ref.getBoundingClientRect()}el=t.cloneNode(true);el.classList.add('ghost');el.classList.remove('sel','can');el.style.fontSize=getComputedStyle(d.kind==='left'&&document.querySelector('#g-rack .tile')||t).fontSize}
+  el.style.width=r.width+'px';el.style.height=r.height+'px';el.style.paddingBottom=(r.width*.18)+'px';d.ox=r.width/2;d.oy=r.height/2;d.el=el;document.body.appendChild(el);d.src.classList.add(d.kind==='rack'?'hidden':'dragsrc');return true}
+function dropTarget(x,y){const u=document.elementFromPoint(x,y);if(!u)return null;const c=u.closest('#g-rack .cell');if(c)return{type:'cell',el:c,i:+c.dataset.i};if(drag.kind==='rack'&&u.closest('.otable')&&gstate()==='discard')return{type:'disc',el:$('#g-mydisc')};return null}
+window.addEventListener('pointermove',e=>{if(!drag)return;if(e.pointerType==='mouse'&&e.buttons===0){cancelDrag();return}
+  if(!drag.el){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;if(!makeGhost()){drag=null;return}}
+  drag.el.style.left=(e.clientX-drag.ox)+'px';drag.el.style.top=(e.clientY-drag.oy)+'px';
+  document.querySelectorAll('#g-rack .cell.over,.dropok').forEach(c=>c.classList.remove('over','dropok'));const t=dropTarget(e.clientX,e.clientY);
+  if(t&&t.type==='cell'&&t.el!==drag.src)t.el.classList.add('over');if(t&&t.type==='disc')t.el.classList.add('dropok');e.preventDefault()},{passive:false});
+window.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;if(!d.el){drag=null;return}const t=dropTarget(e.clientX,e.clientY);drag=null;killGhost();justDragged=true;setTimeout(()=>justDragged=false,60);
+  if(d.kind==='rack'){if(t&&t.type==='cell')return moveTo(d.from,t.i);if(t&&t.type==='disc'){const id=rack[d.from];if(id){sel=null;app.act('disc',{id})}return draw()}return draw()}
+  if(t&&t.type==='cell'&&gstate()==='draw'){pendingIdx=rack[t.i]?null:t.i;app.act('draw',{src:d.kind==='left'?'left':'pile'});SND.clack()}draw()});
 $('#g-rack').addEventListener('click',e=>{if(justDragged)return;const cell=e.target.closest('.cell');if(!cell)return;const i=+cell.dataset.i,t=rack[i];
+  const now=Date.now(),dbl=t&&lastTap.t===t&&now-lastTap.at<420;lastTap={t,at:now};
+  if(dbl){flipped[t]?delete flipped[t]:flipped[t]=1;LS.set('okey_flip_'+rackKey,flipped);sel=null;lastTap={};SND.swish&&SND.swish();return draw()}
   if(t){if(!sel){sel=t}else if(sel===t){sel=null}else{const j=rack.indexOf(sel);rack[j]=t;rack[i]=sel;sel=null;LS.set('okey_rack_'+rackKey,rack)}}
   else if(sel){const j=rack.indexOf(sel);rack[j]=null;rack[i]=sel;sel=null;LS.set('okey_rack_'+rackKey,rack)}
   SND.clack();draw()});
-$('#g-pile').addEventListener('click',()=>{const g=app.S.g;if(g.turn===app.pid&&g.phase==='draw'&&!g.result)app.act('draw',{src:'pile'})});
-$('#g-left').addEventListener('click',()=>{const g=app.S.g;if(g.turn===app.pid&&g.phase==='draw'&&!g.result)app.act('draw',{src:'left'})});
+$('#g-pile').addEventListener('click',()=>{if(justDragged)return;const g=app.S.g;if(g.turn===app.pid&&g.phase==='draw'&&!g.result)app.act('draw',{src:'pile'})});
+$('#g-left').addEventListener('click',()=>{if(justDragged)return;const g=app.S.g;if(g.turn===app.pid&&g.phase==='draw'&&!g.result)app.act('draw',{src:'left'})});
 $('#b-throw').addEventListener('click',()=>{if(sel)app.act('disc',{id:sel})});
 $('#b-finish').addEventListener('click',()=>{if(sel&&confirm('Seçili taşı atıp eli bitiriyorsun. Emin misin?'))app.act('finish',{id:sel})});
 $('#b-nexthand').addEventListener('click',()=>app.act('next'));
@@ -229,7 +247,7 @@ function draw(){if(!drag)killGhost();const S=app.S,g=S&&S.g;if(!g)return;const p
   $('#g-gos').innerHTML=tileHTML(g.gos,null,'big');$('#g-okey').innerHTML=`Gösterge<br>Okey: <b>${OK_CNAME[g.ok.c]} ${g.ok.n}</b>`;
   $('#g-mydisc').innerHTML=g.tops[pid]?tileHTML(g.tops[pid],g.ok,'big'):'';
   /* istaka */
-  for(let r=0;r<2;r++){$('#r'+r).innerHTML=rack.slice(r*13,r*13+13).map((t,k)=>{const idx=r*13+k;return t?`<span class="cell" data-i="${idx}">${tileHTML(t,g.ok,t===sel?'sel':'')}</span>`:`<span class="cell empty${sel?' tgt':''}" data-i="${idx}"></span>`}).join('')}
+  for(let r=0;r<2;r++){$('#r'+r).innerHTML=rack.slice(r*13,r*13+13).map((t,k)=>{const idx=r*13+k;return t?`<span class="cell" data-i="${idx}">${tileHTML(t,g.ok,(t===sel?'sel ':'')+(flipped[t]?'back':''))}</span>`:`<span class="cell empty${sel?' tgt':''}" data-i="${idx}"></span>`}).join('')}
   if(rack.length>26){/* nadir durum: fazladan taşları ikinci satıra sığdır */}
   const canThrow=mine&&g.phase==='discard';$('#b-throw').disabled=!(canThrow&&sel);$('#b-finish').disabled=!(canThrow&&sel&&hand.length===15);
   const fresh=g.ev&&g.ev.id!==lastEv;if(fresh){const e=g.ev;let t='';
