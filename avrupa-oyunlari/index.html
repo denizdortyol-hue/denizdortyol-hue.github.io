@@ -993,7 +993,7 @@ function lbConn(url){return new Promise((res,rej)=>{const c=mqtt.connect(url,{cl
  if(!window.mqtt){await new Promise(r=>{const s=document.createElement('script');s.src='../carkifelek/mqtt.min.js';s.onload=s.onerror=r;document.head.appendChild(s)})}
  if(!window.mqtt)return;
  const tb=new URLSearchParams(location.search).get('broker');for(const u of tb?[tb]:['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt']){try{DBX=await lbConn(u);break}catch(e){}}
- if(!DBX)return;
+ if(!DBX){const st=$('#st');if(st)st.textContent='Ortak sıralamaya şu an bağlanılamadı; skorların bu cihazda tutuluyor. Sayfayı yenileyince yeniden denenir.';return}
  DBX.on('message',(t,buf)=>{const id=t.slice(LBT.length);if(!/^[0-9a-f]{16}$/.test(id))return;let v=null;try{v=JSON.parse(buf.toString())}catch(e){}
    const r=lbSan(v),i=ROWS.findIndex(x=>x.id===id);if(r){r.id=id;if(i>=0)ROWS[i]=r;else ROWS.push(r)}else if(i>=0)ROWS.splice(i,1);LIVE=true;lbSched()});
  DBX.on('connect',()=>DBX.subscribe(LBT+'+',{qos:1}));
