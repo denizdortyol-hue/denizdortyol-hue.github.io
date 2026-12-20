@@ -371,7 +371,7 @@ function updFighter(f,inp,dt){const g=game,o=target(f);f.t+=dt;f.T+=dt;if(f.flas
   if(f.st==='hit'&&f.grounded)f.vx*=Math.pow(0.01,dt);
   f.x=Math.max(50,Math.min(W-50,f.x));
 }
-function separate(){const F=game.f;for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){const a=F[i],b=F[j];if(!a.alive||!b.alive||a.lying||b.lying)continue;
+function separate(){const F=game.f;for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){const a=F[i],b=F[j];if(!a.alive||!b.alive||a.lying||b.lying||a.team===b.team)continue;
   const min=(a.team===b.team?34:48)*(a.C.h+b.C.h)/2;const dx=b.x-a.x;if(Math.abs(dx)<min&&Math.abs(a.y-b.y)<140){const p=(min-Math.abs(dx))/2*Math.sign(dx||(i-j));a.x-=p;b.x+=p;a.x=Math.max(50,Math.min(W-50,a.x));b.x=Math.max(50,Math.min(W-50,b.x))}}}
 
 function update(dt){const g=game;if(!g||g.paused)return;
