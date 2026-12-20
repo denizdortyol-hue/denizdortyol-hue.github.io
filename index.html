@@ -85,6 +85,12 @@ a.game:hover .wheel{transform:rotate(200deg)}
 a.game:hover .pc.a{transform:translate(-44px,0) rotate(-16deg)}a.game:hover .pc.b{transform:translate(44px,-8px) rotate(13deg)}
 .pc.b b{font:800 34px Fraunces,serif;color:#9c7a2e}
 .s-okey{background:var(--noise),linear-gradient(160deg,#2c5a4c,#1b3a32);background-blend-mode:soft-light,normal}
+.dzg{display:grid;grid-template-columns:repeat(4,34px);gap:5px;padding:10px;border-radius:12px;transform:rotate(-3deg)}
+.dzg i{display:grid;place-items:center;height:48px;border-radius:7px;font:800 19px/1 Outfit,sans-serif;font-style:normal;padding-bottom:10px;position:relative;background:linear-gradient(160deg,#fffdf6,#eadfc4 60%,#dccfae);box-shadow:0 1px 0 #fff inset,0 3px 0 #d6c29c,0 4px 0 #b99f72,0 7px 10px rgba(0,0,0,.3)}
+.dzg i.u{background:radial-gradient(ellipse at 35% 20%,#fffffb,#f6ecd6 65%,#ecdfc2)}
+.dzg i.u::after{content:"";position:absolute;bottom:7px;left:50%;width:7px;height:7px;border-radius:50%;transform:translateX(-50%);background:currentColor}
+.game:hover .dzg i:not(.u):nth-child(7){animation:dzf .8s ease .1s both}
+@keyframes dzf{50%{transform:rotateY(90deg)}100%{transform:none}}
 .rack{position:relative;padding:0 14px}
 .rack .tl{display:flex;gap:6px;position:relative;z-index:1;margin-bottom:-6px}
 .rack .tl span{width:42px;height:60px;border-radius:8px;background:radial-gradient(ellipse at 35% 20%,#fffffb,#f6ecd6 65%,#ecdfc2);box-shadow:0 1px 0 #fff inset,0 3px 0 #d6c29c,0 5px 0 #b99f72,0 8px 10px rgba(0,0,0,.3);display:grid;place-items:center;padding-bottom:12px;font:800 26px Outfit,sans-serif;position:relative;transition:transform .25s}
@@ -149,6 +155,11 @@ footer i{font-style:normal;color:#e9cf8f}
       <div class="art s-okey"><div class="rack"><div class="tl"><span style="color:#b5373a">7</span><span style="color:#b5373a">8</span><span style="color:#b5373a">9</span><span class="st" id="star"></span></div><div class="wd"></div></div></div>
       <div class="body"><h2>Okey</h2><p>Klasik Okey: ıstakanı diz, gösterge ve okeyi kullan, eli ilk bitiren kazansın.</p>
         <div class="tags"><span>4 kişi</span><span>Bilgisayarla tamamla</span><span>Çiftten bitiş</span></div><div class="play">Oyna <span class="arr"></span></div></div>
+    </a>
+    <a class="game" href="dizme/">
+      <div class="art s-okey s-dz"><div class="dzg"><i class="u" style="color:#b5373a">5</i><i class="u" style="color:#2a2622">3</i><i></i><i></i><i class="u" style="color:#2f5ea8">5</i><i class="u" style="color:#2f8a8a">3</i><i></i><i></i><i class="u" style="color:#c08410">5</i><i></i><i></i><i></i></div></div>
+      <div class="body"><h2>Taş Dizme</h2><p>İki kişilik okey taşı oyunu. Kapalı taşlarını aç, her sayıdan dört renk diz; 24 taşı ilk açan kazanır.</p>
+        <div class="tags"><span>2 kişi</span><span>Bilgisayara karşı</span><span>Şans ve hafıza</span></div><div class="play">Oyna <span class="arr"></span></div></div>
     </a>
     <a class="game" href="avrupa-oyunlari/">
       <div class="art s-ist"><div class="ttl">İSTANBUL 2027</div><div class="medals" id="medals"></div></div>
