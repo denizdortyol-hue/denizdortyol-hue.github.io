@@ -139,14 +139,16 @@ function portrait(id,cnv){const c=cnv.getContext('2d');cnv.width=160;cnv.height=
   b.insertAdjacentHTML('beforeend',`<b>${CH[id].name}</b><i></i>`);b.onclick=()=>{ac();app.act('pick',{c:id});LS_set('dv_pick',id)};G.appendChild(b)}})();
 function LS_set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 let autoPicked=false;
-function renderLobbyX(api){const S=api.S,g=S.g||{},picks=g.picks||{};const mine=picks[api.pid];
+function leaveFight(){const was=document.body.classList.contains('fight');document.body.classList.remove('fight','land');$('#pad').classList.remove('on');$('#res').classList.remove('on');curId=null;if(game&&!game.view)game.running=false;game=null;
+  if(was)setTimeout(()=>{const el=$('#l-pick');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},250)}
+function renderLobbyX(api){leaveFight();const S=api.S,g=S.g||{},picks=g.picks||{};const mine=picks[api.pid];
   if(!mine&&!autoPicked){autoPicked=true;let v=null;try{v=localStorage.getItem('dv_pick')}catch(e){}if(v&&CH[v])setTimeout(()=>app.act('pick',{c:v}),300)}
   document.querySelectorAll('.chb').forEach(b=>{const id=b.dataset.id;b.classList.toggle('sel',id===mine);const who=S.players.filter(p=>picks[p.pid]===id&&p.pid!==api.pid).map(p=>p.nick);const i=b.querySelector('i');i.textContent=who.join(', ');i.style.display=who.length?'':'none'});
   $('#pickinfo').innerHTML=mine?`Sen: <b>${CH[mine].name}</b> · Özel: <i>${CH[mine].sp.name.replace(/!+$/,'')}</i> — ${CH[mine].sp.desc}`:'Bir dövüşçüye dokun. Seçmezsen rastgele biri verilir.'}
 
 /* ---------- dövüş ---------- */
 let curId=null,mySlot=-1,lastSend=0,lastFast=0,inState={h:{l:0,r:0,b:0},c:{up:0,punch:0,kick:0,special:0}},prevIn={},resShown=null;
-function draw(api){const S=api.S,g=S.g;if(S.phase!=='game'||!g||!g.match){document.body.classList.remove('fight');$('#pad').classList.remove('on');$('#res').classList.remove('on');curId=null;if(game&&!game.view)game.running=false;game=null;return}
+function draw(api){const S=api.S,g=S.g;if(S.phase!=='game'||!g||!g.match){leaveFight();return}
   document.body.classList.add('fight');$('#pad').classList.toggle('on',isTouch);fit();
   const M=g.match;if(curId!==M.id){curId=M.id;resShown=null;mySlot=M.slots.findIndex(s=>s.pid===api.pid);
     if(api.isHost()){newMatch(M.slots.map(s=>({id:s.id,team:s.team,label:s.label,pid:s.pid,ctl:s.pid===api.pid?'p0':s.bot?'ai':'net'})),{mode:M.mode,diff:1,net:true,me:mySlot,onEnd:team=>hostEnd(M,team)})}
