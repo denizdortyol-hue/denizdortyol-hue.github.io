@@ -12,7 +12,8 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'ABCDEFGHJKLMNPRSTUVYZ23456789'[b%29]).join('');
 const pidGen=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,14);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const BROKERS=['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081'];
+let BROKERS=['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081'];
+{const q=new URLSearchParams(location.search).get('brokers');if(q&&/^ws:\/\/localhost/.test(q))BROKERS=q.split(',')}
 const BOTNAMES=['Bilgisayar Ali','Bilgisayar Ayşe','Bilgisayar Can','Bilgisayar Elif'];
 
 let AC=null;const muted=()=>{try{return localStorage.getItem('aos_mute')==='1'}catch(e){return false}};
@@ -68,7 +69,17 @@ function start(cfg){
   function connectTo(url){return new Promise((res,rej)=>{const c=mqtt.connect(url,{clientId:K+'_'+pidGen(),clean:true,reconnectPeriod:2000,connectTimeout:7000,keepalive:30});let done=false;const t=setTimeout(()=>{if(!done){done=true;c.end(true);rej(new Error('timeout'))}},8000);c.once('connect',()=>{if(done)return;done=true;clearTimeout(t);res(c)});c.once('error',e=>{if(done)return;done=true;clearTimeout(t);c.end(true);rej(e)})})}
   async function connect(order){await loadLib();if(testBroker){client=await connectTo(testBroker);brokerIdx=0;return}let last;for(const i of order){try{client=await connectTo(BROKERS[i]);brokerIdx=i;return}catch(e){last=e}}throw last||new Error('no broker')}
   const T=code=>({state:PREFIX+code+'/state',inbox:PREFIX+code+'/in',fx:PREFIX+code+'/fx',to:pid=>PREFIX+code+'/to/'+pid});
-  function pub(topic,obj,retain){if(!client||client.disconnecting)return;try{client.publish(topic,JSON.stringify(obj),{qos:1,retain:!!retain},()=>{})}catch(e){}}
+  function pub(topic,obj,retain){const s=JSON.stringify(obj);if(client&&!client.disconnecting){try{client.publish(topic,s,{qos:1,retain:!!retain},()=>{})}catch(e){}}
+    if(H&&mirrors.length&&topics&&topic!==topics.inbox)mirrors.forEach(m=>{if(m.c.connected)try{m.c.publish(topic,s,{qos:1,retain:!!retain},()=>{})}catch(e){}})}
+  /* Oda sahibi odayı birden fazla sunucuda birden açar: bir oyuncunun bağlantısı bir sunucuda reddedilirse (ör. aynı evden çok bağlantı) diğerinden girer */
+  let mirrors=[];
+  function openMirrors(){if(!H||testBroker||!topics)return;BROKERS.forEach((url,i)=>{if(i===brokerIdx||mirrors.some(m=>m.i===i))return;
+    connectTo(url).then(c=>{if(!H||!topics||mirrors.some(m=>m.i===i)){try{c.end(true)}catch(e){}return}const m={i,c};mirrors.push(m);const sub=()=>c.subscribe([topics.inbox,topics.fx],{qos:1});sub();
+      c.on('message',(t,buf)=>{if(!topics||!H)return;let x;try{x=JSON.parse(buf.toString())}catch(e){return}if(t===topics.inbox)H.onMsg(x);else if(t===topics.fx&&!x.rl&&x.pid!==sess.pid){onFx(x);relayFx(x,i)}});
+      c.on('connect',()=>{if(topics&&H){sub();H.publish()}});H.publish()}).catch(()=>{})})}
+  function closeMirrors(){mirrors.forEach(m=>{try{m.c.removeAllListeners();m.c.end(true)}catch(e){}});mirrors=[]}
+  function relayFx(x,src){if(!topics)return;const s=JSON.stringify(Object.assign({},x,{rl:1}));if(src!==brokerIdx&&client&&!client.disconnecting)try{client.publish(topics.fx,s,{qos:0})}catch(e){}
+    mirrors.forEach(m=>{if(m.i!==src&&m.c.connected)try{m.c.publish(topics.fx,s,{qos:0})}catch(e){}})}
   let connMsg=null;function setConn(m){connMsg=m;updConn()}
   function updConn(){const b=$('#conn');let m=connMsg;if(!m&&S&&!isHost()&&stateAt&&Date.now()-stateAt>20000&&S.phase==='game')m='Oda sahibine ulaşılamıyor, bekleniyor…';if(!m&&S&&sess&&!isHost()&&S.phase==='game'){const me=S.players.find(p=>p.pid===sess.pid);if(me&&!me.on&&!me.bot)m='Geri döndün! Bağlantı yenileniyor, birazdan sıra yine sende…'}b.style.display=m?'block':'none';if(m)b.textContent=m}
   setInterval(updConn,1000);
@@ -77,7 +88,7 @@ function start(cfg){
     client.removeAllListeners('message');client.removeAllListeners('connect');client.removeAllListeners('offline');
     client.on('message',(t,buf)=>{if(!topics||!sess)return;let m;try{m=JSON.parse(buf.toString())}catch(e){return}
       if(t===topics.state){if(!isHost())onState(m);else if(m&&m.inst&&H&&m.inst!==H.inst&&m.code===H.code&&(m.born||0)>H.born)takenOver()}
-      else if(t===topics.fx)onFx(m);
+      else if(t===topics.fx){if(H){if(m.rl)return;onFx(m);if(m.pid!==sess.pid)relayFx(m,brokerIdx)}else onFx(m)}
       else if(t===topics.to(sess.pid))onPriv(m);
       else if(H&&t===topics.inbox)H.onMsg(m)});
     client.on('offline',()=>{setConn('Bağlantı koptu, yeniden bağlanılıyor…');if(!discSince)discSince=Date.now()});client.on('close',()=>{if(!discSince)discSince=Date.now()});
@@ -87,7 +98,7 @@ function start(cfg){
     d.innerHTML='<div style="max-width:360px"><div style="font:800 24px Fraunces,Georgia,serif;margin-bottom:10px">Oda başka bir pencerede açıldı</div><p>Bu odayı aynı anda iki pencerede yönetemezsin; taşlar karışır. Oyun şimdi diğer pencerede devam ediyor. Bu pencereyi kapatabilirsin.</p><button style="margin-top:14px;min-height:48px;padding:0 22px;border:0;border-radius:14px;background:#d8b15a;color:#2a2622;font:800 16px Outfit,sans-serif;cursor:pointer">Burada devam et</button></div>';
     d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
   const AUTO_CLOSE=4*60*1000;
-  function roomClosed(msg){if(H){clearInterval(H.loop);H=null}try{if(client&&topics)client.unsubscribe([topics.state,topics.fx,topics.inbox,topics.to(sess?sess.pid:'x')])}catch(e){}
+  function roomClosed(msg){if(H){clearInterval(H.loop);H=null}setTimeout(closeMirrors,2500);try{if(client&&topics)client.unsubscribe([topics.state,topics.fx,topics.inbox,topics.to(sess?sess.pid:'x')])}catch(e){}
     sess=null;saveSess();S=null;P=null;topics=null;$('#b-join').disabled=$('#b-create').disabled=false;show('s-enter');$('#e-enter').textContent=msg||'Oda kapandı.';const cf=$('#closebar');if(cf)cf.style.display='none'}
   function leaveRoom(){if(!sess)return;if(isHost()){if(!confirm('Odayı kapatmak istiyor musun? Herkes odadan çıkar.'))return;send('close')}else{send('bye');roomClosed('Odadan ayrıldın.')}}
   function hello(){if(sess&&topics&&!isHost())pub(topics.inbox,{t:'hello',pid:sess.pid,nick:sess.nick})}
@@ -96,7 +107,7 @@ function start(cfg){
   /* mqtt kendi kendine yeniden bağlanamazsa (telefon uykusu sonrası sık olur) bağlantıyı sıfırdan kur */
   let discSince=0,rebuilding=false;
   async function rebuild(){if(rebuilding||!sess||tookOver)return;rebuilding=true;setConn('Yeniden bağlanılıyor…');
-    try{const old=client;try{old.removeAllListeners();old.end(true)}catch(e){}const order=[brokerIdx,...BROKERS.map((_,i)=>i).filter(i=>i!==brokerIdx)];await connect(order);discSince=0;attach(sess.code);setConn(null);if(H)H.publish();hello();if(!isHost())pub(topics.inbox,{t:'ping',pid:sess.pid})}
+    try{const old=client;try{old.removeAllListeners();old.end(true)}catch(e){}const order=[brokerIdx,...BROKERS.map((_,i)=>i).filter(i=>i!==brokerIdx)];await connect(order);discSince=0;attach(sess.code);setConn(null);if(H){H.publish();openMirrors()}hello();if(!isHost())pub(topics.inbox,{t:'ping',pid:sess.pid})}
     catch(e){discSince=Date.now();setConn('Bağlantı kurulamadı, tekrar deneniyor…')}rebuilding=false}
   setInterval(()=>{if(sess&&topics&&client&&!client.connected&&discSince&&Date.now()-discSince>8000)rebuild()},3000);
   let lastWake=0;function wake(force){if(!sess||!topics||!client)return;const now=Date.now();if(!force&&now-lastWake<3000)return;lastWake=now;
@@ -121,11 +132,11 @@ function start(cfg){
   async function enter(create){const nick=clean($('#nick').value,16);if(!nick){$('#e-enter').textContent='Önce takma adını yaz.';return}
     const code=create?rid(5):$('#code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!create&&code.length<4){$('#e-enter').textContent='Oda kodunu yaz ya da yeni oda kur.';return}
     LS.set('aos_nick',nick);$('#e-enter').textContent='Bağlanıyor…';$('#b-join').disabled=$('#b-create').disabled=true;
-    try{if(!client)await connect(create?[0,1,2,3]:[qB,...[0,1,2,3].filter(i=>i!==qB)])}catch(e){$('#e-enter').textContent='Oyun sunucusuna bağlanılamadı. İnternetini kontrol edip tekrar dene.';$('#b-join').disabled=$('#b-create').disabled=false;return}
+    try{if(!client)await connect(create?BROKERS.map((_,i)=>i):[qB,...BROKERS.map((_,i)=>i).filter(i=>i!==qB)])}catch(e){$('#e-enter').textContent='Oyun sunucusuna bağlanılamadı. İnternetini kontrol edip tekrar dene.';$('#b-join').disabled=$('#b-create').disabled=false;return}
     $('#b-join').disabled=$('#b-create').disabled=false;const old=LS.get(K+'_sess',null);
     sess={code,nick,pid:(old&&old.code===code&&old.nick===nick)?old.pid:pidGen(),host:create,b:brokerIdx};saveSess();
     if(H){clearInterval(H.loop);H=null}if(create){H=new Host(code,sess.pid,nick)}attach(code);
-    if(create)H.publish();else{$('#e-enter').textContent='Odaya katılınıyor…';hello();joinTimer=setTimeout(()=>{$('#e-enter').textContent='Oda bulunamadı. Kodu kontrol et; oda sahibinin sayfası açık olmalı.'},12000)}}
+    if(create){H.publish();openMirrors()}else{$('#e-enter').textContent='Odaya katılınıyor…';hello();joinTimer=setTimeout(()=>{$('#e-enter').textContent='Oda bulunamadı. Kodu kontrol et; oda sahibinin sayfası açık olmalı.'},12000)}}
   $('#f-enter').addEventListener('submit',e=>{e.preventDefault();enter(false)});
   $('#b-create').addEventListener('click',()=>enter(true));
 
@@ -176,11 +187,11 @@ function start(cfg){
       if(ch||now-(this.lastPub||0)>8000)this.publish()}
     endGame(rank){const st=this.st;for(const r of rank){const p=this.P(r.pid);if(p)p.score=r.score}st.result={rank,gameId:st.gameId};st.closeAt=Date.now()+AUTO_CLOSE;this.publish()}
     close(){if(this.closed)return;this.closed=true;const st=this.st;st.closed=true;st.phase='closed';this.publish();clearInterval(this.loop);const pids=st.players.map(x=>x.pid),T0=topics;
-      setTimeout(()=>{try{client.publish(T0.state,'',{qos:1,retain:true});pids.forEach(id=>client.publish(T0.to(id),'',{qos:1,retain:true}))}catch(e){}},1500);LS.set(K+'_host',null);roomClosed('Odayı kapattın.')}
+      setTimeout(()=>{for(const c of[client,...mirrors.map(m=>m.c)])try{c.publish(T0.state,'',{qos:1,retain:true});pids.forEach(id=>c.publish(T0.to(id),'',{qos:1,retain:true}))}catch(e){}},1500);LS.set(K+'_host',null);roomClosed('Odayı kapattın.')}
   }
   /* sayfa yenilenince devam */
   (async()=>{if(!sess||(qCode&&qCode!==sess.code))return;try{await connect([sess.b||0,0,1,2,3].filter((v,i,a)=>a.indexOf(v)===i))}catch(e){return}
-    if(sess.host){const h=LS.get(K+'_host',null);if(!h||h.code!==sess.code||h.pid!==sess.pid)return;H=new Host(h.code,h.pid,sess.nick,h);attach(sess.code);H.publish()}else{attach(sess.code);hello()}})();
+    if(sess.host){const h=LS.get(K+'_host',null);if(!h||h.code!==sess.code||h.pid!==sess.pid)return;H=new Host(h.code,h.pid,sess.nick,h);attach(sess.code);H.publish();openMirrors()}else{attach(sess.code);hello()}})();
 
   /* paylaşım */
   function link(){const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('oda',sess.code);if(brokerIdx)u.searchParams.set('b',brokerIdx);if(testBroker)u.searchParams.set('broker',testBroker);return u.toString()}
@@ -194,7 +205,7 @@ function start(cfg){
   $('#l-players').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const p=S.players.find(x=>x.pid===b.dataset.k);if(p&&(p.bot||confirm(p.nick+' odadan çıkarılsın mı?')))send('kick',{who:b.dataset.k})});
 
   /* tepkiler */
-  let lastFx=0;function fxSend(e){if(!topics||!sess||Date.now()-lastFx<700)return;lastFx=Date.now();pub(topics.fx,{e,n:sess.nick})}
+  let lastFx=0;function fxSend(e){if(!topics||!sess||Date.now()-lastFx<700)return;lastFx=Date.now();pub(topics.fx,{e,n:sess.nick,pid:sess.pid})}
   function onFx(m){if(window.Sohbet&&m&&Sohbet.recv(m))return;const e=String(m.e||'');if(!['😂','👏','😱','🔥','🤔','❤️'].includes(e))return;const d=document.createElement('div');d.className='floaty';d.style.left=(10+Math.random()*70)+'vw';d.innerHTML=`<b>${e}</b><span>${esc(clean(m.n,16))}</span>`;document.body.appendChild(d);setTimeout(()=>d.remove(),2700)}
 if(window.Sohbet)Sohbet.init({send:d=>{if(topics&&sess)pub(topics.fx,Object.assign(d,{pid:sess.pid,n:sess.nick}))},me:()=>({pid:sess&&sess.pid})});
   document.addEventListener('click',e=>{const b=e.target.closest('.fx button');if(b)fxSend(b.textContent)});
