@@ -45,6 +45,20 @@
 .dslot:has(.tile){border-color:transparent}
 .dslot .tile{width:42px;font-size:20px;box-shadow:0 1px 0 #fff inset,0 3px 0 #d6c29c,0 5px 0 #b99f72,3px 7px 0 #e8dcc0,3px 9px 0 #b99f72,0 12px 14px rgba(0,0,0,.4)}
 .dsc.tl .tile{transform:rotate(8deg)}.dsc.tr .tile{transform:rotate(-7deg)}.dsc.bl .tile{transform:rotate(-5deg)}.dsc.br .tile{transform:rotate(6deg)}
+#s-game{max-width:640px;margin:0 auto}
+.dsc{position:relative}
+.dcnt{position:absolute;top:-8px;right:-2px;min-width:26px;height:26px;border:0;border-radius:13px;background:rgba(0,0,0,.55);color:#fff;font:800 12px/26px Outfit,Nunito,sans-serif;padding:0 6px;cursor:pointer;display:none;z-index:3}
+.dcnt.on{display:block}.dsc.tl .dcnt,.dsc.tr .dcnt{top:auto;bottom:-6px}
+.tstat{grid-area:bot;align-self:end;justify-self:center;background:rgba(0,0,0,.35);border-radius:999px;padding:5px 14px;font:800 13px Outfit,Nunito,sans-serif;white-space:nowrap;border:2px solid transparent}
+.tstat.me{background:var(--y);color:#2a2622;box-shadow:0 0 16px rgba(233,201,111,.7);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.rack.me{box-shadow:0 0 0 3px var(--y),0 0 22px rgba(233,201,111,.55),0 10px 0 #4e341f,0 18px 30px rgba(0,0,0,.35)}
+.finhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#1f5446;color:#fff;border:3px dashed var(--y);border-radius:16px;padding:16px 18px;font:800 15px Outfit,Nunito,sans-serif;display:none;pointer-events:none;z-index:4;white-space:nowrap}
+.finhint.on{display:block}.finhint.hot{background:var(--y);color:#2a2622}
+.dhist{position:absolute;inset:8px;z-index:6;background:rgba(18,40,32,.94);border-radius:18px;padding:14px;display:none;overflow:auto}
+.dhist.on{display:block}.dhist h4{margin:0 0 10px;font:800 16px Fraunces,Georgia,serif;display:flex;justify-content:space-between;align-items:center}
+.dhist h4 button{width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font:700 20px Outfit,sans-serif;cursor:pointer}
+.dhist .wh{justify-content:flex-start}
 #g-left{cursor:pointer;touch-action:none}#g-pile{touch-action:none;cursor:grab}
 .tile.back{background:linear-gradient(#fffdf6,#e9ddc2);color:transparent}.tile.back::after{display:none}.tile.back .ok{display:none}.tile.back{background:radial-gradient(ellipse at 35% 20%,#fffdf6,#efe4cb 70%,#e2d4b3)}
 .dslot.dropok{border:2px solid var(--y);background:rgba(233,201,111,.25);box-shadow:0 0 18px rgba(233,201,111,.7)}
@@ -87,22 +101,24 @@
   <div class="msg" id="g-msg"></div>
   <div class="timer" id="g-timer" style="display:none"><i></i></div>
   <div class="otable">
-    <div class="dsc tl"><div class="dslot" id="g-dtl"></div></div>
+    <div class="dsc tl"><div class="dslot" id="g-dtl"></div><button class="dcnt" data-k="2"></button></div>
     <div class="seat top" id="st2"></div>
-    <div class="dsc tr"><div class="dslot" id="g-dtr"></div></div>
+    <div class="dsc tr"><div class="dslot" id="g-dtr"></div><button class="dcnt" data-k="1"></button></div>
     <div class="seat left" id="st3"></div>
     <div class="mid">
       <div class="gosw"><button class="pilebtn" id="g-pile" aria-label="Ortadan çek"></button><span class="lbl">Ortadan çek</span></div>
       <div class="gosw"><div id="g-gos" style="width:46px"></div><span class="lbl" id="g-okey"></span></div>
     </div>
     <div class="seat right" id="st1"></div>
-    <div class="dsc bl"><div class="dslot" id="g-left"></div><span class="lbl">Soldan al</span></div>
-    <div class="dsc br"><div class="dslot" id="g-mydisc"></div><span class="lbl">Attığın</span></div>
+    <div class="dsc bl"><div class="dslot" id="g-left"></div><span class="lbl">Soldan al</span><button class="dcnt" data-k="3"></button></div>
+    <div class="dsc br"><div class="dslot" id="g-mydisc"></div><span class="lbl">Attığın</span><button class="dcnt" data-k="0"></button></div>
+    <div class="tstat" id="g-tstat"></div><div class="finhint" id="g-finhint">Buraya bırak: eli bitir</div>
+    <div class="dhist" id="g-dhist"></div>
   </div>
   <div class="rack" id="g-rack"><div class="rrow" id="r0"></div><div class="rrow" id="r1"></div></div>
   <div class="sorts"><button class="btn ghost sm" id="b-sseri">Seri diz</button><button class="btn ghost sm" id="b-scift">Çift diz</button></div>
   <div class="acts2"><button class="btn" id="b-throw">Seçili taşı at</button><button class="btn grn" id="b-finish">Bitir 🎉</button></div>
-  <p class="mut" style="color:#fff;opacity:.85;font-weight:700;font-size:14px;text-align:center;margin:8px 0 0">Taşları sürükleyerek dizebilirsin. Bir taşa iki kez dokunursan ters çevrilir (okeyi saklamak için). Taşı masaya sürükleyip bırakınca atarsın; ortadaki desteden ya da soldaki taştan ıstakana sürükleyerek çekersin. Ya da taşa dokunup seç, sonra boş yere veya başka bir taşa dokun.</p>
+  <p class="mut" style="color:#fff;opacity:.85;font-weight:700;font-size:14px;text-align:center;margin:8px 0 0">Taşları sürükleyerek dizebilirsin. Bir taşa iki kez dokunursan ters çevrilir (okeyi saklamak için). Taşı masaya sürükleyip bırakınca atarsın, elin hazırsa bitiren taşı ortaya bırakınca el biter; ortadaki desteden ya da soldaki taştan ıstakana sürükleyerek çekersin. Ya da taşa dokunup seç, sonra boş yere veya başka bir taşa dokun.</p>
   <div class="row" id="g-host" style="margin-top:10px;display:none"><button class="btn ghost sm" id="b-endnow">Oyunu bitir</button></div>
   <div class="fx"><button>😂</button><button>👏</button><button>😱</button><button>🔥</button><button>🤔</button><button>❤️</button></div>
   <div class="ov" id="ov-sum"><div class="card" style="text-align:center"><h2 id="s-title" style="font-size:30px;color:var(--acc)"></h2><div id="s-body"></div>
@@ -162,7 +178,7 @@ class Engine{
   migrate(o,n){const i=this.order.indexOf(o);if(i>=0)this.order[i]=n;for(const k of['hands','disc','scores','lastDrawn'])if(this[k]&&this[k][o]!==undefined){this[k][n]=this[k][o];delete this[k][o]}if(this.result&&this.result.pid===o)this.result.pid=n}
   leave(pid){const P=this.api.P(pid);if(P)P.nick=P.nick.slice(0,10)+' 🤖'}
   pub(){if(!this.on)return null;return{order:this.order,turn:this.cur(),phase:this.phase,pileN:this.pile.length,gos:this.gos,ok:this.ok,
-    tops:Object.fromEntries(this.order.map(p=>[p,this.disc[p][this.disc[p].length-1]||null])),counts:Object.fromEntries(this.order.map(p=>[p,(this.hands[p]||[]).length])),
+    tops:Object.fromEntries(this.order.map(p=>[p,this.disc[p][this.disc[p].length-1]||null])),discs:Object.fromEntries(this.order.map(p=>[p,(this.disc[p]||[]).slice(-40)])),counts:Object.fromEntries(this.order.map(p=>[p,(this.hands[p]||[]).length])),
     ev:this.ev,handNo:this.handNo,scores:this.scores,result:this.result,deadline:this.deadline,done:this.done,rank:this.rank||null}}
   privFor(pid){return{hand:(this.hands[pid]||[]).slice()}}
 }
@@ -197,7 +213,7 @@ function saveRack(){LS.set('okey_rack_'+rackKey,rack);sel=null;draw()}
 $('#b-sseri').addEventListener('click',sortSeri);$('#b-scift').addEventListener('click',sortCift);
 let drag=null,justDragged=false,pendingIdx=null,lastTap={},flipped={};
 function moveTo(from,i){if(from===i)return;const t=rack[from],o=rack[i];rack[i]=t;rack[from]=o||null;LS.set('okey_rack_'+rackKey,rack);sel=null;SND.clack();draw()}
-function killGhost(){document.querySelectorAll('.tile.ghost').forEach(g=>g.remove());document.querySelectorAll('#g-rack .cell.hidden,#g-rack .cell.over,.dropok').forEach(c=>c.classList.remove('hidden','over','dropok'));document.querySelectorAll('.dragsrc').forEach(c=>c.classList.remove('dragsrc'))}
+function killGhost(){const fh=document.getElementById('g-finhint');if(fh)fh.classList.remove('on','hot');document.querySelectorAll('.tile.ghost').forEach(g=>g.remove());document.querySelectorAll('#g-rack .cell.hidden,#g-rack .cell.over,.dropok').forEach(c=>c.classList.remove('hidden','over','dropok'));document.querySelectorAll('.dragsrc').forEach(c=>c.classList.remove('dragsrc'))}
 function cancelDrag(){if(!drag)return;drag=null;killGhost();draw()}
 function gstate(){const g=app.S&&app.S.g;return g&&g.turn===app.pid&&!g.result?g.phase:null}
 window.addEventListener('pointercancel',cancelDrag);window.addEventListener('blur',cancelDrag);document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDrag()});
@@ -205,18 +221,21 @@ function startDrag(e,kind,src,from){if(e.button>0)return;killGhost();drag={kind,
 $('#g-rack').addEventListener('pointerdown',e=>{const cell=e.target.closest('.cell');if(!cell||!rack[+cell.dataset.i])return;startDrag(e,'rack',cell,+cell.dataset.i)});
 $('#g-left').addEventListener('pointerdown',e=>{if(gstate()!=='draw')return;const t=e.currentTarget.querySelector('.tile');if(t)startDrag(e,'left',e.currentTarget)});
 $('#g-pile').addEventListener('pointerdown',e=>{if(gstate()!=='draw'||!app.S.g.pileN)return;startDrag(e,'pile',e.currentTarget)});
+function showHist(k){const g=app.S.g,i=g.order.indexOf(app.pid),p=g.order[(i+ +k)%4],arr=(g.discs&&g.discs[p])||[],h=$('#g-dhist');h.dataset.k=k;
+  h.innerHTML=`<h4>${k==0?'Senin attıkların':esc(String(nick(p)).replace(/^Bilgisayar\s+/i,''))+' attı'}<button aria-label="Kapat">×</button></h4><div class="wh">${arr.length?arr.map(t=>tileHTML(t,g.ok,'')).join(''):'<span style="opacity:.7">Henüz taş atılmadı.</span>'}</div>`;h.classList.add('on')}
+document.addEventListener('click',e=>{const b=e.target.closest('.dcnt');if(b){e.stopPropagation();showHist(b.dataset.k);return}if(e.target.closest('#g-dhist h4 button')||e.target.id==='g-dhist')$('#g-dhist').classList.remove('on')});
 function makeGhost(){const d=drag;let el,r;
   if(d.kind==='pile'){const ref=document.querySelector('#g-rack .tile')||document.querySelector('#g-left .tile');r=ref?ref.getBoundingClientRect():{width:46,height:66};el=document.createElement('div');el.className='tile back ghost'}
   else{const t=d.src.querySelector('.tile');if(!t)return false;r=t.getBoundingClientRect();if(d.kind==='left'){const ref=document.querySelector('#g-rack .tile');if(ref)r=ref.getBoundingClientRect()}el=t.cloneNode(true);el.classList.add('ghost');el.classList.remove('sel','can');el.style.fontSize=getComputedStyle(d.kind==='left'&&document.querySelector('#g-rack .tile')||t).fontSize}
   el.style.width=r.width+'px';el.style.height=r.height+'px';el.style.paddingBottom=(r.width*.18)+'px';d.ox=r.width/2;d.oy=r.height/2;d.el=el;document.body.appendChild(el);d.src.classList.add(d.kind==='rack'?'hidden':'dragsrc');return true}
-function dropTarget(x,y){const u=document.elementFromPoint(x,y);if(!u)return null;const c=u.closest('#g-rack .cell');if(c)return{type:'cell',el:c,i:+c.dataset.i};if(drag.kind==='rack'&&u.closest('.otable')&&gstate()==='discard')return{type:'disc',el:$('#g-mydisc')};return null}
+function dropTarget(x,y){const u=document.elementFromPoint(x,y);if(!u)return null;const c=u.closest('#g-rack .cell');if(c)return{type:'cell',el:c,i:+c.dataset.i};if(drag.kind==='rack'&&gstate()==='discard'&&u.closest('.otable')){if(drag.fin&&u.closest('.mid'))return{type:'fin',el:$('#g-finhint')};return{type:'disc',el:$('#g-mydisc')}}return null}
 window.addEventListener('pointermove',e=>{if(!drag)return;if(e.pointerType==='mouse'&&e.buttons===0){cancelDrag();return}
-  if(!drag.el){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;if(!makeGhost()){drag=null;return}}
+  if(!drag.el){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;if(!makeGhost()){drag=null;return}if(drag.kind==='rack'&&gstate()==='discard'&&app.P.hand.length===15){const id=rack[drag.from];try{drag.fin=!!handGroups(app.P.hand.filter(x=>x!==id),app.S.g.ok)}catch(_){drag.fin=false}if(drag.fin)$('#g-finhint').classList.add('on')}}
   drag.el.style.left=(e.clientX-drag.ox)+'px';drag.el.style.top=(e.clientY-drag.oy)+'px';
   document.querySelectorAll('#g-rack .cell.over,.dropok').forEach(c=>c.classList.remove('over','dropok'));const t=dropTarget(e.clientX,e.clientY);
-  if(t&&t.type==='cell'&&t.el!==drag.src)t.el.classList.add('over');if(t&&t.type==='disc')t.el.classList.add('dropok');e.preventDefault()},{passive:false});
+  if(t&&t.type==='cell'&&t.el!==drag.src)t.el.classList.add('over');if(t&&t.type==='disc')t.el.classList.add('dropok');$('#g-finhint').classList.toggle('hot',!!(t&&t.type==='fin'));e.preventDefault()},{passive:false});
 window.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;if(!d.el){drag=null;return}const t=dropTarget(e.clientX,e.clientY);drag=null;killGhost();justDragged=true;setTimeout(()=>justDragged=false,60);
-  if(d.kind==='rack'){if(t&&t.type==='cell')return moveTo(d.from,t.i);if(t&&t.type==='disc'){const id=rack[d.from];if(id){sel=null;app.act('disc',{id})}return draw()}return draw()}
+  if(d.kind==='rack'){if(t&&t.type==='cell')return moveTo(d.from,t.i);if(t&&t.type==='disc'){const id=rack[d.from];if(id){sel=null;app.act('disc',{id})}return draw()}if(t&&t.type==='fin'){const id=rack[d.from];if(id)app.act('finish',{id});return draw()}return draw()}
   if(t&&t.type==='cell'&&gstate()==='draw'){pendingIdx=rack[t.i]?null:t.i;app.act('draw',{src:d.kind==='left'?'left':'pile'});SND.clack()}draw()});
 $('#g-rack').addEventListener('click',e=>{if(justDragged)return;const cell=e.target.closest('.cell');if(!cell)return;const i=+cell.dataset.i,t=rack[i];
   const now=Date.now(),dbl=t&&lastTap.t===t&&now-lastTap.at<420;lastTap={t,at:now};
@@ -247,6 +266,9 @@ function draw(){if(!drag)killGhost();const S=app.S,g=S&&S.g;if(!g)return;const p
   const pb=$('#g-pile');pb.textContent=g.pileN;pb.classList.toggle('can',canDraw&&g.pileN>0);
   $('#g-gos').innerHTML=tileHTML(g.gos,null,'big');$('#g-okey').innerHTML=`Gösterge<br>Okey: <b>${OK_CNAME[g.ok.c]} ${g.ok.n}</b>`;
   $('#g-mydisc').innerHTML=g.tops[pid]?tileHTML(g.tops[pid],g.ok,'big'):'';
+  document.querySelectorAll('.dcnt').forEach(b=>{const p=g.order[(i+ +b.dataset.k)%4],n=g.discs?(g.discs[p]||[]).length:0;b.textContent=n;b.classList.toggle('on',n>1)});
+  const ts=$('#g-tstat');ts.classList.toggle('me',mine);ts.textContent=g.result?'El bitti':mine?(g.phase==='draw'?'Sıra sende · taş çek':(hand.length===15?'Sıra sende · taş at ya da bitir':'Sıra sende · taş at')):`Sıra: ${String(nick(g.turn)).replace(/^Bilgisayar\s+/i,'')}`;
+  $('#g-rack').classList.toggle('me',mine);if($('#g-dhist').classList.contains('on'))showHist($('#g-dhist').dataset.k);
   /* istaka */
   for(let r=0;r<2;r++){$('#r'+r).innerHTML=rack.slice(r*13,r*13+13).map((t,k)=>{const idx=r*13+k;return t?`<span class="cell" data-i="${idx}">${tileHTML(t,g.ok,(t===sel?'sel ':'')+(flipped[t]?'back':''))}</span>`:`<span class="cell empty${sel?' tgt':''}" data-i="${idx}"></span>`}).join('')}
   if(rack.length>26){/* nadir durum: fazladan taşları ikinci satıra sığdır */}
