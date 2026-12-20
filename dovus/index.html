@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;height:100dvh;background:#241a12;color:#fff8ec;font-family:Outfit,Nunito,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #stage{position:relative;width:100%;max-width:1100px;aspect-ratio:16/9;max-height:100vh;flex:none}
@@ -560,8 +560,13 @@ $('#m-1p').onclick=()=>{state.mode='1p';ac();openSel()};$('#m-2p').onclick=()=>{
 function startFight(){newGame();show(null)}
 $('#end-again').onclick=()=>startFight();$('#end-sel').onclick=()=>{game=null;openSel()};$('#end-menu').onclick=()=>{game=null;show('s-title')};
 function fit(){const land=innerWidth>innerHeight;document.body.classList.toggle('land',land&&isTouch);const st=$('#stage');const padH=(isTouch&&!land&&$('#pad').classList.contains('on'))?200:0;
-  const maxH=innerHeight-padH-(isTouch&&!land?0:0);st.style.width=Math.min(innerWidth,maxH*16/9,1100)+'px'}
-addEventListener('resize',fit);fit();
+  const vh=(window.visualViewport?visualViewport.height:innerHeight)||innerHeight;const maxH=Math.max(200,vh-padH);st.style.width=Math.min(innerWidth,maxH*16/9,1100)+'px'}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
+/* iPhone Safari: iki parmakla oynarken sayfanın yakınlaşıp uzaklaşmasını, çift dokunmada büyümesini engelle */
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||!e.target.closest('.scr'))e.preventDefault()},{passive:false});
+document.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault();if(e.target.closest('#pad'))e.preventDefault()},{passive:false});
+let lastTE=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTE<350&&!e.target.closest('.scr button,.scr a'))e.preventDefault();lastTE=n},{passive:false});
 if(DBG){window.__G=()=>game;window.__S=state;window.__start=(a,b,m)=>{state.mode=m||'1p';state.p1=a;state.p2=b;startFight()};window.__fill=()=>game.f.forEach(f=>f.meter=100)}
 </script>
 </body>
