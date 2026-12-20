@@ -27,6 +27,7 @@ function podiumHTML(rank,meP){const top=rank.slice(0,3),order=[top[1],top[0],top
   return`<div class="podium">${order.map((p,i)=>p?`<div>${av(p.nick,p.bot)}<div style="margin:4px 0">${esc(p.nick)}</div><i style="height:${Hh[i]}px;background:${C[i]}">${N[i]}</i></div>`:'').join('')}</div>`}
 function standHTML(rank,mePid,gains){return`<ul class="stand">${rank.map((p,i)=>`<li class="${p.pid===mePid?'me':''}"><span>${i+1}.</span>${av(p.nick,p.bot)}<span class="nm">${esc(p.nick)}</span>${gains&&gains[p.pid]?`<span class="gn">+${gains[p.pid]}</span>`:''}<span class="sc">${p.score??0}</span></li>`).join('')}</ul>`}
 
+const ODA_BASE=(()=>{try{return new URL('.',document.currentScript.src).href}catch(e){return'../ortak/'}})();
 window.Oda={$,esc,av,col,clean,LS,shuffle,beep,noise,SND,toast,confetti,podiumHTML,standHTML,start,muted};
 
 function start(cfg){
@@ -65,10 +66,10 @@ function start(cfg){
 
   let client=null,brokerIdx=0,S=null,P=null,stateAt=0,offset=0,topics=null,H=null,joinTimer=null,prevS=null;
   function addScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=()=>window.mqtt?res():rej();s.onerror=rej;document.head.appendChild(s)})}
-  async function loadLib(){if(window.mqtt)return;for(const u of['https://unpkg.com/mqtt@5.16.1/dist/mqtt.min.js','../ortak/mqtt.min.js']){try{await addScript(u);return}catch(e){}}throw new Error('lib')}
+  async function loadLib(){if(window.mqtt)return;for(const u of['https://unpkg.com/mqtt@5.16.1/dist/mqtt.min.js',ODA_BASE+'mqtt.min.js']){try{await addScript(u);return}catch(e){}}throw new Error('lib')}
   function connectTo(url){return new Promise((res,rej)=>{const c=mqtt.connect(url,{clientId:K+'_'+pidGen(),clean:true,reconnectPeriod:2000,connectTimeout:7000,keepalive:30});let done=false;const t=setTimeout(()=>{if(!done){done=true;c.end(true);rej(new Error('timeout'))}},8000);c.once('connect',()=>{if(done)return;done=true;clearTimeout(t);res(c)});c.once('error',e=>{if(done)return;done=true;clearTimeout(t);c.end(true);rej(e)})})}
   async function connect(order){await loadLib();if(testBroker){client=await connectTo(testBroker);brokerIdx=0;return}let last;for(const i of order){try{client=await connectTo(BROKERS[i]);brokerIdx=i;return}catch(e){last=e}}throw last||new Error('no broker')}
-  const T=code=>({state:PREFIX+code+'/state',inbox:PREFIX+code+'/in',fx:PREFIX+code+'/fx',to:pid=>PREFIX+code+'/to/'+pid});
+  const T=code=>({state:PREFIX+code+'/state',inbox:PREFIX+code+'/in',fx:PREFIX+code+'/fx',rt:PREFIX+code+'/rt',to:pid=>PREFIX+code+'/to/'+pid});
   function pub(topic,obj,retain){const s=JSON.stringify(obj);if(client&&!client.disconnecting){try{client.publish(topic,s,{qos:1,retain:!!retain},()=>{})}catch(e){}}
     if(H&&mirrors.length&&topics&&topic!==topics.inbox)mirrors.forEach(m=>{if(m.c.connected)try{m.c.publish(topic,s,{qos:1,retain:!!retain},()=>{})}catch(e){}})}
   /* Oda sahibi odayı birden fazla sunucuda birden açar: bir oyuncunun bağlantısı bir sunucuda reddedilirse (ör. aynı evden çok bağlantı) diğerinden girer */
@@ -84,10 +85,11 @@ function start(cfg){
   function updConn(){const b=$('#conn');let m=connMsg;if(!m&&S&&!isHost()&&stateAt&&Date.now()-stateAt>20000&&S.phase==='game')m='Oda sahibine ulaşılamıyor, bekleniyor…';if(!m&&S&&sess&&!isHost()&&S.phase==='game'){const me=S.players.find(p=>p.pid===sess.pid);if(me&&!me.on&&!me.bot)m='Geri döndün! Bağlantı yenileniyor, birazdan sıra yine sende…'}b.style.display=m?'block':'none';if(m)b.textContent=m}
   setInterval(updConn,1000);
   const isHost=()=>!!(H&&sess&&H.pid===sess.pid);
-  function attach(code){topics=T(code);const subs=[topics.state,topics.fx,topics.to(sess.pid)];if(H)subs.push(topics.inbox);client.subscribe(subs,{qos:1});
+  function attach(code){topics=T(code);const subs=[topics.state,topics.fx,topics.to(sess.pid)];if(cfg.onFast)subs.push(topics.rt);if(H)subs.push(topics.inbox);client.subscribe(subs,{qos:1});
     client.removeAllListeners('message');client.removeAllListeners('connect');client.removeAllListeners('offline');
     client.on('message',(t,buf,pk)=>{if(!topics||!sess)return;let m;try{m=JSON.parse(buf.toString())}catch(e){return}
       if(t===topics.state){if(!isHost())onState(m,pk&&pk.retain);else if(m&&m.inst&&H&&m.inst!==H.inst&&m.code===H.code&&(m.born||0)>H.born)takenOver()}
+      else if(t===topics.rt){if(!isHost()&&cfg.onFast)cfg.onFast(m)}
       else if(t===topics.fx){if(H){if(m.rl)return;onFx(m);if(m.pid!==sess.pid)relayFx(m,brokerIdx)}else onFx(m)}
       else if(t===topics.to(sess.pid))onPriv(m);
       else if(H&&t===topics.inbox)H.onMsg(m)});
@@ -232,6 +234,9 @@ if(window.Sohbet)Sohbet.init({send:d=>{if(topics&&sess)pub(topics.fx,Object.assi
     $('#b-start').style.display=host?'':'none';$('#b-close').textContent=host?'Odayı kapat':'Odadan ayrıl';
     $('#l-wait').textContent=host?'Oyun senin cihazından yönetilir: oyun boyunca bu sayfayı açık tut, telefonu kilitleme.':'Oda sahibinin oyunu başlatması bekleniyor…'}
   api.sendSettings=s=>{if(isHost())send('settings',{s})};
+  /* hızlı kanal: oda sahibi saniyede birkaç kez anlık durum yollar (kaybolursa sorun değil) */
+  api.fast=obj=>{if(!isHost()||!topics)return;const s=JSON.stringify(obj);if(client&&!client.disconnecting)try{client.publish(topics.rt,s,{qos:0})}catch(e){}
+    mirrors.forEach(m=>{if(m.c&&m.c.connected)try{m.c.publish(topics.rt,s,{qos:0})}catch(e){}})};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S&&(isHost()||S.phase==='game')){wlock=null;keepAwake()}});
   if(qp.get('debug')){window.__H=()=>H;window.__C=()=>client}
   return api;
