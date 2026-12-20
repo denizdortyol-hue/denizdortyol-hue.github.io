@@ -102,7 +102,7 @@ async function enter(create){
   $('#b-join').disabled=$('#b-create').disabled=false;
   const old=LS.get('cf_sess',null);
   sess={code,nick,pid:(old&&old.code===code&&old.nick===nick)?old.pid:pidGen(),host:create,b:brokerIdx};saveSess();
-  if(create){H=new Host(code,sess.pid,nick)}
+  if(H){clearInterval(H.loop);H=null}if(create){H=new Host(code,sess.pid,nick)}
   attachClient(code);
   if(create){H.publish()}else{$('#e-enter').textContent='Odaya katılınıyor…';hello();joinTimer=setTimeout(()=>{$('#e-enter').textContent='Oda bulunamadı. Kodu ve linki kontrol et; oda sahibinin sayfası açık olmalı.'},12000)}
 }
@@ -120,7 +120,7 @@ class Host{
     this.loop=setInterval(()=>this.tick(),500);
   }
   save(){LS.set('cf_host',{code:this.code,pid:this.pid,st:this.st,h:{custom:this.custom,answer:this.answer,queue:this.queue,starter:this.starter,history:this.history}})}
-  publish(){this.st.now=Date.now();pub(topics.state,this.st,true);this.save();onState(JSON.parse(JSON.stringify(this.st)))}
+  publish(){if(H!==this){clearInterval(this.loop);return}this.st.now=Date.now();pub(topics.state,this.st,true);this.save();onState(JSON.parse(JSON.stringify(this.st)))}
   P(pid){return this.st.players.find(p=>p.pid===pid)}
   log(txt){this.st.log=txt;this.st.logId++}
   eligible(p){return p.on&&!p.pres&&p.pid!==this.st.author}
@@ -185,7 +185,7 @@ class Host{
   nextTurn(){const st=this.st,P=st.players;let i=P.findIndex(x=>x.pid===st.turn);
     for(let k=1;k<=P.length;k++){const q=P[(i+k+P.length)%P.length];if(this.eligible(q)){st.turn=q.pid;break}}
     st.step='choose';st.wedge=null;st.solving=null;st.deadline=this.dl(TURN_MS)}
-  tick(){const st=this.st,now=Date.now();let ch=false;
+  tick(){if(H!==this){clearInterval(this.loop);return}const st=this.st,now=Date.now();let ch=false;
     for(const p of st.players){if(p.pid===this.pid){if(!p.on){p.on=true;ch=true}continue}if(p.on&&now-(this.seen[p.pid]||now)>28000){p.on=false;ch=true}if(!this.seen[p.pid])this.seen[p.pid]=now}
     if(st.phase==='play'){const cur=this.P(st.turn);
       if(st.step!=='spinning'&&(!cur||!this.eligible(cur))){this.nextTurn();ch=true}

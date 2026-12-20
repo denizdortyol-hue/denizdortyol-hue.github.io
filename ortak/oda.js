@@ -104,7 +104,7 @@ function start(cfg){
     try{if(!client)await connect(create?[0,1,2,3]:[qB,...[0,1,2,3].filter(i=>i!==qB)])}catch(e){$('#e-enter').textContent='Oyun sunucusuna bağlanılamadı. İnternetini kontrol edip tekrar dene.';$('#b-join').disabled=$('#b-create').disabled=false;return}
     $('#b-join').disabled=$('#b-create').disabled=false;const old=LS.get(K+'_sess',null);
     sess={code,nick,pid:(old&&old.code===code&&old.nick===nick)?old.pid:pidGen(),host:create,b:brokerIdx};saveSess();
-    if(create){H=new Host(code,sess.pid,nick)}attach(code);
+    if(H){clearInterval(H.loop);H=null}if(create){H=new Host(code,sess.pid,nick)}attach(code);
     if(create)H.publish();else{$('#e-enter').textContent='Odaya katılınıyor…';hello();joinTimer=setTimeout(()=>{$('#e-enter').textContent='Oda bulunamadı. Kodu kontrol et; oda sahibinin sayfası açık olmalı.'},12000)}}
   $('#f-enter').addEventListener('submit',e=>{e.preventDefault();enter(false)});
   $('#b-create').addEventListener('click',()=>enter(true));
@@ -122,10 +122,10 @@ function start(cfg){
       publish:()=>self.publish(),priv:(pid,d)=>self.priv(pid,d),note:(pid,d)=>{if(pid===self.pid){if(cfg.onNote)cfg.onNote(d,api)}else pub(topics.to(pid),{t:'note',d})},
       end:(rank)=>self.endGame(rank),shuffle,clean,setLobbyInfo:(k,v)=>{self.st.lobbyInfo[k]=v}}}
     save(){LS.set(K+'_host',{code:this.code,pid:this.pid,st:this.st,e:this.E.save?this.E.save():null})}
-    publish(){this.st.now=Date.now();this.st.inst=this.inst;this.st.born=this.born;this.st.g=this.E.pub?this.E.pub():null;pub(topics.state,this.st,true);
+    publish(){if(H!==this){clearInterval(this.loop);return}this.st.now=Date.now();this.st.inst=this.inst;this.st.born=this.born;this.st.g=this.E.pub?this.E.pub():null;pub(topics.state,this.st,true);
       for(const p of this.st.players){if(p.bot)continue;const d=this.E.privFor?this.E.privFor(p.pid):null;const j=JSON.stringify(d);if(this.sentPriv[p.pid]!==j){this.sentPriv[p.pid]=j;this.priv(p.pid,d)}}
       this.save();onState(JSON.parse(JSON.stringify(this.st)))}
-    priv(pid,d){if(pid===this.pid){P=d;render();return}pub(topics.to(pid),{t:'priv',code:this.code,inst:this.inst,d},true)}
+    priv(pid,d){if(H!==this)return;if(pid===this.pid){P=d;render();return}pub(topics.to(pid),{t:'priv',code:this.code,inst:this.inst,d},true)}
     P(pid){return this.st.players.find(p=>p.pid===pid)}
     onMsg(m){if(!m||typeof m!=='object'||typeof m.pid!=='string'||m.pid.length>20)return;const st=this.st,p=this.P(m.pid);
       if(m.t==='hello'){const nick=clean(m.nick,16);if(!nick)return;
@@ -147,7 +147,7 @@ function start(cfg){
         st.players.forEach(x=>x.score=0);st.gameId=this.code+'-'+Date.now().toString(36);st.phase='game';this.E.start(st.players.map(x=>x.pid),st.settings);this.publish();return}
       if(m.t==='lobby'&&host&&st.phase==='game'){st.phase='lobby';if(this.E.reset)this.E.reset();this.publish();return}
       if(m.t==='g'&&typeof m.a==='string'){this.E.onMsg(m.a,m.d||{},p,host,st.phase);return}}
-    tick(){const st=this.st,now=Date.now();let ch=false;
+    tick(){if(H!==this){clearInterval(this.loop);return}const st=this.st,now=Date.now();let ch=false;
       for(const p of st.players){if(p.bot)continue;if(p.pid===this.pid){if(!p.on){p.on=true;ch=true}continue}if(!this.seen[p.pid])this.seen[p.pid]=now;if(p.on&&now-this.seen[p.pid]>28000){p.on=false;ch=true}}
       if(this.E.tick&&st.phase==='game'){if(this.E.tick(now))ch=true}
       if(ch)this.publish()}
