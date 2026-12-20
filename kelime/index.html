@@ -20,7 +20,7 @@
 <script src="../img/gorsel.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Outfit:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../ortak/stil.css?v=3">
+<link rel="stylesheet" href="../ortak/stil.css?v=4">
 <style>
 :root{--bg1:#5a2a3a;--bg2:#4a2230;--bg3:#361823;--acc:#8a3242;--accsh:#5c1f2b}
 .gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-right:108px;flex-wrap:wrap}
@@ -170,7 +170,7 @@ function showRes(g){const ov=$('#ov-res');if(g.phase!=='result'){ov.classList.re
   const rank=S.players.map(p=>({pid:p.pid,nick:p.nick,score:g.total[p.pid]||0})).sort((a,b)=>b.score-a.score);body+=`<h3 class="h" style="font-size:18px;margin-top:12px">Toplam puan</h3>`+standHTML(g.rank||rank,app.pid);
   $('#r-title').textContent=g.done?`🏆 Kazanan: ${(g.rank||rank)[0].nick}`:`${g.round}. tur bitti`;$('#r-body').innerHTML=body;
   $('#b-next').style.display=!g.done&&h?'':'none';$('#b-again').style.display=g.done&&h?'':'none';$('#b-home').style.display=g.done?'':'none';$('#r-wait').textContent=!h&&!g.done?'Oda sahibi sonraki turu başlatacak…':'';
-  ov.classList.add('on');if(g.done){confetti();SND.win()}else SND.ok()}
+  ov.classList.add('on');ov.scrollTop=0;if(g.done){confetti();SND.win()}else SND.ok()}
 </script>
 </body>
 </html>
