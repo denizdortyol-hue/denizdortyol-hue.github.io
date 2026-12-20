@@ -81,7 +81,7 @@
     <div class="res" id="g-res"></div>
   </div>
   <div class="row" id="g-host" style="margin-top:10px;display:none"><button class="btn ghost sm" id="b-endnow">Oyunu bitir</button></div>
-  <div class="rules"><b>Nasıl oynanır?</b> Sırası gelen, bir önceki kelimenin <b>son harfiyle</b> başlayan bir kelime yazar. İlk oyuncu istediği kelimeyle başlar. Her oyuncunun <b>süresi</b> var; süresinde yazamayan ya da sözlükte olmayan, harfi tutmayan veya daha önce söylenmiş kelime yazan <b>elenir</b>. Son kalan kazanır. Oda açık kaldıkça söylenen kelimeler tekrar söylenemez. <b>ğ</b> ile biten kelimeler kabul edilmez.</div>
+  <div class="rules"><b>Nasıl oynanır?</b> Sırası gelen, bir önceki kelimenin <b>son harfiyle</b> başlayan bir kelime yazar. İlk oyuncu istediği kelimeyle başlar. Her oyuncunun <b>süresi</b> var; süresinde yazamayan, harfi tutmayan veya daha önce söylenmiş kelime yazan <b>elenir</b>. Sözlükte olmayan kelimede elenmezsin, süren bitmeden başka kelime denersin. Son kalan kazanır. Oda açık kaldıkça söylenen kelimeler tekrar söylenemez. <b>ğ</b> ile biten kelimeler kabul edilmez.</div>
   <div class="fx"><button>😂</button><button>👏</button><button>😱</button><button>🔥</button><button>🤔</button><button>❤️</button></div>
 </section>
 </div>
@@ -106,14 +106,14 @@ class Engine{
   cur(){return this.alive[this.turn%this.alive.length]}
   arm(extra=0){this.deadline=Date.now()+this.s.time*1000+extra;this.botPlan=null}
   isBot(p){const P=this.api.P(p);return!P||P.bot}
-  check(w){if(!WORDS)return{ok:false,why:'Sözlük yükleniyor, tekrar dene'};
-    if(w.length<2)return{ok:false,why:'Kelime en az 2 harf olmalı'};
+  check(w){if(!WORDS)return{ok:false,soft:1,why:'Sözlük yükleniyor, bir saniye sonra tekrar gönder'};
+    if(w.length<2)return{ok:false,soft:1,why:'Kelime en az 2 harf olmalı'};
     if(this.letter&&w[0]!==this.letter)return{ok:false,why:`${up(w)} ${up(this.letter)} ile başlamıyor`};
     if(lastL(w)==='ğ')return{ok:false,why:'ğ ile biten kelime olmaz'};
     if(this.usedAll.includes(w))return{ok:false,why:`${up(w)} daha önce söylendi`};
-    if(!WORDS.has(w))return{ok:false,why:`${up(w)} sözlükte yok`};return{ok:true}}
+    if(!WORDS.has(w))return{ok:false,soft:1,why:`${up(w)} sözlükte yok. Yalın hâliyle yaz (EVLER değil EV) ya da başka kelime dene`};return{ok:true}}
   say(pid,raw){if(!this.on||this.done||pid!==this.cur())return false;const w=clean(raw);if(!w)return false;const c=this.check(w);
-    if(!c.ok){if(c.why.startsWith('Sözlük'))return false;this.eliminate(pid,c.why,w);return true}
+    if(!c.ok){if(c.soft){this.api.note&&this.api.note(pid,{msg:c.why,w});return false}this.eliminate(pid,c.why,w);return true}
     this.usedAll.push(w);this.chain.push({w,p:pid});this.words[pid]=(this.words[pid]||0)+1;this.letter=lastL(w);
     this.ev={t:'ok',pid,w,id:++this.evId};this.next();return true}
   eliminate(pid,why,w){const len=this.alive.length,idx=this.alive.indexOf(pid);if(idx<0)return;const curIdx=this.turn%len,isCur=idx===curIdx;
@@ -133,7 +133,7 @@ class Engine{
       if(this.botPlan.w&&now>this.botPlan.at){this.say(pid,this.botPlan.w);return true}}
     return false}
   onMsg(a,d,p,host,phase){if(phase!=='game')return;const A=this.api;
-    if(a==='say'){if(this.say(p.pid,d.w))A.publish();else if(!WORDS)A.note&&A.note(p.pid,'Sözlük yükleniyor, bir saniye…');return}
+    if(a==='say'){if(this.say(p.pid,d.w))A.publish();return}
     if(a==='endnow'&&host&&!this.done){this.finish();return}}
   migrate(o,n){for(const k of['order','alive','outOrder'])this[k]=this[k].map(x=>x===o?n:x);if(this.words[o]!==undefined){this.words[n]=this.words[o];delete this.words[o]}this.chain.forEach(c=>{if(c.p===o)c.p=n})}
   leave(pid){if(this.alive.includes(pid)&&!this.done){this.eliminate(pid,'Oyundan ayrıldı');}}
@@ -148,7 +148,7 @@ const app=Oda.start({key:'zincir',title:'Kelime Zinciri',icon:IKON.kelime,prefix
   settingsHTML:`<label class="f">Her oyuncunun süresi</label><div class="seg" id="s-time"><button data-v="10">10 sn</button><button data-v="15">15 sn</button><button data-v="20">20 sn</button></div>`,
   sanitize(s,o){const r={...o};if([10,15,20].includes(+s.time))r.time=+s.time;return r},
   showSettings(s){document.querySelectorAll('#s-time button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.time))},
-  render:draw});
+  render:draw,onNote:d=>{const m=$('#g-msg');m.className='msg bad';m.textContent=(d&&d.msg)||String(d||'');if(SND.bad)SND.bad();reEnable(true)}});
 $('#s-time').addEventListener('click',e=>{const b=e.target.closest('button');if(b)app.sendSettings({time:+b.dataset.v})});
 
 const nick=pid=>{const p=app.S&&app.S.players.find(x=>x.pid===pid);return p?p.nick:'?'};
@@ -161,7 +161,7 @@ function draw(){const S=app.S,g=S&&S.g;if(!g||!g.order)return;G=g;const me=app.p
   $('#g-who').textContent=g.done?'Oyun bitti':mine?'Sıra sende!':`Sıra: ${nick(g.turn)}`;
   $('#g-hint').innerHTML=g.done?'':g.letter?`<b>${up(g.letter)}</b> ile başlayan bir kelime`:(mine?'İlk kelimeyi sen seç, istediğin kelimeyle başla':'İlk kelimeyi o seçecek');
   const inp=$('#g-in');inp.disabled=!mine;$('#g-send').disabled=!mine;inp.placeholder=mine?(g.letter?`${up(g.letter)}…`:'İlk kelime…'):(g.alive.includes(me)?'Sıranı bekle…':'Elendin, izliyorsun');
-  if(mine&&!wasMine){inp.value=g.letter||'';setTimeout(()=>{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)},60);SND.tick&&SND.tick()}wasMine=mine;
+  if(!mine){sentW='';if(wasMine||inp.value)inp.value=''}if(mine&&!wasMine){inp.value=g.letter||'';setTimeout(()=>{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)},60);SND.tick&&SND.tick()}wasMine=mine;
   const ch=g.chain;$('#g-chain').innerHTML=ch.map((c,i)=>`${i?'<em>→</em>':''}<span class="${i===ch.length-1?'last':''}" title="${esc(nick(c.p))}">${esc(up(c.w.slice(0,-1)))}<u>${esc(up(lastL(c.w)))}</u></span>`).join('');
   const cel=$('#g-chain');cel.scrollTop=cel.scrollHeight;
   $('#g-used2').textContent=g.usedN?`Bu odada şimdiye kadar ${g.usedN} kelime söylendi; bunlar tekrar kullanılamaz.`:'';
@@ -182,7 +182,9 @@ function showRes(g){const R=$('#g-res');if(!g.done){R.classList.remove('on');res
   setTimeout(()=>R.classList.add('on'),900);const a=$('#r-again');if(a)a.onclick=()=>app.send('lobby');if(w===app.pid){confetti();SND.win()}else SND.ok()}
 $('#g-form').addEventListener('submit',e=>{e.preventDefault();const v=clean($('#g-in').value);if(!v)return;if(!(G&&G.turn===app.pid&&!G.done))return;
   if(G.letter&&v[0]!==G.letter){if(!confirm(`${up(v)} ${up(G.letter)} ile başlamıyor. Gönderirsen elenirsin. Yine de gönderilsin mi?`))return}
-  app.act('say',{w:v});$('#g-in').value='';$('#g-in').disabled=true});
+  app.act('say',{w:v});sentW=v;$('#g-in').disabled=true;$('#g-send').disabled=true;clearTimeout(reT);reT=setTimeout(()=>reEnable(false),2500)});
+let sentW='',reT=0;
+function reEnable(keep){clearTimeout(reT);if(!(G&&G.turn===app.pid&&!G.done&&G.alive.includes(app.pid)))return;const inp=$('#g-in');inp.disabled=false;$('#g-send').disabled=false;if(keep&&sentW)inp.value=sentW;setTimeout(()=>{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)},30)}
 $('#b-endnow').addEventListener('click',()=>{if(confirm('Oyunu şimdi bitirmek istiyor musun?'))app.act('endnow')});
 </script>
 </body>
