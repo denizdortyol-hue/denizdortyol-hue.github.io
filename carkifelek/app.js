@@ -89,8 +89,8 @@ function attachClient(code){
   const subs=[topics.state,topics.fx,topics.to(sess.pid)];if(H)subs.push(topics.inbox);
   client.subscribe(subs,{qos:1});
   client.removeAllListeners('message');client.removeAllListeners('connect');client.removeAllListeners('offline');
-  client.on('message',(t,buf)=>{if(!topics||!sess)return;let m;try{m=JSON.parse(buf.toString())}catch(e){return}
-    if(t===topics.state){if(!isHost())onState(m)}
+  client.on('message',(t,buf,pk)=>{if(!topics||!sess)return;let m;try{m=JSON.parse(buf.toString())}catch(e){return}
+    if(t===topics.state){if(!isHost())onState(m,pk&&pk.retain)}
     else if(t===topics.fx){if(H){if(m&&m.rl)return;onFx(m);if(m&&m.pid!==sess.pid)relayFx(m,brokerIdx)}else onFx(m)}
     else if(t===topics.to(sess.pid)){if(m.t==='err'){clearTimeout(joinTimer);$('#e-enter').textContent=m.msg;sess=null;saveSess();show('s-enter')}else if(m.t==='kicked')kicked();else if(m.t==='pzok')pzInfo(m)}
     else if(H&&t===topics.inbox)H.onMsg(m)});
@@ -108,9 +108,9 @@ setInterval(()=>{let b=$('#closebar');if(!S||!sess||S.phase!=='final'||!S.closeA
     b.innerHTML='<span id="cb-t"></span><button id="cb-b" style="min-height:36px;border:0;border-radius:999px;background:#fbf5e9;color:#2a2622;font:800 13px Outfit,sans-serif;padding:0 12px;cursor:pointer;white-space:nowrap"></button>';document.body.appendChild(b);b.querySelector('#cb-b').onclick=leaveRoom}
   const left=Math.max(0,Math.ceil((S.closeAt-(Date.now()-offset))/1000));b.style.display='flex';b.querySelector('#cb-t').textContent=`Oyun bitti · oda ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} sonra kapanacak`;b.querySelector('#cb-b').textContent=isHost()?'Şimdi kapat':'Ayrıl'},1000);
 function kicked(){sess=null;saveSess();S=null;show('s-enter');$('#e-enter').textContent='Odadan çıkarıldın.'}
-function onState(m){if(!m||!m.code||!sess||m.code!==sess.code)return;if(m.closed){if(!isHost())roomClosed('Oda sahibi odayı kapattı. Yeni bir oyun için yeni oda kurulabilir.');return}
+function onState(m,ret){if(!m||!m.code||!sess||m.code!==sess.code)return;if(S&&!m.closed&&m.code===S.code&&m.now&&S.now&&m.now<S.now)return;if(m.closed){if(!isHost())roomClosed('Oda sahibi odayı kapattı. Yeni bir oyun için yeni oda kurulabilir.');return}
   if(m.players&&!m.players.some(p=>p.pid===sess.pid)){if(S&&S.players.some(p=>p.pid===sess.pid))return kicked();hello();return}
-  clearTimeout(joinTimer);const prev=S;S=m;stateAt=Date.now();offset=Date.now()-(m.now||Date.now());render(prev)}
+  clearTimeout(joinTimer);const prev=S;S=m;stateAt=Date.now();if(m.now&&(!ret||!stateAt))offset=Date.now()-m.now;stateAt=Date.now();render(prev)}
 const hnow=()=>Date.now()-offset;
 
 async function enter(create){

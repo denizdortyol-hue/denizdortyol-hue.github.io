@@ -86,8 +86,8 @@ function start(cfg){
   const isHost=()=>!!(H&&sess&&H.pid===sess.pid);
   function attach(code){topics=T(code);const subs=[topics.state,topics.fx,topics.to(sess.pid)];if(H)subs.push(topics.inbox);client.subscribe(subs,{qos:1});
     client.removeAllListeners('message');client.removeAllListeners('connect');client.removeAllListeners('offline');
-    client.on('message',(t,buf)=>{if(!topics||!sess)return;let m;try{m=JSON.parse(buf.toString())}catch(e){return}
-      if(t===topics.state){if(!isHost())onState(m);else if(m&&m.inst&&H&&m.inst!==H.inst&&m.code===H.code&&(m.born||0)>H.born)takenOver()}
+    client.on('message',(t,buf,pk)=>{if(!topics||!sess)return;let m;try{m=JSON.parse(buf.toString())}catch(e){return}
+      if(t===topics.state){if(!isHost())onState(m,pk&&pk.retain);else if(m&&m.inst&&H&&m.inst!==H.inst&&m.code===H.code&&(m.born||0)>H.born)takenOver()}
       else if(t===topics.fx){if(H){if(m.rl)return;onFx(m);if(m.pid!==sess.pid)relayFx(m,brokerIdx)}else onFx(m)}
       else if(t===topics.to(sess.pid))onPriv(m);
       else if(H&&t===topics.inbox)H.onMsg(m)});
@@ -124,9 +124,9 @@ function start(cfg){
     if(m.t==='kicked'){sess=null;saveSess();S=null;show('s-enter');$('#e-enter').textContent='Odadan çıkarıldın.';return}
     if(m.t==='priv'){if(isHost())return;if(S&&m.code&&m.code!==S.code)return;if(S&&S.inst&&m.inst&&m.inst!==S.inst)return;P=m.d;render()}
     if(m.t==='note'&&cfg.onNote)cfg.onNote(m.d,api)}
-  function onState(m){if(!m||!m.code||!sess||m.code!==sess.code)return;if(m.closed){roomClosed('Oda sahibi odayı kapattı. Yeni bir oyun için yeni oda kurulabilir.');return}
+  function onState(m,ret){if(!m||!m.code||!sess||m.code!==sess.code)return;if(S&&!m.closed&&m.code===S.code&&m.now&&S.now&&m.now<S.now)return;if(m.closed){roomClosed('Oda sahibi odayı kapattı. Yeni bir oyun için yeni oda kurulabilir.');return}
     if(m.players&&!m.players.some(p=>p.pid===sess.pid)){if(S&&S.players.some(p=>p.pid===sess.pid)){sess=null;saveSess();S=null;show('s-enter');$('#e-enter').textContent='Odadan çıkarıldın.';return}hello();return}
-    clearTimeout(joinTimer);prevS=S;S=m;stateAt=Date.now();offset=Date.now()-(m.now||Date.now());render()}
+    clearTimeout(joinTimer);prevS=S;S=m;stateAt=Date.now();if(m.now&&(!ret||!stateAt))offset=Date.now()-m.now;stateAt=Date.now();render()}
   const hnow=()=>Date.now()-offset;
 
   async function enter(create){const nick=clean($('#nick').value,16);if(!nick){$('#e-enter').textContent='Önce takma adını yaz.';return}
