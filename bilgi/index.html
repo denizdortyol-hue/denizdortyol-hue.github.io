@@ -92,7 +92,7 @@ body::before{background:var(--noise),radial-gradient(ellipse 70% 45% at 50% -5%,
 <script src="../ortak/ikon.js?v=1"></script>
 <script src="../ortak/sohbet.js?v=1"></script>
 <script src="../ortak/oda.js?v=6"></script>
-<script src="sorular.js?v=1"></script>
+<script>document.write('<script src="sorular.js?d='+Math.floor(Date.now()/864e5)+'"><\/script>')</script>
 <script>
 const {$,esc,av,clean,LS,shuffle,SND,toast,confetti,podiumHTML,standHTML}=Oda;
 const SHAPES=['▲','◆','●','■'];
@@ -104,11 +104,11 @@ class Engine{
   save(){const {api,...rest}=this;return JSON.parse(JSON.stringify(rest))}
   start(pids,s){this.reset();const recent=LS.get('bq_recent',[]);
     const pool=QS.filter(q=>s.cats.includes(q[0])&&(s.level!=='easy'||q[1]===1||q[0]==='cocuk')).map(q=>({cat:Q_CATS[q[0]],q:q[2],a:q[3],w:q.slice(4),author:null}));
-    const fresh=pool.filter(x=>!recent.includes(x.q));const bank=shuffle(fresh.length>=s.count?fresh:pool);
+    const fresh=pool.filter(x=>!recent.includes(x.q));const old=pool.filter(x=>recent.includes(x.q)).sort((x,y)=>recent.indexOf(x.q)-recent.indexOf(y.q));const bank=shuffle(fresh).concat(old);
     const cust=shuffle(this.custom.map(x=>({cat:'Aileden',q:x.q,a:x.a,w:x.w,author:x.author})));
     const list=[];while(list.length<s.count&&(cust.length||bank.length)){const useC=cust.length&&(!bank.length||list.length%2===1||cust.length>=s.count-list.length);list.push(useC?cust.shift():bank.shift())}
     this.qs=list.map(x=>{const opts=shuffle([x.a,...x.w]);return{cat:x.cat,q:x.q,opts,c:opts.indexOf(x.a),author:x.author}});
-    LS.set('bq_recent',recent.concat(list.filter(x=>!x.author).map(x=>x.q)).slice(-120));
+    LS.set('bq_recent',recent.concat(list.filter(x=>!x.author).map(x=>x.q)).slice(-2000));
     pids.forEach(p=>{this.scores[p]=0;this.streak[p]=0;this.stats[p]={ok:0,fast:0}});this.next()}
   eligible(){const q=this.qs[this.i];return this.api.players.filter(p=>p.on&&!p.bot&&(!q||p.pid!==q.author))}
   next(){this.i++;if(this.i>=this.qs.length)return this.finish();this.phase='q';this.picks={};this.rev=null;this.t0=Date.now()+1500;this.deadline=this.t0+this.api.settings.time*1000}
