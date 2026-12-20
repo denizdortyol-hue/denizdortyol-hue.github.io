@@ -67,9 +67,9 @@ function start(cfg){
   function connectTo(url){return new Promise((res,rej)=>{const c=mqtt.connect(url,{clientId:K+'_'+pidGen(),clean:true,reconnectPeriod:2000,connectTimeout:7000,keepalive:30});let done=false;const t=setTimeout(()=>{if(!done){done=true;c.end(true);rej(new Error('timeout'))}},8000);c.once('connect',()=>{if(done)return;done=true;clearTimeout(t);res(c)});c.once('error',e=>{if(done)return;done=true;clearTimeout(t);c.end(true);rej(e)})})}
   async function connect(order){await loadLib();if(testBroker){client=await connectTo(testBroker);brokerIdx=0;return}let last;for(const i of order){try{client=await connectTo(BROKERS[i]);brokerIdx=i;return}catch(e){last=e}}throw last||new Error('no broker')}
   const T=code=>({state:PREFIX+code+'/state',inbox:PREFIX+code+'/in',fx:PREFIX+code+'/fx',to:pid=>PREFIX+code+'/to/'+pid});
-  function pub(topic,obj,retain){if(client)client.publish(topic,JSON.stringify(obj),{qos:1,retain:!!retain})}
+  function pub(topic,obj,retain){if(!client||client.disconnecting)return;try{client.publish(topic,JSON.stringify(obj),{qos:1,retain:!!retain},()=>{})}catch(e){}}
   let connMsg=null;function setConn(m){connMsg=m;updConn()}
-  function updConn(){const b=$('#conn');let m=connMsg;if(!m&&S&&!isHost()&&stateAt&&Date.now()-stateAt>20000&&S.phase==='game')m='Oda sahibine ulaşılamıyor, bekleniyor…';b.style.display=m?'block':'none';if(m)b.textContent=m}
+  function updConn(){const b=$('#conn');let m=connMsg;if(!m&&S&&!isHost()&&stateAt&&Date.now()-stateAt>20000&&S.phase==='game')m='Oda sahibine ulaşılamıyor, bekleniyor…';if(!m&&S&&sess&&!isHost()&&S.phase==='game'){const me=S.players.find(p=>p.pid===sess.pid);if(me&&!me.on&&!me.bot)m='Geri döndün! Bağlantı yenileniyor, birazdan sıra yine sende…'}b.style.display=m?'block':'none';if(m)b.textContent=m}
   setInterval(updConn,1000);
   const isHost=()=>!!(H&&sess&&H.pid===sess.pid);
   function attach(code){topics=T(code);const subs=[topics.state,topics.fx,topics.to(sess.pid)];if(H)subs.push(topics.inbox);client.subscribe(subs,{qos:1});
@@ -79,14 +79,29 @@ function start(cfg){
       else if(t===topics.fx)onFx(m);
       else if(t===topics.to(sess.pid))onPriv(m);
       else if(H&&t===topics.inbox)H.onMsg(m)});
-    client.on('offline',()=>setConn('Bağlantı koptu, yeniden bağlanılıyor…'));
-    client.on('connect',()=>{setConn(null);if(H){client.subscribe(topics.inbox,{qos:1});H.publish()}hello()})}
+    client.on('offline',()=>{setConn('Bağlantı koptu, yeniden bağlanılıyor…');if(!discSince)discSince=Date.now()});client.on('close',()=>{if(!discSince)discSince=Date.now()});
+    client.on('connect',()=>{discSince=0;setConn(null);if(H){client.subscribe(topics.inbox,{qos:1});H.publish()}hello()})}
   let tookOver=false;function takenOver(){if(tookOver)return;tookOver=true;try{client.end(true)}catch(e){}H=null;
     const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:200;background:rgba(15,35,28,.94);display:grid;place-items:center;padding:24px;text-align:center;color:#fff;font:700 17px/1.45 Outfit,Nunito,sans-serif';
     d.innerHTML='<div style="max-width:360px"><div style="font:800 24px Fraunces,Georgia,serif;margin-bottom:10px">Oda başka bir pencerede açıldı</div><p>Bu odayı aynı anda iki pencerede yönetemezsin; taşlar karışır. Oyun şimdi diğer pencerede devam ediyor. Bu pencereyi kapatabilirsin.</p><button style="margin-top:14px;min-height:48px;padding:0 22px;border:0;border-radius:14px;background:#d8b15a;color:#2a2622;font:800 16px Outfit,sans-serif;cursor:pointer">Burada devam et</button></div>';
     d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
   function hello(){if(sess&&topics&&!isHost())pub(topics.inbox,{t:'hello',pid:sess.pid,nick:sess.nick})}
   setInterval(()=>{if(sess&&topics&&!isHost())pub(topics.inbox,{t:'ping',pid:sess.pid})},8000);
+  /* uyku/arka plandan dönüş: bağlantıyı tazele, oda sahibine 'buradayım' de */
+  /* mqtt kendi kendine yeniden bağlanamazsa (telefon uykusu sonrası sık olur) bağlantıyı sıfırdan kur */
+  let discSince=0,rebuilding=false;
+  async function rebuild(){if(rebuilding||!sess||tookOver)return;rebuilding=true;setConn('Yeniden bağlanılıyor…');
+    try{const old=client;try{old.removeAllListeners();old.end(true)}catch(e){}const order=[brokerIdx,...BROKERS.map((_,i)=>i).filter(i=>i!==brokerIdx)];await connect(order);discSince=0;attach(sess.code);setConn(null);if(H)H.publish();hello();if(!isHost())pub(topics.inbox,{t:'ping',pid:sess.pid})}
+    catch(e){discSince=Date.now();setConn('Bağlantı kurulamadı, tekrar deneniyor…')}rebuilding=false}
+  setInterval(()=>{if(sess&&topics&&client&&!client.connected&&discSince&&Date.now()-discSince>8000)rebuild()},3000);
+  let lastWake=0;function wake(force){if(!sess||!topics||!client)return;const now=Date.now();if(!force&&now-lastWake<3000)return;lastWake=now;
+    const stale=!isHost()&&stateAt&&now-stateAt>15000;
+    if(!client.connected||stale){rebuild();return}
+    hello();if(!isHost())pub(topics.inbox,{t:'ping',pid:sess.pid})}
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake(true)});
+  window.addEventListener('focus',()=>wake());window.addEventListener('online',()=>wake(true));window.addEventListener('pageshow',()=>wake(true));
+  setInterval(()=>{if(document.visibilityState!=='visible'||!S||isHost()||!sess)return;const me=S.players&&S.players.find(p=>p.pid===sess.pid);
+    if((stateAt&&Date.now()-stateAt>20000)||(me&&!me.on&&!me.bot))wake()},4000);
   function send(t,extra){if(!sess)return;const m=Object.assign({t,pid:sess.pid},extra||{});if(isHost())H.onMsg(m);else if(topics)pub(topics.inbox,m)}
   function act(a,data){send('g',{a,d:data||{}})}
   function onPriv(m){if(!m)return;if(m.t==='err'){clearTimeout(joinTimer);$('#e-enter').textContent=m.msg;sess=null;saveSess();show('s-enter');return}
@@ -122,7 +137,7 @@ function start(cfg){
       publish:()=>self.publish(),priv:(pid,d)=>self.priv(pid,d),note:(pid,d)=>{if(pid===self.pid){if(cfg.onNote)cfg.onNote(d,api)}else pub(topics.to(pid),{t:'note',d})},
       end:(rank)=>self.endGame(rank),shuffle,clean,setLobbyInfo:(k,v)=>{self.st.lobbyInfo[k]=v}}}
     save(){LS.set(K+'_host',{code:this.code,pid:this.pid,st:this.st,e:this.E.save?this.E.save():null})}
-    publish(){if(H!==this){clearInterval(this.loop);return}this.st.now=Date.now();this.st.inst=this.inst;this.st.born=this.born;this.st.g=this.E.pub?this.E.pub():null;pub(topics.state,this.st,true);
+    publish(){if(H!==this){clearInterval(this.loop);return}this.st.now=Date.now();this.lastPub=this.st.now;this.st.inst=this.inst;this.st.born=this.born;this.st.g=this.E.pub?this.E.pub():null;pub(topics.state,this.st,true);
       for(const p of this.st.players){if(p.bot)continue;const d=this.E.privFor?this.E.privFor(p.pid):null;const j=JSON.stringify(d);if(this.sentPriv[p.pid]!==j){this.sentPriv[p.pid]=j;this.priv(p.pid,d)}}
       this.save();onState(JSON.parse(JSON.stringify(this.st)))}
     priv(pid,d){if(H!==this)return;if(pid===this.pid){P=d;render();return}pub(topics.to(pid),{t:'priv',code:this.code,inst:this.inst,d},true)}
@@ -136,7 +151,7 @@ function start(cfg){
         const humans=st.players.length;if(humans>=(cfg.maxPlayers||12)){pub(topics.to(m.pid),{t:'err',msg:`Oda dolu (en fazla ${cfg.maxPlayers} kişi).`});return}
         if(st.phase==='game'&&cfg.noLateJoin){pub(topics.to(m.pid),{t:'err',msg:'Oyun başladı. Bu el bitince oda sahibi yeni oyunu başlattığında katılabilirsin.'});return}
         st.players.push({pid:m.pid,nick,on:true,bot:false,score:0});this.seen[m.pid]=Date.now();if(st.phase==='game'&&this.E.join)this.E.join(m.pid);this.publish();return}
-      if(!p)return;this.seen[m.pid]=Date.now();
+      if(!p)return;this.seen[m.pid]=Date.now();if(!p.on&&!p.bot&&m.t!=='leave'){p.on=true;if(this.E.off)delete this.E.off[m.pid];this.publish()}
       if(m.t==='ping'){if(!p.on){p.on=true;this.publish()}return}
       const host=m.pid===this.pid;
       if(m.t==='settings'&&host&&st.phase==='lobby'){const s=cfg.sanitize?cfg.sanitize(m.s||{},st.settings):m.s;if(s){st.settings=s;this.publish()}return}
@@ -150,7 +165,7 @@ function start(cfg){
     tick(){if(H!==this){clearInterval(this.loop);return}const st=this.st,now=Date.now();let ch=false;
       for(const p of st.players){if(p.bot)continue;if(p.pid===this.pid){if(!p.on){p.on=true;ch=true}continue}if(!this.seen[p.pid])this.seen[p.pid]=now;if(p.on&&now-this.seen[p.pid]>28000){p.on=false;ch=true}}
       if(this.E.tick&&st.phase==='game'){if(this.E.tick(now))ch=true}
-      if(ch)this.publish()}
+      if(ch||now-(this.lastPub||0)>8000)this.publish()}
     endGame(rank){const st=this.st;for(const r of rank){const p=this.P(r.pid);if(p)p.score=r.score}st.result={rank,gameId:st.gameId};this.publish()}
   }
   /* sayfa yenilenince devam */
@@ -191,7 +206,7 @@ if(window.Sohbet)Sohbet.init({send:d=>{if(topics&&sess)pub(topics.fx,Object.assi
     $('#l-wait').textContent=host?'Oyun senin cihazından yönetilir: oyun boyunca bu sayfayı açık tut, telefonu kilitleme.':'Oda sahibinin oyunu başlatması bekleniyor…'}
   api.sendSettings=s=>{if(isHost())send('settings',{s})};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S&&(isHost()||S.phase==='game')){wlock=null;keepAwake()}});
-  if(qp.get('debug'))window.__H=()=>H;
+  if(qp.get('debug')){window.__H=()=>H;window.__C=()=>client}
   return api;
 }
 })();

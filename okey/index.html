@@ -128,7 +128,7 @@
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
 <script src="../ortak/ikon.js?v=1"></script>
 <script src="../ortak/sohbet.js?v=1"></script>
-<script src="../ortak/oda.js?v=5"></script>
+<script src="../ortak/oda.js?v=6"></script>
 <script src="kural.js?v=1"></script>
 <script>
 const {$,esc,av,LS,shuffle,SND,toast,confetti,standHTML}=Oda;
@@ -165,7 +165,7 @@ class Engine{
       if(top){const test=h.concat([top]);if(winningDiscard(test,ok)&&winningDiscard(test,ok)!==top)src='left';else if(tileUse(top,test,ok)>=5||isWild(top,ok))src='left'}
       if(src==='pile'&&!this.pile.length)src='left';return this.draw(pid,src)}
     const w=winningDiscard(h,ok);if(w&&this.finish(pid,w)==='ok')return true;return this.discard(pid,botDiscard(h,ok))}
-  offline(pid,now){const P=this.api.P(pid);if(!P||P.bot)return false;if(P.on){delete this.off[pid];return false}this.off[pid]=this.off[pid]||now;return now-this.off[pid]>15000}
+  offline(pid,now){const P=this.api.P(pid);if(!P||P.bot)return false;if(P.on){delete this.off[pid];return false}this.off[pid]=this.off[pid]||now;return now-this.off[pid]>20000}
   tick(now){if(!this.on||this.result)return false;const pid=this.cur();
     if((this.isBot(pid)||this.offline(pid,now))&&now>this.botAt){this.botTurn(pid);return true}
     if(this.deadline&&now>this.deadline){if(this.phase==='draw')this.draw(pid,this.pile.length?'pile':'left');else{const t=this.lastDrawn[pid]&&this.hands[pid].includes(this.lastDrawn[pid])?this.lastDrawn[pid]:botDiscard(this.hands[pid],this.ok);this.discard(pid,t)}return true}return false}
@@ -201,12 +201,34 @@ function syncRack(hand,g){const key=app.S.gameId+'-'+g.handNo;if(key!==rackKey){
   if(sel&&!hand.includes(sel))sel=null;LS.set('okey_rack_'+key,rack)}
 function placeGroups(groups){const r=new Array(26).fill(null);let pos=0;for(const gr of groups){if(!gr.length)continue;let row=pos<13?0:1;if(row===0&&pos+gr.length>13){pos=13;row=1}if(pos+gr.length>26)pos=Math.max(0,26-gr.length);for(const t of gr){while(r[pos]&&pos<26)pos++;r[pos++]=t}pos++}
   const left=groups.flat().filter(t=>!r.includes(t));for(const t of left){const i=r.indexOf(null);r[i]=t}return r}
-function sortSeri(){const g=app.S.g,hand=rack.filter(Boolean),ok=g.ok,wild=hand.filter(t=>isWild(t,ok)),rest=hand.filter(t=>!isWild(t,ok));
-  const val=t=>effVal(t,ok);const groups=[];
-  for(const c of OK_COLS){const ts=rest.filter(t=>val(t).c===c).sort((a,b)=>val(a).n-val(b).n);let cur=[];for(const t of ts){if(cur.length&&val(t).n-val(cur[cur.length-1]).n>1){groups.push(cur);cur=[]}cur.push(t)}if(cur.length)groups.push(cur)}
-  const runs=groups.filter(x=>x.length>=2),singles=groups.filter(x=>x.length<2).flat();
-  const byN={};singles.forEach(t=>{(byN[val(t).n]=byN[val(t).n]||[]).push(t)});const sets=Object.values(byN).filter(x=>x.length>=2),lone=Object.values(byN).filter(x=>x.length<2).flat();
-  rack=placeGroups([...runs,...sets,lone,wild]);saveRack()}
+/* Seri diz: eldeki taşlarla en çok taşı kullanan geçerli perleri bulur (seri: aynı renk ardışık, 12-13-1 olur; küt: aynı sayı farklı renk), okeyleri boşluklara koyar */
+function bestMelds(hand,ok){const W=hand.filter(t=>isWild(t,ok)),R=hand.filter(t=>!isWild(t,ok)),v=t=>effVal(t,ok),N=R.length;
+  let best={used:-1,wild:99,groups:[]};const usedT=new Array(N).fill(false);const cur=[];let wLeft=W.length;
+  const freeIdx=(c,n,excl)=>{for(let i=0;i<N;i++)if(!usedT[i]&&!excl.includes(i)){const x=v(R[i]);if(x.c===c&&x.n===n)return i}return -1};
+  function cands(i){const out=[],x=v(R[i]);
+    /* seriler: i taşını içeren, en az 3 uzunluk */
+    for(const pos of(x.n===1?[1,14]:[x.n]))for(let st=Math.max(1,pos-12);st<=pos;st++)for(let len=3;len<=13;len++){const end=st+len-1;if(end<pos)continue;if(end>14)break;
+      const seq=[],idx=[i];let need=0,ok2=true;for(let n=st;n<=end;n++){const nn=n===14?1:n;if(n===pos){seq.push(R[i]);continue}const j=freeIdx(x.c,nn,idx);if(j>=0){idx.push(j);seq.push(R[j])}else{need++;seq.push(null);if(need>wLeft){ok2=false;break}}}
+      if(ok2&&need<=len-2)out.push({idx,seq,need})}
+    /* kütler: aynı sayı, farklı renkler */
+    const others=OK_COLS.filter(c=>c!==x.c);const sub=(arr,k)=>k===0?[[]]:arr.flatMap((e,j)=>sub(arr.slice(j+1),k-1).map(r=>[e,...r]));
+    for(const k of[2,3])for(const cs of sub(others,k)){const idx=[i],seq=[R[i]];let need=0;for(const c of cs){const j=freeIdx(c,x.n,idx);if(j>=0){idx.push(j);seq.push(R[j])}else{need++;seq.push(null)}}if(need<=wLeft&&need<seq.length-1)out.push({idx,seq,need})}
+    return out}
+  function rec(used,wUsed){let i=usedT.indexOf(false);
+    if(used>best.used||(used===best.used&&wUsed<best.wild))best={used,wild:wUsed,groups:cur.map(g=>g.slice())};
+    if(i<0)return;let rem=0;for(let k=0;k<N;k++)if(!usedT[k])rem++;if(used+rem+wLeft<best.used)return;
+    for(const c of cands(i)){c.idx.forEach(k=>usedT[k]=true);wLeft-=c.need;const g=[];let w=W.length-wLeft-c.need;for(const t of c.seq)g.push(t||W[w++]);cur.push(g);
+      rec(used+c.seq.length,wUsed+c.need);cur.pop();wLeft+=c.need;c.idx.forEach(k=>usedT[k]=false)}
+    usedT[i]=true;rec(used,wUsed);usedT[i]=false}
+  rec(0,0);
+  const inG=new Set(best.groups.flat());const lone=hand.filter(t=>!inG.has(t));return{groups:best.groups,lone}}
+function sortSeri(){const g=app.S.g,hand=rack.filter(Boolean),ok=g.ok,v=t=>effVal(t,ok);const{groups,lone}=bestMelds(hand,ok);
+  const key=gr=>{const r=gr.filter(t=>!isWild(t,ok));const isRun=r.length>1&&r.every(t=>v(t).c===v(r[0]).c);return isRun?[0,OK_COLS.indexOf(v(r[0]).c),Math.min(...r.map(t=>v(t).n))]:[1,v(r[0]).n,0]};
+  groups.sort((a,b)=>{const x=key(a),y=key(b);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]});
+  /* kalan taşlar renge ve sayıya göre: aynı renktekiler yan yana, eksik seriye yakın olanlar bitişik */
+  const wl=lone.filter(t=>isWild(t,ok)),rl=lone.filter(t=>!isWild(t,ok)).sort((a,b)=>OK_COLS.indexOf(v(a).c)-OK_COLS.indexOf(v(b).c)||v(a).n-v(b).n);
+  const byC=OK_COLS.map(c=>rl.filter(t=>v(t).c===c)).filter(x=>x.length);
+  rack=placeGroups([...groups,...byC,wl]);saveRack()}
 function sortCift(){const g=app.S.g,hand=rack.filter(Boolean),ok=g.ok,wild=hand.filter(t=>isWild(t,ok)),rest=hand.filter(t=>!isWild(t,ok));const k=t=>{const v=effVal(t,ok);return v.c+v.n};
   const m={};rest.forEach(t=>(m[k(t)]=m[k(t)]||[]).push(t));const pairs=Object.values(m).filter(x=>x.length>=2),sing=Object.values(m).filter(x=>x.length<2).flat();rack=placeGroups([...pairs,sing,wild]);saveRack()}
 function saveRack(){LS.set('okey_rack_'+rackKey,rack);sel=null;draw()}
