@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Dörtyol Aile Oyun Salonu",
+  "short_name": "Oyun Salonu",
+  "description": "Ailece canlı oynanan oyunlar. Ücretsiz, üyelik yok, reklam yok.",
+  "lang": "tr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1c4a3e",
+  "theme_color": "#1c4a3e",
+  "icons": [
+    {"src": "/img/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/img/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/img/ikon-maske-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

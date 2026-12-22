@@ -76,6 +76,11 @@ p.s{margin:0 0 14px;font-weight:600;opacity:.92;font-size:clamp(13px,1.9vw,17px)
 .seg{display:inline-flex;border:3px solid #2a1d16;border-radius:14px;overflow:hidden;margin:4px}
 .seg button{border:0;background:#fff3dc;color:#2a1d16;font:700 15px Fredoka;padding:8px 14px;cursor:pointer}
 .seg button.on{background:#ffcf3a}
+.tmap{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:2px 0 12px;max-width:640px}
+.tm{position:relative;width:58px;height:62px;border:3px solid #2a1d16;border-radius:14px;overflow:hidden;background:#f6e6c8}.tm canvas{width:100%;height:100%;display:block}
+.tm.ok canvas{filter:grayscale(1) brightness(.7)}.tm.ok:after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font:700 34px Fredoka;color:#8be05a;-webkit-text-stroke:2px #2a1d16;paint-order:stroke fill}
+.tm.now{outline:4px solid #ffcf3a;outline-offset:2px}.tm.lock{opacity:.6}
+@media (max-height:460px){.tm{width:46px;height:50px}.tmap{margin-bottom:6px}}
 .keys{font-size:13px;opacity:.85;margin-top:6px;line-height:1.5}
 .keys kbd{background:#fff3dc;color:#2a1d16;border-radius:5px;padding:0 5px;font:700 12px Outfit;border:1px solid #2a1d16}
 </style>
@@ -90,6 +95,7 @@ p.s{margin:0 0 14px;font-weight:600;opacity:.92;font-size:clamp(13px,1.9vw,17px)
       <h1>ÖteKavli <em>Kapışması</em></h1>
       <p class="s">Fındık bahçesinde büyük miras kavgası! Her dövüşçünün bir kerelik <b>özel saldırısı</b> var. Vurdukça ve vuruldukça özel gücün dolar, dolunca bir kere kullanırsın.</p>
       <div class="row"><button class="btn" id="m-1p">🤖 Bilgisayara karşı</button><button class="btn g" id="m-2p">👥 İki kişi (aynı bilgisayar)</button></div>
+      <div class="row"><button class="btn" id="m-tour" style="background:#ff9a5c">🏆 ÖteKavli Turnuvası</button></div>
       <div class="row"><a class="btn" href="oda/" style="background:#8be05a;display:inline-flex;align-items:center;text-decoration:none">🌐 Online oda kur / katıl</a></div>
       <div class="keys" id="keyhelp">Klavye: 1. oyuncu <kbd>A</kbd><kbd>D</kbd> yürü · <kbd>W</kbd> zıpla · <kbd>S</kbd> savun · <kbd>F</kbd> yumruk · <kbd>G</kbd> tekme · <kbd>R</kbd> özel<br>2. oyuncu <kbd>←</kbd><kbd>→</kbd> yürü · <kbd>↑</kbd> zıpla · <kbd>↓</kbd> savun · <kbd>K</kbd> yumruk · <kbd>L</kbd> tekme · <kbd>O</kbd> özel</div>
     </div>
@@ -109,6 +115,13 @@ p.s{margin:0 0 14px;font-weight:600;opacity:.92;font-size:clamp(13px,1.9vw,17px)
       <div class="row"><button class="btn" id="end-sel">Yeni dövüş: karakter seç</button><button class="btn g" id="end-again">Aynılarıyla rövanş</button><button class="btn g" id="end-menu">Ana menü</button></div>
     </div>
 
+    <div class="scr" id="s-tour">
+      <h2 id="t-t">ÖteKavli Turnuvası</h2>
+      <p class="s" id="t-s"></p>
+      <div class="tmap" id="t-map"></div>
+      <div class="row"><button class="btn" id="t-go">Kapış! ⚔️</button><button class="btn g" id="t-new" style="display:none">Yeniden başla</button><button class="btn g" id="t-menu">Ana menü</button></div>
+    </div>
+
     <div class="scr" id="s-pause">
       <h2>Duraklatıldı</h2>
       <div class="row"><button class="btn" id="p-go">Devam et</button><button class="btn g" id="p-quit">Dövüşü bırak</button></div>
@@ -124,6 +137,7 @@ p.s{margin:0 0 14px;font-weight:600;opacity:.92;font-size:clamp(13px,1.9vw,17px)
 </div>
 </div>
 <script src="oyun.js?v=4"></script>
+<script src="../ortak/salon.js?v=1"></script>
 <script>
 'use strict';
 $('#b-snd').textContent=muted?'🔇':'🔊';$('#b-snd').onclick=()=>{setMuted(!muted);$('#b-snd').textContent=muted?'🔇':'🔊'};
@@ -134,6 +148,20 @@ function startFight(){const two=state.mode==='2p';let slots;
   else{const pool=IDS.filter(i=>i!==state.p1).sort(()=>Math.random()-0.5);const ids=[state.p1,...pool.slice(0,3)];
     slots=ids.map((id,i)=>({id,team:state.fmt==='2v2'?(i<2?0:1):i,ctl:i===0?'p0':'ai',label:CH[id].name}))}
   newMatch(slots,{mode:two?'1v1':state.fmt,diff:state.diff,me:0,onEnd:endMatchUI});game.twoP=two;show(null);$('#b-pause').style.display='grid';updPad()}
+/* turnuva: diğer bütün dövüşçüler sırayla, giderek zorlaşarak. 3 hak. Yarıda bırakılırsa kaldığı yerden sürer. */
+let tour=null;const T_KEY='dv_tur';
+const tSave=()=>{try{tour?localStorage.setItem(T_KEY,JSON.stringify(tour)):localStorage.removeItem(T_KEY)}catch(e){}};
+function tLoad(){try{const t=JSON.parse(localStorage.getItem(T_KEY));if(t&&CH[t.me]&&Array.isArray(t.r)&&t.r.length===IDS.length-1&&t.r.every(i=>CH[i])&&t.i>=0&&t.i<t.r.length&&t.can>0&&t.can<=3)return t}catch(e){}return null}
+const tDiff=i=>i<3?0:i<6?1:2;
+function tourStart(me){const r=IDS.filter(i=>i!==me);for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}tour={me,r,i:0,can:3};tSave();tourShow()}
+function tourShow(msg){const t=tour,won=t.i>=t.r.length,out=t.can<=0;
+  $('#t-t').textContent=won?'🏆 Şampiyon sensin!':out?'Turnuva bitti':`${t.i+1}. maç: ${CH[t.r[t.i]].name}`;
+  $('#t-s').innerHTML=won?`<b>${CH[t.me].name}</b> ${t.r.length} rakibin hepsini devirdi, ÖteKavli artık onun! ${t.can===3?'Hem de hiç hak kaybetmeden.':''}`:out?`${t.i} rakibi yendin, ${CH[t.r[t.i]].name} seni durdurdu. Bir daha dene!`:`${msg?msg+'<br>':''}${'❤️'.repeat(t.can)}${'🖤'.repeat(3-t.can)} ${t.can} hakkın var · ${['Kolay','Orta','Zor'][tDiff(t.i)]} rakip`;
+  $('#t-map').innerHTML='';t.r.forEach((id,i)=>{const b=document.createElement('div');b.className='tm '+(i<t.i?'ok':i===t.i&&!out?'now':'lock');b.title=CH[id].name;const c=document.createElement('canvas');portrait(id,c);b.appendChild(c);$('#t-map').appendChild(b)});
+  $('#t-go').style.display=won||out?'none':'';$('#t-new').style.display=won||out||t.i>0?'':'none';show('s-tour');if(won||out){try{localStorage.removeItem(T_KEY)}catch(e){}}}
+function tourFight(){const t=tour,id=t.r[t.i];newMatch([{id:t.me,team:0,ctl:'p0',label:CH[t.me].name},{id,team:1,ctl:'ai',label:CH[id].name}],{mode:'1v1',diff:tDiff(t.i),me:0,onEnd:tourEnd});game.twoP=false;show(null);$('#b-pause').style.display='grid';updPad()}
+function tourEnd(team){const g=game,win=g.f[0].team===team,rv=CH[tour.r[tour.i]];if(win)tour.i++;else tour.can--;if(tour.i<tour.r.length&&tour.can>0)tSave();
+  setTimeout(()=>{if(game!==g||state.mode!=='tour')return;$('#b-pause').style.display='none';tourShow(win?`${rv.name} yenildi!`:`${rv.name} bu maçı aldı.`)},1600)}
 function endMatchUI(team){const g=game;const meWon=g.f[0].team===team;const W_=g.f.find(f=>f.team===team);
   $('#end-t').textContent=g.twoP?`${W_.label} kazandı!`:meWon?'Kazandın!':'Kaybettin!';
   const who=g.mode==='2v2'?teamName(team):W_.label;
@@ -150,11 +178,11 @@ $('#b-pause').onclick=togglePause;$('#p-go').onclick=togglePause;$('#p-quit').on
 function portrait(id,cnv){const c=cnv.getContext('2d');cnv.width=200;cnv.height=216;const F=CH[id];
   c.fillStyle=F.col;c.fillRect(0,0,200,216);c.fillStyle='rgba(255,255,255,.28)';c.beginPath();c.arc(100,96,78,0,7);c.fill();
   c.save();c.translate(100,0);c.scale(1.45,1.45);drawFighter(c,{look:F.look,h:1},0,197,1,POSES.idle(0.3),'happy',0);c.restore()}
-function openSel(){state.picking=0;state.p1=null;state.p2=null;buildGrid();show('s-sel');updSel()}
+function openSel(){state.picking=0;if(state.mode==='tour')state.fmt='1v1';state.p1=null;state.p2=null;buildGrid();show('s-sel');updSel()}
 function buildGrid(){const G=$('#grid');G.innerHTML='';for(const id of IDS){const b=document.createElement('button');b.className='ch';b.dataset.id=id;const cn=document.createElement('canvas');portrait(id,cn);b.appendChild(cn);const n=document.createElement('b');n.textContent=CH[id].name;b.appendChild(n);
     b.onclick=()=>pick(id);G.appendChild(b)}}
 function pick(id){if(state.picking===0)state.p1=id;else state.p2=id;updSel();ac()}
-function updSel(){const p=state.picking;const two=state.mode==='2p';const solo=!two&&p===1;
+function updSel(){const p=state.picking;const tr=state.mode==='tour';const two=state.mode==='2p';const solo=!two&&p===1;
   $('#sel-t').textContent=p===0?(two?'1. oyuncu: dövüşçünü seç':'Dövüşçünü seç'):(two?'2. oyuncu: dövüşçünü seç':'Kaç kişi dövüşsün?');
   $('#sel-diff').style.display=solo?'flex':'none';$('#sel-fmt').style.display=solo?'flex':'none';
   const showGrid=!(solo&&state.fmt!=='1v1');$('#grid').style.display=showGrid?'':'none';
@@ -162,13 +190,15 @@ function updSel(){const p=state.picking;const two=state.mode==='2p';const solo=!
   const cur=p===0?state.p1:state.p2;
   if(solo&&state.fmt!=='1v1')$('#sel-info').innerHTML=state.fmt==='2v2'?'Sen ve bir bilgisayar arkadaşın, iki bilgisayara karşı. Takım arkadaşlarının adı aynı renkte.':'Dört kişi, herkes tek başına. Son ayakta kalan raundu alır.';
   else $('#sel-info').innerHTML=cur?`<b>${CH[cur].name}</b> · Özel saldırı: <i>${CH[cur].sp.name.replace(/!+$/,'')}</i> — ${CH[cur].sp.desc}`:(solo?'Rakibini seç ya da 🎲 rastgele':'Bir karaktere dokun');
-  const ready=p===0?!!state.p1:(solo&&state.fmt!=='1v1')?true:!!state.p2;$('#sel-go').disabled=!ready;$('#sel-go').textContent=p===0?'Devam ▶':'Kapış! ⚔️';
+  const ready=p===0?!!state.p1:(solo&&state.fmt!=='1v1')?true:!!state.p2;$('#sel-go').disabled=!ready;$('#sel-go').textContent=tr?'Turnuvaya başla 🏆':p===0?'Devam ▶':'Kapış! ⚔️';if(tr)$('#sel-t').textContent='Turnuvada kiminle dövüşeceksin?';
   if(solo&&state.fmt==='1v1'&&!$('#rnd')){const b=document.createElement('button');b.className='ch rnd';b.id='rnd';b.innerHTML='🎲<b>Rastgele</b>';b.onclick=()=>{const opts=IDS.filter(i=>i!==state.p1);pick(opts[Math.floor(Math.random()*opts.length)])};$('#grid').appendChild(b)}
   if(!(solo&&state.fmt==='1v1')&&$('#rnd'))$('#rnd').remove()}
-$('#sel-go').onclick=()=>{if(state.picking===0){state.picking=1;state.p2=null;updSel();return}if(state.fmt==='1v1'||state.mode==='2p'){if(!state.p2)return}startFight()};
+$('#sel-go').onclick=()=>{if(state.mode==='tour'){tourStart(state.p1);return}if(state.picking===0){state.picking=1;state.p2=null;updSel();return}if(state.fmt==='1v1'||state.mode==='2p'){if(!state.p2)return}startFight()};
 $('#sel-back').onclick=()=>{if(state.picking===1){state.picking=0;state.p2=null;updSel()}else show('s-title')};
 $('#diff').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.diff=+b.dataset.v;document.querySelectorAll('#diff button').forEach(x=>x.classList.toggle('on',x===b))};
 $('#fmt').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.fmt=b.dataset.v;document.querySelectorAll('#fmt button').forEach(x=>x.classList.toggle('on',x===b));updSel()};
+$('#m-tour').onclick=()=>{state.mode='tour';ac();tour=tLoad();if(tour)tourShow('Kaldığın yerden devam!');else openSel()};
+$('#t-go').onclick=()=>{ac();tourFight()};$('#t-new').onclick=()=>{tour=null;tSave();game=null;openSel()};$('#t-menu').onclick=()=>{game=null;show('s-title')};
 $('#m-1p').onclick=()=>{state.mode='1p';ac();openSel()};$('#m-2p').onclick=()=>{state.mode='2p';state.fmt='1v1';ac();openSel()};
 $('#end-again').onclick=()=>startFight();$('#end-sel').onclick=()=>{game=null;openSel()};$('#end-menu').onclick=()=>{game=null;show('s-title')};
 function fit(){const land=innerWidth>innerHeight;document.body.classList.toggle('land',land&&isTouch);const st=$('#stage');const padH=(isTouch&&!land&&$('#pad').classList.contains('on'))?200:0;
@@ -179,7 +209,7 @@ addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeo
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||!e.target.closest('.scr'))e.preventDefault()},{passive:false});
 document.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault();if(e.target.closest('#pad'))e.preventDefault()},{passive:false});
 let lastTE=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTE<350&&!e.target.closest('.scr button,.scr a'))e.preventDefault();lastTE=n},{passive:false});
-if(DBG){window.__G=()=>game;window.__S=state;window.__start=(a,b,m)=>{state.mode=m||'1p';state.fmt='1v1';state.p1=a;state.p2=b;startFight()};window.__start4=(a,fmt)=>{state.mode='1p';state.fmt=fmt;state.p1=a;startFight()};window.__fill=()=>game.f.forEach(f=>f.meter=100)}
+if(DBG){window.__G=()=>game;window.__S=state;window.__start=(a,b,m)=>{state.mode=m||'1p';state.fmt='1v1';state.p1=a;state.p2=b;startFight()};window.__start4=(a,fmt)=>{state.mode='1p';state.fmt=fmt;state.p1=a;startFight()};window.__fill=()=>game.f.forEach(f=>f.meter=100);window.__T=()=>tour}
 </script>
 </body>
 </html>

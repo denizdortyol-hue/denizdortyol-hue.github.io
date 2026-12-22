@@ -97,7 +97,7 @@ body.land .joy{width:130px;height:130px}body.land .acts{width:190px;height:150px
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
 <script src="../../ortak/ikon.js?v=1"></script>
 <script src="../../ortak/sohbet.js?v=1"></script>
-<script src="../../ortak/oda.js?v=9"></script>
+<script src="../../ortak/oda.js?v=10"></script>
 <script>
 'use strict';
 const rndChar=()=>IDS[Math.floor(Math.random()*IDS.length)];
@@ -131,7 +131,7 @@ const app=Oda.start({key:'dovus',title:'ÖteKavli Kapışması',icon:'🥊',pref
   sanitize(s,o){const r={...o};if(MODES[s.mode])r.mode=s.mode;return r},
   showSettings(s){document.querySelectorAll('#s-mode button').forEach(b=>b.classList.toggle('on',b.dataset.v===(s.mode||'1v1')))},
   lobbyExtraHTML:`<div class="card" id="l-pick"><h3 class="h">Dövüşçünü seç</h3><div class="chg" id="chg"></div><div class="pickinfo" id="pickinfo"></div></div>`,
-  renderLobby:renderLobbyX,render:draw,onFast});
+  renderLobby:renderLobbyX,render:draw,onFast,handoff:'lobby',onHostChange(){if(document.body.classList.contains('fight'))leaveFight()}});
 $('#s-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)app.sendSettings({mode:b.dataset.v})});
 function portrait(id,cnv){const c=cnv.getContext('2d');cnv.width=160;cnv.height=172;const F=CH[id];c.fillStyle=F.col;c.fillRect(0,0,160,172);c.fillStyle='rgba(255,255,255,.28)';c.beginPath();c.arc(80,76,62,0,7);c.fill();
   c.save();c.translate(80,0);c.scale(1.16,1.16);drawFighter(c,{look:F.look,h:1},0,197,1,POSES.idle(0.3),'happy',0);c.restore()}

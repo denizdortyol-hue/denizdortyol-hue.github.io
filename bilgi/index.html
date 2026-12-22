@@ -91,7 +91,7 @@ body::before{background:var(--noise),radial-gradient(ellipse 70% 45% at 50% -5%,
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
 <script src="../ortak/ikon.js?v=1"></script>
 <script src="../ortak/sohbet.js?v=1"></script>
-<script src="../ortak/oda.js?v=9"></script>
+<script src="../ortak/oda.js?v=10"></script>
 <script>document.write('<script src="sorular.js?d='+Math.floor(Date.now()/864e5)+'"><\/script>')</script>
 <script>
 const {$,esc,av,clean,LS,shuffle,SND,toast,confetti,podiumHTML,standHTML}=Oda;
@@ -154,21 +154,27 @@ const app=Oda.start({key:'bq',title:'Aile Bilgi Yarışması',icon:IKON.bilgi,pr
   sanitize(s,old){const o={...old};if([5,10,15,20].includes(+s.count))o.count=+s.count;if([10,20,30].includes(+s.time))o.time=+s.time;if(Array.isArray(s.cats)){const c=s.cats.filter(x=>Q_CATS[x]);if(c.length)o.cats=c}if(['mix','easy'].includes(s.level))o.level=s.level;if(typeof s.auto==='boolean')o.auto=s.auto;return o},
   showSettings(s){document.querySelectorAll('#s-count button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.count));document.querySelectorAll('#s-time button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.time));
     document.querySelectorAll('#s-cats button').forEach(b=>b.classList.toggle('on',s.cats.includes(b.dataset.c)));document.querySelectorAll('#s-level button').forEach(b=>b.classList.toggle('on',b.dataset.v===s.level));$('#s-auto').checked=s.auto},
-  lobbyExtraHTML:`<div class="card"><h3 class="h">✍️ Aileye özel soru yaz</h3><p class="mut" style="margin:0 0 6px">"Dedemin köyü neresi?" gibi. Senin sorunda sen cevap vermezsin, diğerleri yarışır.</p>
+  lobbyExtraHTML:`<div class="card"><h3 class="h">✍️ Aileye özel soru yaz</h3><p class="mut" style="margin:0 0 6px">"Dedemin köyü neresi?" gibi. Senin sorunda sen cevap vermezsin, diğerleri yarışır. Soruların bu telefonda saklanır, bir dahaki sefere yeniden yazmazsın.</p>
     <label class="f" for="cq">Soru</label><input class="t" id="cq" maxlength="140" placeholder="ör. Annemizin en sevdiği yemek hangisi?">
     <label class="f" for="ca">Doğru cevap</label><input class="t" id="ca" maxlength="50">
     <label class="f">Yanlış cevaplar</label><div class="acts"><input class="t" id="cw1" maxlength="50" placeholder="Yanlış cevap 1"><input class="t" id="cw2" maxlength="50" placeholder="Yanlış cevap 2"><input class="t" id="cw3" maxlength="50" placeholder="Yanlış cevap 3"></div>
-    <p class="err" id="e-cq"></p><div class="row"><button class="btn sm grn" id="b-addq">Soruyu ekle</button><button class="btn sm ghost" id="b-clrq">Benimkileri sil</button></div><ul class="myq" id="myq"></ul></div>`,
+    <p class="err" id="e-cq"></p><div class="row"><button class="btn sm grn" id="b-addq">Soruyu ekle</button><button class="btn sm ghost" id="b-clrq">Benimkileri sil</button></div><button class="btn sm ghost wide" id="b-savedq" style="display:none;margin-top:10px"></button><ul class="myq" id="myq"></ul></div>`,
   playerNote:S=>{const c=S.lobbyInfo&&S.lobbyInfo.custom||{};const n=Object.values(c).reduce((a,b)=>a+b,0);return n?`Ailenin yazdığı ${n} soru oyuna karışacak.`:''},
   onNote(d){if(d.err){$('#e-cq').textContent=d.err;return}$('#e-cq').textContent='';if(d.mine)$('#myq').innerHTML=d.mine.map(q=>`<li>✅ ${esc(q)}</li>`).join('')||'';if(d.mine&&d.mine.length)toast('Soru eklendi, kimse görmüyor 🤫')},
-  render});
+  renderLobby:()=>drawSaved(),render});
 function setFrom(id,attr){const v=[...document.querySelectorAll(id+' button.on')].map(b=>b.dataset[attr]);return v}
 function readSet(){return{count:+(setFrom('#s-count','v')[0]||10),time:+(setFrom('#s-time','v')[0]||20),cats:setFrom('#s-cats','c'),level:setFrom('#s-level','v')[0]||'mix',auto:$('#s-auto').checked}}
 ['#s-count','#s-time','#s-level'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));app.sendSettings(readSet())}));
 $('#s-cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.classList.toggle('on');if(!$('#s-cats .on'))b.classList.add('on');app.sendSettings(readSet())});
 $('#s-auto').addEventListener('change',()=>app.sendSettings(readSet()));
-$('#b-addq').addEventListener('click',()=>{app.act('addq',{q:$('#cq').value,a:$('#ca').value,w1:$('#cw1').value,w2:$('#cw2').value,w3:$('#cw3').value});['#cq','#ca','#cw1','#cw2','#cw3'].forEach(i=>$(i).value='')});
-$('#b-clrq').addEventListener('click',()=>app.act('clrq'));
+/* yazılan aile soruları bu cihazda saklanır; yeni odada tek dokunuşla eklenir */
+const savedQ=()=>{const a=LS.get('bq_mine',[]);return Array.isArray(a)?a:[]};let addedQ=new Set(),addedRoom=null;
+function drawSaved(){const S=app.S;if(S&&S.code!==addedRoom){addedRoom=S.code;addedQ=new Set()}const left=savedQ().filter(x=>!addedQ.has(x.q)),b=$('#b-savedq');b.style.display=left.length?'':'none';b.textContent=`Kayıtlı sorularımı ekle (${Math.min(15,left.length)})`}
+$('#b-savedq').addEventListener('click',()=>{savedQ().filter(x=>!addedQ.has(x.q)).slice(0,15).forEach(x=>{addedQ.add(x.q);app.act('addq',x)});drawSaved()});
+$('#b-addq').addEventListener('click',()=>{const x={q:clean($('#cq').value,140),a:clean($('#ca').value,50),w1:clean($('#cw1').value,50),w2:clean($('#cw2').value,50),w3:clean($('#cw3').value,50)};
+  if(x.q&&new Set([x.a,x.w1,x.w2,x.w3].filter(Boolean).map(v=>v.toLocaleLowerCase('tr-TR'))).size===4){const L=savedQ().filter(y=>y.q!==x.q);L.unshift(x);LS.set('bq_mine',L.slice(0,40));addedQ.add(x.q);drawSaved()}
+  app.act('addq',{q:$('#cq').value,a:$('#ca').value,w1:$('#cw1').value,w2:$('#cw2').value,w3:$('#cw3').value});['#cq','#ca','#cw1','#cw2','#cw3'].forEach(i=>$(i).value='')});
+$('#b-clrq').addEventListener('click',()=>{addedQ=new Set();app.act('clrq');drawSaved()});
 $('#b-next').addEventListener('click',()=>{const g=app.S.g;app.act(g&&g.phase==='q'?'skip':'next')});
 $('#b-end').addEventListener('click',()=>{if(confirm('Yarışma şimdi bitirilsin mi?'))app.act('end')});
 $('#b-again').addEventListener('click',()=>app.send('lobby'));
