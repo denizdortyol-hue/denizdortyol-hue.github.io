@@ -43,7 +43,9 @@ function meldVal(m){if(m.t==='set')return m.n*m.tiles.length;if(m.t==='run'){let
 /* ---------- işleme ----------
    açmış oyuncu masadaki herhangi bir seriyi iki ucundan uzatabilir, 3'lü kütü 4'e tamamlayabilir.
    masadaki okeyin yerine geçtiği gerçek taşı koyan okeyi eline alır (k:'swap'). Çiftlere taş işlenmez. */
-function islePlan(t,m,ok){if(!m||m.t==='pair')return null;const w=isWild(t,ok);
+function islePlan(t,m,ok){if(!m)return null;const w=isWild(t,ok);
+  /* çift: tek taş işlenmez; yalnız çiftteki okeyin yerine geçtiği gerçek taş konup okey alınabilir */
+  if(m.t==='pair'){if(w)return null;const wi=m.tiles.map(x=>isWild(x,ok));if(wi[0]===wi[1])return null;const i=wi[0]?0:1,o=effVal(m.tiles[1-i],ok),v=effVal(t,ok);return o.c===v.c&&o.n===v.n?{k:'swap',i}:null}
   if(m.t==='set'){if(w)return m.tiles.length<4?{k:'add'}:null;const v=effVal(t,ok);if(v.n!==m.n)return null;
     if(m.tiles.some(x=>!isWild(x,ok)&&effVal(x,ok).c===v.c))return null;if(m.tiles.length<4)return{k:'add'};
     const wi=m.tiles.findIndex(x=>isWild(x,ok));return wi>=0?{k:'swap',i:wi}:null}
@@ -101,10 +103,10 @@ function bestOpen(hand,ok,must){
   return{v:r.v,w:r.w,melds,ok:true}}
 function sumOf(groups,ok){return groups.reduce((s,g)=>{const m=parseMeld(g,ok);return s+(m?m.val:0)},0)}
 /* açılış planı: en az 101 ve elde atmak için en az 1 taş kalsın */
-function openPlanSeri(hand,ok,must){const b=bestOpen(hand,ok,must);if(!b.ok||b.v<OPEN_MIN)return null;
+function openPlanSeri(hand,ok,must,min){const need=min==null?OPEN_MIN:min;const b=bestOpen(hand,ok,must);if(!b.ok||b.v<need)return null;
   const used=b.melds.reduce((s,g)=>s+g.length,0);if(used<hand.length)return{groups:b.melds,v:b.v};
   const order=hand.filter(t=>t!==must).sort((x,y)=>tileVal(x,ok)-tileVal(y,ok));
-  for(const t of order){const b2=bestOpen(hand.filter(x=>x!==t),ok,must);if(b2.ok&&b2.v>=OPEN_MIN)return{groups:b2.melds,v:b2.v}}return null}
+  for(const t of order){const b2=bestOpen(hand.filter(x=>x!==t),ok,must);if(b2.ok&&b2.v>=need)return{groups:b2.melds,v:b2.v}}return null}
 function bestPairs(hand,ok){const W=hand.filter(t=>isWild(t,ok)),g={};
   for(const t of hand){if(isWild(t,ok))continue;const v=effVal(t,ok),k=v.c+v.n;(g[k]=g[k]||[]).push(t)}
   const pairs=[],singles=[];for(const k in g){const a=g[k].slice();while(a.length>=2)pairs.push([a.pop(),a.pop()]);if(a.length)singles.push(a[0])}
@@ -126,11 +128,11 @@ class Engine{
   constructor(api,saved){this.api=api;this.reset();if(saved)Object.assign(this,saved)}
   reset(){this.on=false;this.order=[];this.hands={};this.disc={};this.pile=[];this.gos=null;this.ok=null;this.turn=0;this.phase='draw';this.took=null;this.table=[];this.mid=0;
     this.opened={};this.openTurn={};this.pen={};this.turnNo=0;this.handNo=0;this.nHands=5;this.totals={};this.history=[];this.summary=null;this.done=false;this.rank=null;
-    this.log=[];this.evId=0;this.deadline=0;this.botAt=0;this.starter=-1;this.timer=true;this.off={}}
+    this.log=[];this.evId=0;this.deadline=0;this.botAt=0;this.starter=-1;this.timer=true;this.off={};this.mode='normal';this.hi={seri:0,seriBy:null,cift:0,ciftBy:null}}
   save(){const{api,...r}=this;return JSON.parse(JSON.stringify(r))}
-  start(pids,s){this.reset();this.on=true;this.order=shuffle(pids.slice());this.timer=s.timer!==false;this.nHands=[1,3,5,7,11].includes(+s.hands)?+s.hands:5;this.order.forEach(p=>this.totals[p]=0);this.newHand()}
+  start(pids,s){this.reset();this.on=true;this.order=shuffle(pids.slice());this.timer=s.timer!==false;this.nHands=[1,3,5,7,11].includes(+s.hands)?+s.hands:5;this.mode=s.acilis==='katla'?'katla':'normal';this.order.forEach(p=>this.totals[p]=0);this.newHand()}
   newHand(){this.handNo++;this.summary=null;const d=shuffle(deck());const gi=d.findIndex(x=>!isFJ(x));this.gos=d.splice(gi,1)[0];this.ok=okeyOf(this.gos);
-    this.starter=(this.starter+1)%this.order.length;this.hands={};this.disc={};this.table=[];this.opened={};this.openTurn={};this.pen={};this.took=null;
+    this.starter=(this.starter+1)%this.order.length;this.hands={};this.disc={};this.table=[];this.opened={};this.openTurn={};this.pen={};this.took=null;this.hi={seri:0,seriBy:null,cift:0,ciftBy:null};
     this.order.forEach((p,i)=>{this.hands[p]=d.splice(0,i===this.starter?22:21);this.disc[p]=[];this.pen[p]=[]});this.pile=d;
     this.turn=this.starter;this.phase='play';this.turnNo=1;this.ev({t:'start'});this.arm()}
   ev(e){e.id=++this.evId;this.log.push(e);if(this.log.length>10)this.log.shift();return e}
@@ -141,6 +143,13 @@ class Engine{
   bump(){if(this.timer)this.deadline=Date.now()+MOVE_MS}
   isBot(pid){const p=this.api.P(pid);return!p||p.bot}
   my(pid){return pid===this.cur()&&!this.summary&&!this.done}
+  /* açma sınırı: normalde herkes 101 / 5 çift; katlamalıda o eldeki en yüksek açılışın bir fazlası */
+  /* çift indirebilir mi: çiftle açan her zaman; seriyle açan, o elde masada çiftle açan biri varsa */
+  canLayPairs(pid){const k=this.opened[pid];return k==='cift'||(k==='seri'&&Object.values(this.opened).includes('cift'))}
+  need(kind){const hi=this.hi||{};if(kind==='cift')return this.mode==='katla'?Math.max(PAIR_MIN,(hi.cift||0)+1):PAIR_MIN;return this.mode==='katla'?Math.max(OPEN_MIN,(hi.seri||0)+1):OPEN_MIN}
+  needText(kind){const hi=this.hi||{},n=this.need(kind),by=kind==='cift'?hi.ciftBy:hi.seriBy,nm=by&&this.api.P(by)?this.api.P(by).nick:'';
+    if(kind==='cift')return hi.cift&&this.mode==='katla'?`Çiftle açmak için en az ${n} çift gerekir (${nm} ${hi.cift} çiftle açtı).`:`Çiftle açmak için en az ${n} çift gerekir.`;
+    return hi.seri&&this.mode==='katla'?`açmak için en az ${n} gerekir (${nm} ${hi.seri} ile açtı).`:`açmak için en az ${n} gerekir.`}
   /* --- hamleler: başarılıysa true, değilse açıklama --- */
   draw(pid){if(!this.my(pid)||this.phase!=='draw')return'Şu an taş çekemezsin.';if(!this.pile.length)return'Ortada taş kalmadı.';
     const t=this.pile.shift();this.hands[pid].push(t);this.phase='play';this.ev({t:'draw',pid});this.bump();return true}
@@ -157,14 +166,18 @@ class Engine{
   open(pid,groups,kind){if(!this.canAct(pid))return'Şu an açamazsın.';if(this.opened[pid])return'Zaten açtın.';
     if(!Array.isArray(groups)||!groups.length||groups.length>11||!groups.every(g=>okArr(g,13)))return'Geçersiz per.';
     const ids=groups.flat(),e=this.checkIds(pid,ids);if(e)return e;let ms;
-    if(kind==='cift'){ms=groups.map(g=>parsePair(g,this.ok));if(ms.some(m=>!m))return'Her çift aynı iki taştan (ya da okeyden) oluşmalı.';if(ms.length<PAIR_MIN)return`Çiftle açmak için en az ${PAIR_MIN} çift gerekir.`}
-    else{ms=groups.map(g=>parseMeld(g,this.ok));if(ms.some(m=>!m))return'Perlerden biri geçerli değil.';const v=ms.reduce((s,m)=>s+m.val,0);if(v<OPEN_MIN)return`Toplam ${v}: açmak için en az ${OPEN_MIN} gerekir.`}
+    if(kind==='cift'){ms=groups.map(g=>parsePair(g,this.ok));if(ms.some(m=>!m))return'Her çift aynı iki taştan (ya da okeyden) oluşmalı.';if(ms.length<this.need('cift'))return this.needText('cift')}
+    else{ms=groups.map(g=>parseMeld(g,this.ok));if(ms.some(m=>!m))return'Perlerden biri geçerli değil.';const v=ms.reduce((s,m)=>s+m.val,0);if(v<this.need('seri'))return`Toplam ${v}: ${this.needText('seri')}`}
     this.addMelds(pid,ms);this.opened[pid]=kind==='cift'?'cift':'seri';this.openTurn[pid]=this.turnNo;this.usedTook(ids);
+    {const val=kind==='cift'?ms.length:ms.reduce((s,m)=>s+m.val,0),hi=this.hi;if(kind==='cift'){if(val>hi.cift){hi.cift=val;hi.ciftBy=pid}}else if(val>hi.seri){hi.seri=val;hi.seriBy=pid}}
     this.ev({t:'open',pid,kind:this.opened[pid],val:kind==='cift'?ms.length:ms.reduce((s,m)=>s+m.val,0)});this.bump();return true}
   lay(pid,groups){if(!this.canAct(pid))return'Şu an per indiremezsin.';const k=this.opened[pid];if(!k)return'Önce açman gerekir.';
     if(!Array.isArray(groups)||!groups.length||groups.length>11||!groups.every(g=>okArr(g,13)))return'Geçersiz per.';
     const ids=groups.flat(),e=this.checkIds(pid,ids);if(e)return e;
-    const ms=groups.map(g=>k==='cift'?parsePair(g,this.ok):parseMeld(g,this.ok));if(ms.some(m=>!m))return k==='cift'?'Çiftle açan yalnız çift indirebilir.':'Per geçerli değil (seriyle açan yalnız seri / küt indirebilir).';
+    const cp=this.canLayPairs(pid);let bad=null;
+    const ms=groups.map(g=>{if(g.length===2){if(!cp){bad='Seriyle açan, masada çiftle açan biri yokken çift indiremez.';return null}const m=parsePair(g,this.ok);if(!m)bad='Çift aynı iki taştan (ya da okeyden) oluşmalı.';return m}
+      if(k==='cift'){bad='Çiftle açan yalnız çift indirebilir.';return null}const m=parseMeld(g,this.ok);if(!m)bad='Per geçerli değil.';return m});
+    if(ms.some(m=>!m))return bad||'Per geçerli değil.';
     this.addMelds(pid,ms);this.usedTook(ids);this.ev({t:'lay',pid,n:ms.length});this.bump();return true}
   isle(pid,t,mid){if(!this.canAct(pid))return'Şu an taş işleyemezsin.';if(!this.opened[pid])return'Taş işlemek için önce açman gerekir.';const h=this.hands[pid];
     if(typeof t!=='string'||!h.includes(t))return'Bu taş elinde değil.';if(this.phase==='took'&&t!==this.took)return'Önce yandan aldığın taşı kullanmalısın.';
@@ -191,11 +204,15 @@ class Engine{
   ranking(){return this.api.players.filter(p=>this.order.includes(p.pid)).map(p=>({pid:p.pid,nick:p.nick,bot:p.bot,ceza:this.totals[p.pid]||0,score:-(this.totals[p.pid]||0)})).sort((a,b)=>a.ceza-b.ceza)}
   finish(){this.rank=this.ranking();this.api.end(this.rank)}
   /* --- bilgisayar --- */
-  botOpen(pid,hand,must){const ok=this.ok,s=openPlanSeri(hand,ok,must);if(s)return{groups:s.groups,kind:'seri'};const c=openPlanCift(hand,ok,must);if(c)return{groups:c.groups,kind:'cift'};return null}
+  botOpen(pid,hand,must){const ok=this.ok,s=openPlanSeri(hand,ok,must,this.need('seri'));if(s)return{groups:s.groups,kind:'seri'};const c=openPlanCift(hand,ok,must,this.need('cift'));if(c)return{groups:c.groups,kind:'cift'};return null}
   botLay(pid,hand,must){const ok=this.ok,k=this.opened[pid];
     if(k==='cift'){let pr=bestPairs(hand,ok);if(must)pr=pr.filter(p=>p.includes(must));if(pr.length*2>=hand.length)pr=pr.slice(0,pr.length-1);return pr.length?pr:null}
-    const b=bestOpen(hand,ok,must);if(!b.ok||!b.melds.length)return null;let ms=b.melds.slice();
-    if(ms.reduce((s,g)=>s+g.length,0)>=hand.length){ms.sort((x,y)=>sumOf([x],ok)-sumOf([y],ok));const i=ms.findIndex(g=>!g.includes(must));if(i<0)return null;ms.splice(i,1)}return ms.length?ms:null}
+    const b=bestOpen(hand,ok,must);let ms=b.ok?b.melds.slice():[];
+    /* masada çiftle açan varsa kalan taşlardaki çiftler de iner */
+    if(this.canLayPairs(pid)){const used=new Set(ms.flat());const rest=hand.filter(t=>!used.has(t));let pr=bestPairs(rest,ok).filter(p=>!p.some(t=>isWild(t,ok)));
+      if(must&&!b.ok){pr=pr.filter(p=>p.includes(must))}ms=ms.concat(pr)}
+    if(must&&!ms.some(g=>g.includes(must)))return null;
+    if(ms.reduce((s,g)=>s+g.length,0)>=hand.length){ms.sort((x,y)=>x.length-y.length||sumOf([x],ok)-sumOf([y],ok));const i=ms.findIndex(g=>!g.includes(must));if(i<0)return null;ms.splice(i,1)}return ms.length?ms:null}
   botIsle(pid,hand,only){const ok=this.ok;const cands=(only?[only]:hand.slice().sort((a,b)=>(isWild(a,ok)?1:0)-(isWild(b,ok)?1:0)));
     for(const t of cands){if(isWild(t,ok)&&hand.length<=2&&!only)continue;for(const m of this.table){const p=islePlan(t,m,ok);if(!p)continue;if(p.k!=='swap'&&hand.length<2)continue;return{t,m:m.id}}}return null}
   canTake(pid,top){return this.botWantsTake(pid,top)}
@@ -232,6 +249,7 @@ class Engine{
     if(r===true)A.publish();else if(r&&A.note)A.note(pid,{err:r})}
   migrate(o,n){const i=this.order.indexOf(o);if(i>=0)this.order[i]=n;for(const k of['hands','disc','opened','openTurn','totals','pen','off'])if(this[k]&&this[k][o]!==undefined){this[k][n]=this[k][o];delete this[k][o]}
     this.table.forEach(m=>{if(m.o===o)m.o=n});this.history.forEach(h=>{if(h.s[o]!==undefined){h.s[n]=h.s[o];delete h.s[o]}});
+    if(this.hi){if(this.hi.seriBy===o)this.hi.seriBy=n;if(this.hi.ciftBy===o)this.hi.ciftBy=n}
     if(this.summary){if(this.summary.fin===o)this.summary.fin=n;(this.summary.rows||[]).forEach(r=>{if(r.pid===o)r.pid=n})}}
   leave(pid){const P=this.api.P(pid);if(P)P.nick=P.nick.slice(0,10)+' 🤖'}
   pub(){if(!this.on)return null;const O=this.order;
@@ -239,7 +257,8 @@ class Engine{
       tops:Object.fromEntries(O.map(p=>[p,(this.disc[p]||[]).slice(-1)[0]||null])),discs:Object.fromEntries(O.map(p=>[p,(this.disc[p]||[]).slice(-30)])),
       counts:Object.fromEntries(O.map(p=>[p,(this.hands[p]||[]).length])),opened:this.opened,openTurn:this.openTurn,turnNo:this.turnNo,
       pen:Object.fromEntries(O.map(p=>[p,(this.pen[p]||[]).length*PEN])),totals:this.totals,history:this.history,handNo:this.handNo,nHands:this.nHands,
-      log:this.log,summary:this.summary,deadline:this.deadline,done:this.done,rank:this.rank,timer:this.timer}}
+      log:this.log,summary:this.summary,deadline:this.deadline,done:this.done,rank:this.rank,timer:this.timer,
+      mode:this.mode,hi:this.hi,need:{seri:this.need('seri'),cift:this.need('cift')},pairsOpen:Object.values(this.opened).includes('cift')}}
   privFor(pid){return{hand:(this.hands[pid]||[]).slice()}}
 }
 const K101={COLS,CNAME,tc,tn,isFJ,deck,shuffle,okeyOf,isWild,effVal,tileVal,tname,posVal,parseMeld,parsePair,meldVal,islePlan,applyIsle,isIslek,bestOpen,sumOf,openPlanSeri,openPlanCift,bestPairs,tileUse,Engine,
