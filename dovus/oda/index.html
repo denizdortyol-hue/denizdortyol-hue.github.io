@@ -189,5 +189,6 @@ document.addEventListener('touchstart',e=>{if(document.body.classList.contains('
 let lastTE=0;document.addEventListener('touchend',e=>{if(!document.body.classList.contains('fight'))return;const n=Date.now();if(n-lastTE<350&&!e.target.closest('#res button'))e.preventDefault();lastTE=n},{passive:false});
 if(DBG){window.__G=()=>game;window.__app=app}
 </script>
+<script src="../../ortak/tamekran.js?v=1"></script>
 </body>
 </html>

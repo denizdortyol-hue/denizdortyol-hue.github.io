@@ -187,5 +187,6 @@ let sentW='',reT=0;
 function reEnable(keep){clearTimeout(reT);if(!(G&&G.turn===app.pid&&!G.done&&G.alive.includes(app.pid)))return;const inp=$('#g-in');inp.disabled=false;$('#g-send').disabled=false;if(keep&&sentW)inp.value=sentW;setTimeout(()=>{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)},30)}
 $('#b-endnow').addEventListener('click',()=>{if(confirm('Oyunu şimdi bitirmek istiyor musun?'))app.act('endnow')});
 </script>
+<script src="../ortak/tamekran.js?v=1"></script>
 </body>
 </html>

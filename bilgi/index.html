@@ -99,16 +99,19 @@ const SHAPES=['▲','◆','●','■'];
 const ALLC=Object.keys(Q_CATS);
 
 class Engine{
-  constructor(api,saved){this.api=api;this.custom=[];this.reset();if(saved)Object.assign(this,saved)}
+  constructor(api,saved){this.api=api;this.custom=[];this.asked=[];this.reset();if(saved)Object.assign(this,saved);if(!Array.isArray(this.asked))this.asked=[]}
   reset(){this.phase='idle';this.qs=[];this.i=-1;this.picks={};this.deadline=0;this.rev=null;this.scores={};this.streak={};this.revAt=0;this.stats={}}
   save(){const {api,...rest}=this;return JSON.parse(JSON.stringify(rest))}
   start(pids,s){this.reset();const recent=LS.get('bq_recent',[]);
     const pool=QS.filter(q=>s.cats.includes(q[0])&&(s.level!=='easy'||q[1]===1||q[0]==='cocuk')).map(q=>({cat:Q_CATS[q[0]],q:q[2],a:q[3],w:q.slice(4),author:null}));
-    const fresh=pool.filter(x=>!recent.includes(x.q));const old=pool.filter(x=>recent.includes(x.q)).sort((x,y)=>recent.indexOf(x.q)-recent.indexOf(y.q));const bank=shuffle(fresh).concat(old);
-    const cust=shuffle(this.custom.map(x=>({cat:'Aileden',q:x.q,a:x.a,w:x.w,author:x.author})));
+    /* bu odada sorulanlar oda durumunda tutulur (oda başka telefona geçse de kaybolmaz): önce hiç sorulmamışlar, sonra bu cihazda eskiden sorulanlar; odada sorulanlar ancak hepsi bitince ve en eski sorulandan başlayarak döner */
+    const asked=this.asked,inRoom=new Set(asked),byAge=(L,x,y)=>L.indexOf(x.q)-L.indexOf(y.q);
+    const fresh=pool.filter(x=>!inRoom.has(x.q)&&!recent.includes(x.q));const old=pool.filter(x=>!inRoom.has(x.q)&&recent.includes(x.q)).sort((x,y)=>byAge(recent,x,y));const roomOld=pool.filter(x=>inRoom.has(x.q)).sort((x,y)=>byAge(asked,x,y));const bank=shuffle(fresh).concat(old,roomOld);
+    const cust=shuffle(this.custom.filter(x=>!inRoom.has(x.q)).map(x=>({cat:'Aileden',q:x.q,a:x.a,w:x.w,author:x.author})));
     const list=[];while(list.length<s.count&&(cust.length||bank.length)){const useC=cust.length&&(!bank.length||list.length%2===1||cust.length>=s.count-list.length);list.push(useC?cust.shift():bank.shift())}
     this.qs=list.map(x=>{const opts=shuffle([x.a,...x.w]);return{cat:x.cat,q:x.q,opts,c:opts.indexOf(x.a),author:x.author}});
     LS.set('bq_recent',recent.concat(list.filter(x=>!x.author).map(x=>x.q)).slice(-2000));
+    const used=new Set(list.map(x=>x.q));this.asked=asked.filter(q=>!used.has(q)).concat([...used]).slice(-3000);
     pids.forEach(p=>{this.scores[p]=0;this.streak[p]=0;this.stats[p]={ok:0,fast:0}});this.next()}
   eligible(){const q=this.qs[this.i];return this.api.players.filter(p=>p.on&&!p.bot&&(!q||p.pid!==q.author))}
   next(){this.i++;if(this.i>=this.qs.length)return this.finish();this.phase='q';this.picks={};this.rev=null;this.t0=Date.now()+1500;this.deadline=this.t0+this.api.settings.time*1000}
@@ -209,5 +212,6 @@ function showFinal(S){const g=S.g,rank=(g.rank||[]).map(r=>({...r,bot:false}));i
   $('#b-again').style.display=app.isHost()?'':'none';document.querySelector('#ov-final .kupa').innerHTML=IKON.kupa;$('#ov-final').classList.add('on');SND.win();confetti();
   const gm=LS.get('bq_games',[]);if(!gm.some(x=>x.id===S.gameId)){gm.unshift({id:S.gameId,at:Date.now(),r:rank.map(x=>[x.nick,x.score])});LS.set('bq_games',gm.slice(0,50))}}
 </script>
+<script src="../ortak/tamekran.js?v=1"></script>
 </body>
 </html>

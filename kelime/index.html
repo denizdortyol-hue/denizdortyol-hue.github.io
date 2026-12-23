@@ -172,5 +172,6 @@ function showRes(g){const ov=$('#ov-res');if(g.phase!=='result'){ov.classList.re
   $('#b-next').style.display=!g.done&&h?'':'none';$('#b-again').style.display=g.done&&h?'':'none';$('#b-home').style.display=g.done?'':'none';$('#r-wait').textContent=!h&&!g.done?'Oda sahibi sonraki turu başlatacak…':'';
   ov.classList.add('on');ov.scrollTop=0;if(g.done){confetti();SND.win()}else SND.ok()}
 </script>
+<script src="../ortak/tamekran.js?v=1"></script>
 </body>
 </html>

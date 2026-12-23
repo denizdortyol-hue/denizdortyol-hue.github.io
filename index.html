@@ -110,6 +110,12 @@ a.game:hover .pc.a{transform:translate(-44px,0) rotate(-16deg)}a.game:hover .pc.
 .rack .tl span.st{padding-bottom:0}
 a.game:hover .rack .tl span:nth-child(2){transform:translateY(-8px)}
 .rack .wd{height:22px;border-radius:6px;background:var(--wood);box-shadow:0 2px 0 rgba(255,255,255,.2) inset,0 6px 0 #4e341f,0 12px 18px rgba(0,0,0,.35)}
+.s-em{background:var(--noise),radial-gradient(ellipse at 50% 30%,#2f7a5d,#1a4a39 75%);background-blend-mode:soft-light,normal;display:flex;align-items:center;justify-content:center;gap:14px}
+.emd{width:92px;background:#fffdf6;border-radius:10px;overflow:hidden;box-shadow:0 8px 16px rgba(0,0,0,.35);color:#2a2622;font:800 11px Outfit,sans-serif;transition:transform .4s}
+.emd b{display:block;padding:7px 4px;color:#fff;text-align:center;font:800 15px Fraunces,Georgia,serif}.emd span{display:flex;justify-content:space-between;padding:3px 7px;border-top:1px solid #eadfc9}
+.emd i{font-style:normal}.emd.a{transform:rotate(-7deg)}.emd.b{transform:rotate(6deg) translateY(-6px)}
+.game:hover .emd.a{transform:rotate(-12deg) translateX(-6px)}.game:hover .emd.b{transform:rotate(10deg) translate(6px,-10px)}
+.emh{font-size:34px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
 .s-ist{background:linear-gradient(170deg,#0b2a7a,#081a4a 60%,#5a2a10)}
 .s-ist::before{content:"";position:absolute;left:-10%;right:-10%;top:58%;height:26px;background:linear-gradient(90deg,#c98a10,#ffe27a,#c98a10);transform:rotate(-6deg);opacity:.85;box-shadow:0 0 30px rgba(255,199,44,.5)}
 .medals{position:relative;display:flex;gap:10px;align-items:flex-end}
@@ -186,6 +192,11 @@ footer i{font-style:normal;color:#e9cf8f}
       <div class="body"><h2>Okey</h2><p>Klasik Okey: ıstakanı diz, gösterge ve okeyi kullan, eli ilk bitiren kazansın.</p>
         <div class="tags"><span>4 kişi</span><span>Bilgisayarla tamamla</span><span>Çiftten bitiş</span></div><div class="play">Oyna <span class="arr"></span></div></div>
     </a>
+    <a class="game" href="okey101/">
+      <div class="art s-okey"><div class="rack"><div class="tl"><span style="color:#2f5fb0">10</span><span style="color:#2f5fb0">11</span><span style="color:#2f5fb0">12</span><span style="color:#b5373a">12</span></div><div class="wd"></div></div></div>
+      <div class="body"><h2>101 Okey</h2><p>101'e göre aç ya da 5 çiftle aç, taş işle, işlek taşa dikkat! Toplam otomatik hesaplanır, cezalar el sonunda tek tek yazılır.</p>
+        <div class="tags"><span>4 kişi</span><span>Bilgisayarla tamamla</span><span>Otomatik toplam</span></div><div class="play">Oyna <span class="arr"></span></div></div>
+    </a>
     <a class="game" href="dizme/">
       <div class="art s-okey s-dz"><div class="dzg"><i class="u" style="color:#b5373a">1</i><i class="g" style="color:#b5373a55">2</i><i class="u" style="color:#b5373a">3</i><i class="g" style="color:#b5373a55">4</i><i class="g" style="color:#c0841055">1</i><i class="u" style="color:#c08410">2</i><i class="g" style="color:#c0841055">3</i><i class="u" style="color:#c08410">4</i><i class="u" style="color:#2f5ea8">1</i><i class="g" style="color:#2f5ea855">2</i><i class="g" style="color:#2f5ea855">3</i><i class="u" style="color:#2f5ea8">4</i></div></div>
       <div class="body"><h2>Taş Dizme</h2><p>İki kişilik okey taşı oyunu. Taşını yerine koy, altından çıkan taşla devam et; 24 taşı ilk açan kazanır.</p>
@@ -200,6 +211,11 @@ footer i{font-style:normal;color:#e9cf8f}
       <div class="art" style="background:#e8b27a url(img/kart-dovus.jpg) center/cover"></div>
       <div class="body"><h2>ÖteKavli Kapışması</h2><p>Fındık bahçesinde miras kavgası! Hanife, Maksar, Necla, Leyla, Bahattin, Bade, Enişte ve kızlar dövüşüyor. Herkesin bir kerelik özel saldırısı var. Davet linkiyle odada 1'e 1, 2'ye 2 ya da 4 kişi kapışın.</p>
         <div class="tags"><span>1–4 kişi</span><span>Online oda</span><span>Bilgisayara karşı</span></div><div class="play">Oyna <span class="arr"></span></div></div>
+    </a>
+    <a class="game" href="emlak/">
+      <div class="art s-em"><div class="emd a"><b style="background:#d33b3b">Adana</b><span>Kira<i>₺20</i></span><span>Otelli<i>₺1.100</i></span></div><div class="emh">🏠🏨</div><div class="emd b"><b style="background:#2b4b9e">İstanbul</b><span>Kira<i>₺50</i></span><span>Otelli<i>₺2.000</i></span></div></div>
+      <div class="body"><h2>Türkiye Emlak</h2><p>Zar at, Türkiye'nin şehirlerini kap, ev ve otel dik, kira topla. Açık artırma, ipotek, takas ve iflasıyla tüm kurallar burada. İsterseniz süre sınırı koyun.</p>
+        <div class="tags"><span>2–6 kişi</span><span>Bilgisayara karşı</span><span>Strateji</span></div><div class="play">Oyna <span class="arr"></span></div></div>
     </a>
     <a class="game" href="avrupa-oyunlari/">
       <div class="art s-ist"><div class="ttl">İSTANBUL 2027</div><div class="medals" id="medals"></div></div>
@@ -254,5 +270,6 @@ $('kurb').onclick=async()=>{if(!ist)return;ist.prompt();try{await ist.userChoice
 $('kurx').onclick=()=>{try{localStorage.setItem('aos_kur','x')}catch(e){}$('kur').hidden=true};
 })();
 </script>
+<script src="ortak/tamekran.js?v=1"></script>
 </body>
 </html>

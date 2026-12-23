@@ -4,7 +4,7 @@
 (function(){
 if(window.Salon)return;
 const BASE=(()=>{try{return new URL('.',document.currentScript.src).href}catch(e){return'/ortak/'}})();
-const GAMES={isim:'İsim Şehir',cark:'Çarkıfelek',bq:'Bilgi Yarışması',kelime:'Kelime Avı',pisti:'Pişti',okey:'Okey',dizme:'Taş Dizme',zincir:'Kelime Zinciri',dovus:'ÖteKavli Kapışması'};
+const GAMES={isim:'İsim Şehir',cark:'Çarkıfelek',bq:'Bilgi Yarışması',kelime:'Kelime Avı',pisti:'Pişti',okey:'Okey',dizme:'Taş Dizme',zincir:'Kelime Zinciri',dovus:'ÖteKavli Kapışması',emlak:'Türkiye Emlak',okey101:'101 Okey'};
 /* yalnız puanı "yüksek daha iyi" ve oyunlar arası karşılaştırılabilir olanlarda rekor tutulur */
 const RECORD=['isim','cark','bq','kelime'];
 const KEY='aos_lig',MAX=400,SHARE=120,WIN=3,JOIN=1;

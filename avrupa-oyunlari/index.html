@@ -1029,5 +1029,6 @@ renderAll();
 </script>
 <script src="../ortak/ikon.js?v=1"></script>
 <script>(()=>{const b=document.getElementById('mute27');const m=()=>{try{return localStorage.getItem('aos_mute')==='1'}catch(e){return false}};const L=()=>{b.innerHTML=(m()?IKON.sesKapali:IKON.sesAcik).replace('<svg','<svg width="24" height="24"');b.setAttribute('aria-label',m()?'Sesi aç':'Sesi kapat')};L();b.onclick=()=>{try{localStorage.setItem('aos_mute',m()?'0':'1')}catch(e){}L()};const pl=document.getElementById('play');if(pl){const u=()=>b.style.display=pl.hidden?'grid':'none';u();new MutationObserver(u).observe(pl,{attributes:true,attributeFilter:['hidden']})}})();</script>
+<script src="../ortak/tamekran.js?v=1"></script>
 </body>
 </html>

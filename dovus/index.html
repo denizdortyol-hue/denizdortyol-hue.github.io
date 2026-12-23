@@ -211,5 +211,6 @@ document.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefaul
 let lastTE=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTE<350&&!e.target.closest('.scr button,.scr a'))e.preventDefault();lastTE=n},{passive:false});
 if(DBG){window.__G=()=>game;window.__S=state;window.__start=(a,b,m)=>{state.mode=m||'1p';state.fmt='1v1';state.p1=a;state.p2=b;startFight()};window.__start4=(a,fmt)=>{state.mode='1p';state.fmt=fmt;state.p1=a;startFight()};window.__fill=()=>game.f.forEach(f=>f.meter=100);window.__T=()=>tour}
 </script>
+<script src="../ortak/tamekran.js?v=1"></script>
 </body>
 </html>

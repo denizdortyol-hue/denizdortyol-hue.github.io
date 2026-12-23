@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Türkiye Emlak · Aile Oyun Salonu</title>
+<meta name="description" content="Ailece canlı emlak ticareti oyunu: Türkiye'nin şehirlerini al, ev ve otel dik, kira topla, takas yap. 2-6 kişi, eksik kalırsa bilgisayar oyuncusu.">
+<meta name="theme-color" content="#1d4f3f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dörtyol Aile Oyun Salonu">
+<meta property="og:title" content="Türkiye Emlak · Aile Oyun Salonu">
+<meta property="og:description" content="Türkiye'nin şehirlerini al, ev ve otel dik, kira topla. Tüm kurallarıyla: açık artırma, ipotek, takas, hapis, iflas.">
+<meta property="og:image" content="https://denizdortyol-hue.github.io/img/og-emlak.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://denizdortyol-hue.github.io/emlak/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<script src="../img/gorsel.js?v=2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Outfit:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ortak/stil.css?v=4">
+<style>
+:root{--acc:#1d4f3f;--accsh:#10342a}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-right:108px;flex-wrap:wrap}
+.pls{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:4px;scrollbar-width:none}
+.pls::-webkit-scrollbar{display:none}
+.pc{flex:1 0 96px;max-width:150px;background:rgba(255,255,255,.13);color:#fff;border-radius:14px;padding:6px 8px;border:3px solid transparent;text-align:left;position:relative}
+.pc.cur{border-color:var(--y);background:rgba(242,198,109,.22)}
+.pc.out{opacity:.45;filter:grayscale(1)}
+.pc.me{box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.pc .nm{display:flex;align-items:center;gap:5px;font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden}
+.pc .nm span{overflow:hidden;text-overflow:ellipsis}
+.pc .cs{font:800 18px var(--fu);font-variant-numeric:tabular-nums}
+.pc .ic{font-size:12px;font-weight:800;opacity:.9;min-height:15px}
+.dot{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.bwrap{container-type:inline-size;width:100%;max-width:640px;margin:0 auto}
+.bd{display:grid;grid-template-columns:1.6fr repeat(9,1fr) 1.6fr;grid-template-rows:1.6fr repeat(9,1fr) 1.6fr;aspect-ratio:1;gap:1px;background:#3a2918;border:5px solid #5b3f24;border-radius:14px;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.4);font-size:clamp(6px,1.72cqw,11px)}
+.cell{position:relative;display:flex;background:#fbf4e4;color:#2a2622;overflow:hidden;padding:0;border:0;font:inherit;line-height:1.02;cursor:pointer}
+.cell .cb{flex:none}
+.sB{flex-direction:column}.sT{flex-direction:column-reverse}.sL{flex-direction:row-reverse}.sR{flex-direction:row}
+.sB .cb,.sT .cb{height:21%;width:100%}.sL .cb,.sR .cb{width:21%;height:100%}
+.cell .in{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:1px;text-align:center;min-width:0}
+.cell .nm{font-weight:800;word-break:break-word;hyphens:auto}
+.cell .pr{font-weight:700;opacity:.7;font-size:.92em}
+.cell .ic{font-size:1.6em;line-height:1}
+.cell.cr .in{font-size:1.15em}
+.cell.cr .ic{font-size:2.6em}
+.cell.own::after{content:"";position:absolute;inset:0;border:.55cqw solid var(--oc);pointer-events:none}
+.cell.mo .in{opacity:.4}
+.cell .mt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-28deg);background:#8a3242;color:#fff;font-weight:800;font-size:.85em;padding:0 3px;border-radius:3px;pointer-events:none}
+.hsr{position:absolute;display:flex;gap:1px;pointer-events:none}
+.sB .hsr{top:1px;left:0;right:0;justify-content:center}.sT .hsr{bottom:1px;left:0;right:0;justify-content:center}
+.sL .hsr{right:1px;top:0;bottom:0;flex-direction:column;justify-content:center}.sR .hsr{left:1px;top:0;bottom:0;flex-direction:column;justify-content:center}
+.hsr i{width:1.25cqw;height:1.25cqw;background:#2f9a4c;border:1px solid #fff;border-radius:1px}
+.hsr i.o{background:#c7312e;width:2.4cqw;height:1.5cqw}
+.sL .hsr i.o,.sR .hsr i.o{width:1.5cqw;height:2.4cqw}
+.tks{position:absolute;inset:auto 0 1px 0;display:flex;flex-wrap:wrap;justify-content:center;gap:1px;pointer-events:none}
+.tk{width:2.7cqw;height:2.7cqw;border-radius:50%;border:.35cqw solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.tk.hop{animation:hop .6s ease}@keyframes hop{40%{transform:translateY(-1.6cqw) scale(1.3)}}
+.cell.hl{animation:hl 1.4s ease}@keyframes hl{30%{background:#ffe7a3}}
+.cen{grid-row:2/11;grid-column:2/11;background:var(--noise),radial-gradient(ellipse at 50% 35%,#2f7a5d,#1d5440 70%,#153d2f);background-blend-mode:soft-light,normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;color:#fff;font-size:15px;text-align:center;min-height:0;overflow:hidden}
+.logo{font:800 clamp(18px,5.4cqw,34px)/1 var(--fh);color:#f3d58c;text-shadow:0 2px 0 rgba(0,0,0,.3);letter-spacing:.02em}
+.logo small{display:block;font:800 clamp(9px,1.9cqw,13px) var(--fu);color:#fbf5e9;letter-spacing:.35em;margin-top:3px;opacity:.85}
+.dice{display:flex;gap:8px}
+.die{width:clamp(30px,8cqw,50px);height:clamp(30px,8cqw,50px);border-radius:22%;background:#fffdf6;box-shadow:0 3px 0 #d8ccb2,0 6px 10px rgba(0,0,0,.35);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%}
+.die i{width:78%;height:78%;margin:auto;border-radius:50%;background:#2a2622;visibility:hidden}
+.die.roll{animation:dr .55s ease}@keyframes dr{0%{transform:rotate(0) scale(.6)}60%{transform:rotate(300deg) scale(1.15)}100%{transform:rotate(360deg)}}
+.cmsg{font-weight:700;font-size:clamp(11px,2.6cqw,15px);line-height:1.25;max-width:94%;min-height:2.5em}
+.cmsg b{color:#f3d58c}
+.cmsg{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.acts2{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:100%}
+.acts2 .btn{min-height:44px;font-size:15px;padding:0 14px;flex:0 1 auto}
+.wtxt{font-weight:800;font-size:clamp(11px,2.5cqw,15px);opacity:.92}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px}
+.bar .btn{flex:1 1 0;min-width:0;padding:0 10px}
+.bar .btn b{background:var(--r);color:#fff;border-radius:999px;font-size:12px;padding:1px 7px;margin-left:2px}
+.dis{opacity:.42}
+.ov .card h2{font-size:26px;margin-bottom:6px}
+.deed{border-radius:14px;overflow:hidden;border:2px solid var(--line);background:#fffdf8;margin:6px 0 10px}
+.deed .hd{padding:10px;text-align:center;font:800 20px var(--fh);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.deed table{width:100%;border-collapse:collapse;font-weight:700;font-size:15px}
+.deed td{padding:5px 12px;border-top:1px solid var(--line)}.deed td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.deed tr.now td{background:#fff2c9}
+.mrow{display:flex;align-items:center;gap:8px;background:#fffdf8;border-radius:12px;padding:8px;margin-bottom:6px;flex-wrap:wrap}
+.mrow .sw{width:10px;align-self:stretch;border-radius:4px;flex:none}
+.mrow .tx{flex:1 1 130px;font-weight:800;line-height:1.2}
+.mrow .tx small{display:block;font-weight:700;color:var(--mut)}
+.mrow .bt{display:flex;gap:6px;flex-wrap:wrap}
+.mrow .bt .btn{min-height:40px;font-size:14px;padding:0 10px}
+.ghd{font:800 14px var(--fu);color:var(--mut);margin:10px 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tcol{background:#fffdf8;border-radius:14px;padding:8px}
+.tcol h4{margin:0 0 6px;font:800 15px var(--fu)}
+.tchk{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;padding:4px 2px;line-height:1.15}
+.tchk input{width:20px;height:20px;flex:none;accent-color:var(--acc)}
+.tchk.no{opacity:.45}
+.tcol input.t{min-height:42px;font-size:16px}
+.tsum{background:var(--soft);border-radius:12px;padding:10px;font-weight:700;margin:8px 0;line-height:1.35}
+.bigv{font:800 34px var(--fu);color:var(--acc);font-variant-numeric:tabular-nums}
+.aucg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.card.sc{text-align:center}
+.kart{border-radius:18px;padding:20px 16px;text-align:center;font:800 21px/1.3 var(--fu);color:#2a2622;box-shadow:0 8px 0 rgba(0,0,0,.15)}
+.kart.sans{background:linear-gradient(160deg,#ffd9a8,#f6b26b)}.kart.hz{background:linear-gradient(160deg,#cfe9ff,#93c3ec)}
+.kart .dn{font:800 30px var(--fh);margin-bottom:10px;color:#8a3242}.kart.hz .dn{color:#1f4f86}
+.loglist{list-style:none;padding:0;margin:0;display:grid;gap:5px;max-height:60vh;overflow-y:auto}
+.loglist li{background:#fffdf8;border-radius:10px;padding:7px 10px;font-weight:700;font-size:14px;line-height:1.3}
+.rules{font-weight:700;line-height:1.45;font-size:15px}.rules h4{font:800 17px var(--fu);margin:12px 0 4px;color:var(--acc)}.rules p{margin:0 0 6px}
+.xbtn{position:absolute;right:12px;top:10px;width:40px;height:40px;border-radius:12px;background:var(--soft);font-weight:800;font-size:18px}
+.ov .card{position:relative}
+#ov-sq .card{padding-top:58px}
+.worth{font-size:13px;color:var(--mut);font-weight:700}
+@media (max-width:420px){.ov .card{padding:14px}.tcols{grid-template-columns:1fr}.cen{gap:5px;padding:5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="scr on" id="s-enter"></section>
+<section class="scr" id="s-lobby"></section>
+<section class="scr" id="s-game">
+  <div class="gtop"><span class="chip" id="g-info"></span><span class="chip" id="g-cash"></span></div>
+  <div class="pls" id="g-pls"></div>
+  <div class="bwrap"><div class="bd" id="bd"></div></div>
+  <div class="bar"><button class="btn ghost sm" id="b-mine">🏠 Mülklerim</button><button class="btn ghost sm" id="b-trade">🤝 Takas</button><button class="btn ghost sm" id="b-log">📜 Geçmiş</button><button class="btn ghost sm" id="b-rules">📖 Kurallar</button></div>
+  <div class="row" id="g-host" style="margin-top:6px;display:none;justify-content:center"><button class="btn ghost sm" id="b-endnow" style="flex:0 1 auto">Oyunu şimdi bitir (en zengin kazanır)</button></div>
+  <div class="fx"><button>😂</button><button>👏</button><button>😱</button><button>🔥</button><button>🤔</button><button>❤️</button></div>
+  <div class="ov" id="ov-sq"><div class="card"><button class="xbtn" data-x>✕</button><div id="sq-body"></div></div></div>
+  <div class="ov" id="ov-mine"><div class="card"><button class="xbtn" data-x>✕</button><h2 id="mine-t">Mülklerim</h2><div id="mine-body"></div></div></div>
+  <div class="ov" id="ov-trade"><div class="card"><button class="xbtn" data-x>✕</button><h2>Takas teklifi</h2><div id="tr-body"></div></div></div>
+  <div class="ov" id="ov-tin"><div class="card"><h2>🤝 Takas teklifi geldi</h2><div id="tin-body"></div></div></div>
+  <div class="ov" id="ov-auc"><div class="card sc"><h2>🔨 Açık artırma</h2><div id="auc-body"></div></div></div>
+  <div class="ov" id="ov-mq"><div class="card"><h2>İpotekli mülk devri</h2><div id="mq-body"></div></div></div>
+  <div class="ov" id="ov-card"><div class="card" id="card-body" style="background:transparent;box-shadow:none;padding:0"></div></div>
+  <div class="ov" id="ov-log"><div class="card"><button class="xbtn" data-x>✕</button><h2>Oyun geçmişi</h2><ul class="loglist" id="log-body"></ul></div></div>
+  <div class="ov" id="ov-rules"><div class="card"><button class="xbtn" data-x>✕</button><h2>Kurallar</h2><div class="rules" id="rules-body"></div></div></div>
+  <div class="ov" id="ov-sum"><div class="card sc"><h2 id="s-title" style="font-size:32px;color:var(--acc)"></h2><div id="s-body"></div>
+    <div class="acts" style="margin-top:8px"><button class="btn wide" id="b-again" style="display:none">Yeni oyun</button><button class="btn ghost wide" id="b-board">Tahtaya bak</button><a class="btn ghost wide" href="../">Oyun Salonuna dön</a></div></div></div>
+</section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
+<script src="../ortak/ikon.js?v=1"></script>
+<script src="../ortak/sohbet.js?v=1"></script>
+<script src="motor.js?v=1"></script>
+<script src="../ortak/oda.js?v=10"></script>
+<script>
+const {$,esc,SND,toast,confetti,standHTML,podiumHTML}=Oda;
+const {Motor,SQ,GR,GSQ,H,TL,owns,RAILS,UTILS,JAILFINE,SALARY}=Emlak;
+const PCOL=['#e0483e','#2f7fd8','#27a560','#e8b51f','#8e5cc4','#ee7d22'];
+const SHORT={1:'Kars',3:'Er­zu­rum',5:'Otogar',6:'Rize',8:'Trabzon',9:'Samsun',11:'Eski­şehir',12:'Elektrik',13:'Kayseri',14:'Konya',15:'Tren Garı',16:'Mardin',18:'Şanlı­urfa',19:'Gazi­antep',
+  21:'Hatay',23:'Mersin',24:'Adana',25:'Liman',26:'Edirne',27:'Kocaeli',28:'Su İdaresi',29:'Bursa',31:'Muğla',32:'Antalya',34:'İzmir',35:'Hava­limanı',37:'Ankara',39:'İstanbul',4:'Gelir Vergisi',38:'Lüks Vergisi'};
+const ICON={sans:'❓',hz:'💰',tax:'🧾',rail:'🚆',util:'⚡',go:'🏁',jail:'🚔',park:'🅿️',gojail:'👮'};
+const ICO_SQ=i=>i===28?'💧':({5:'🚌',15:'🚆',25:'⚓',35:'✈️'})[i]||ICON[SQ[i].t];
+const HERO=`<svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true"><rect x="8" y="50" width="80" height="38" rx="6" fill="#fbf5e9"/><path d="M4 54 48 14l44 40" fill="none" stroke="#d33b3b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="38" y="62" width="20" height="26" rx="3" fill="#1d4f3f"/><rect x="16" y="60" width="14" height="12" rx="2" fill="#86cde8"/><rect x="66" y="60" width="14" height="12" rx="2" fill="#86cde8"/><circle cx="76" cy="20" r="12" fill="#eec62b"/><text x="76" y="25" font-size="14" font-weight="800" text-anchor="middle" fill="#7a5a10" font-family="Outfit,sans-serif">₺</text></svg>`;
+function pos(i){if(i<=10)return[11,11-i];if(i<=20)return[11-(i-10),1];if(i<=30)return[1,i-19];return[i-29,11]}
+const side=i=>i%10===0?'cr':i<10?'sB':i<20?'sL':i<30?'sT':'sR';
+
+class Engine extends Motor{constructor(a,s){super(a,s);window.__emlakE=this}}
+const app=Oda.start({key:'emlak',title:'Türkiye Emlak',icon:HERO,prefix:'aile-emlak/v1/',
+  tagline:'Şehirleri al, ev ve otel dik, kira topla! 2–6 kişi; kişi eksikse bilgisayar oyuncusu ekle.',
+  how:['Oda kur, linki aileye gönder','Eksik varsa bilgisayar ekle','Zar at, şehirleri kap, kira topla!'],maxPlayers:6,minPlayers:2,bots:true,noLateJoin:true,Engine,
+  defaults:{dsal:false,tl:0},
+  canStart:S=>S.players.length<2?'En az 2 oyuncu gerekiyor. Bilgisayar oyuncusu ekleyebilirsin.':null,
+  playerNote:S=>S.players.length<2?'2 ile 6 kişi arası oynanır. Kişi eksikse "Bilgisayar ekle"ye bas.':'Oyun uzun sürebilir; isterseniz aşağıdan süre sınırı koyun.',
+  settingsHTML:`<label class="f">Süre sınırı</label><div class="seg" id="s-tl"><button data-v="0">Yok (klasik)</button><button data-v="30">30 dk</button><button data-v="60">60 dk</button><button data-v="90">90 dk</button></div>
+    <p class="mut" style="margin:6px 0 0;font-weight:700;font-size:14px">Süre dolunca o tur biter; parası, mülkleri ve binalarıyla en zengin oyuncu kazanır.</p>
+    <label class="tog"><input type="checkbox" id="s-dsal"> Başlangıç karesine tam gelene çift maaş (₺400)</label>`,
+  sanitize(s,o){const r={...o};if([0,30,60,90].includes(+s.tl))r.tl=+s.tl;if(typeof s.dsal==='boolean')r.dsal=s.dsal;return r},
+  showSettings(s){document.querySelectorAll('#s-tl button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.tl));$('#s-dsal').checked=!!s.dsal},
+  onNote(d){if(d&&d.err){toast(d.err);SND.bad()}},
+  render:draw});
+const readSet=()=>({tl:+($('#s-tl .on')?.dataset.v??0),dsal:$('#s-dsal').checked});
+$('#s-tl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#s-tl').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));app.sendSettings(readSet())});
+$('#s-dsal').addEventListener('change',()=>app.sendSettings(readSet()));
+
+/* ---------- tahta ---------- */
+(function buildBoard(){let h='';for(let i=0;i<40;i++){const s=SQ[i],[r,c]=pos(i),sd=side(i);
+  const col=s.g?`<i class="cb" style="background:${GR[s.g].c}"></i>`:'';
+  let inner;if(sd==='cr')inner=`<span class="ic">${ICON[s.t]}</span><span class="nm">${{go:'BAŞLA',jail:'HAPİS',park:'OTOPARK',gojail:'HAPSE GİR'}[s.t]}</span>${s.t==='go'?'<span class="pr">₺200 al</span>':''}`;
+  else if(s.t==='prop')inner=`<span class="nm">${SHORT[i]}</span><span class="pr">${TL(s.p)}</span>`;
+  else if(s.t==='sans'||s.t==='hz')inner=`<span class="ic">${ICON[s.t]}</span><span class="nm">${s.n}</span>`;
+  else inner=`<span class="ic">${ICO_SQ(i)}</span><span class="nm">${SHORT[i]||s.n}</span>${s.p?`<span class="pr">${TL(s.p)}</span>`:s.a?`<span class="pr">${TL(s.a)}</span>`:''}`;
+  h+=`<button class="cell ${sd==='cr'?'cr sB':sd}" id="c${i}" data-sq="${i}" style="grid-row:${r};grid-column:${c}" aria-label="${esc(s.n)}">${col}<span class="in">${inner}</span><span class="dyn"></span></button>`}
+  h+=`<div class="cen"><div class="logo">TÜRKİYE<small>EMLAK</small></div><div class="dice" id="dice"></div><div class="cmsg" id="cmsg"></div><div class="acts2" id="acts"></div></div>`;
+  $('#bd').innerHTML=h})();
+const pip={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+const dieHTML=(n,cls)=>`<div class="die ${cls||''}">${[1,2,3,4,5,6,7,8,9].map(k=>`<i style="${pip[n]&&pip[n].includes(k)?'visibility:visible':''}"></i>`).join('')}</div>`;
+
+/* ---------- yardımcılar ---------- */
+const g0=()=>app.S&&app.S.g;
+const nick=pid=>{const p=app.S.players.find(x=>x.pid===pid);return p?p.nick:'?'};
+const pcol=(g,pid)=>PCOL[(g.pl[pid]||{}).col%6];
+const myDebts=g=>g.debts.filter(d=>d.from===app.pid);
+function btn(a,label,cls,opt){opt=opt||{};const why=opt.why;return`<button class="btn ${cls||''} ${why?'dis':''}" data-a="${a}"${opt.sq!=null?` data-sq="${opt.sq}"`:''}${opt.g?` data-g="${opt.g}"`:''}${opt.v!=null?` data-v="${opt.v}"`:''}${why?` data-why="${esc(why)}"`:''}>${label}</button>`}
+function rentRows(i,g){const s=SQ[i];const hs=g?g.hs[i]||0:-1,o=g?g.own[i]:null;
+  if(s.t==='prop'){const full=o!=null&&H.full(g,o,s.g);const L=['Kira (boş arsa)','1 evli','2 evli','3 evli','4 evli','Otelli'];
+    return`<table><tr class="${hs===0&&!full&&o!=null?'now':''}"><td>${L[0]}</td><td>${TL(s.r[0])}</td></tr><tr class="${hs===0&&full?'now':''}"><td>Grubun hepsi sendeyse</td><td>${TL(s.r[0]*2)}</td></tr>${[1,2,3,4,5].map(k=>`<tr class="${hs===k?'now':''}"><td>${L[k]}</td><td>${TL(s.r[k])}</td></tr>`).join('')}
+      <tr><td>Ev / otel maliyeti</td><td>${TL(GR[s.g].h)}</td></tr><tr><td>İpotek değeri</td><td>${TL(s.p/2)}</td></tr></table>`}
+  if(s.t==='rail'){const n=o!=null?RAILS.filter(j=>g.own[j]===o).length:0;return`<table>${[1,2,3,4].map(k=>`<tr class="${n===k?'now':''}"><td>${k} ulaşım noktası sahibiyse</td><td>${TL(25*Math.pow(2,k-1))}</td></tr>`).join('')}<tr><td>İpotek değeri</td><td>${TL(100)}</td></tr></table>`}
+  if(s.t==='util'){const n=o!=null?UTILS.filter(j=>g.own[j]===o).length:0;return`<table><tr class="${n===1?'now':''}"><td>Bir idare sahibiyse</td><td>Zarın 4 katı</td></tr><tr class="${n===2?'now':''}"><td>İki idare de sahibiyse</td><td>Zarın 10 katı</td></tr><tr><td>İpotek değeri</td><td>${TL(75)}</td></tr></table>`}
+  return''}
+function deedHead(i){const s=SQ[i];const bg=s.g?GR[s.g].c:s.t==='rail'?'#4a4f63':'#5f6f7a';return`<div class="hd" style="background:${bg}">${ICO_SQ(i)||''} ${esc(s.n)}</div>`}
+function manageBtns(g,i){const me=app.pid,s=SQ[i];let h='';if(g.own[i]!==me||g.done)return'';
+  if(s.t==='prop'){const hs=g.hs[i]||0;h+=btn('build',hs===4?'+ Otel':'+ Ev','grn',{sq:i,why:H.canBuild(g,me,i)});if(hs)h+=btn('sell',hs===5?'− Otel':'− Ev','ghost',{sq:i,why:H.canSell(g,me,i)})}
+  h+=g.mort[i]?btn('unmort',`Kurtar ${TL(H.mortCost(i))}`,'',{sq:i,why:H.canUnmort(g,me,i)}):btn('mort',`İpotek +${TL(s.p/2)}`,'ghost',{sq:i,why:H.canMort(g,me,i)});return h}
+function statusOf(g,i){const s=SQ[i],hs=g.hs[i]||0;const bits=[];if(g.mort[i])bits.push('ipotekli');if(hs===5)bits.push('otel');else if(hs)bits.push(hs+' ev');
+  const r=g.mort[i]?0:H.rentShown(g,i,7);if(s.t==='util')bits.push(UTILS.filter(j=>g.own[j]===g.own[i]).length===2?'kira: zar×10':'kira: zar×4');else if(r)bits.push('kira '+TL(r));return bits.join(' · ')}
+
+/* ---------- çizim ---------- */
+let lastEv=-1,lastTurnKey='',cardShown=0,sumShown=null,openSq=null,hopPid=null;
+function draw(){const S=app.S,g=S&&S.g;if(!g)return;const me=app.pid,P=g.pl[me]||{cash:0};
+  const fresh=g.ev&&g.ev.id!==lastEv;
+  /* olay sesleri ve animasyon */
+  if(fresh){const e=g.ev;if(lastEv>=0){
+      if(e.t==='dice'){SND.clack();setTimeout(SND.clack,140)}else if(e.t==='buy'||e.t==='aucwin'){SND.ok()}else if(e.t==='build'){SND.tap()}else if(e.t==='jail'||e.t==='broke'){SND.bad()}
+      else if(e.t==='card'){SND.swish()}else if(e.t==='tradeok'){SND.win()}else if(e.t==='trade'&&e.to===me){SND.turn()}else if(e.t==='auc'){SND.turn()}else if(e.t==='tradeno'&&e.to===me){toast('Takas teklifin reddedildi.')}}
+    if(e.t==='land'){hopPid=e.pid}}
+  /* üst bilgi */
+  const left=g.endAt?Math.max(0,g.endAt-app.hnow()):0;
+  $('#g-info').textContent=g.done?'Oyun bitti':g.timeUp?'Süre doldu · son tur':g.endAt?`Kalan süre ${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`:`Ev ${g.houses} · Otel ${g.hotels} bankada`;
+  $('#g-cash').textContent=g.pl[me]?(P.out?'İflas ettin':`Paran: ${TL(P.cash)}`):'İzleyici';
+  /* oyuncular */
+  $('#g-pls').innerHTML=g.order.map(pid=>{const p=g.pl[pid],Pp=S.players.find(x=>x.pid===pid)||{nick:'?'};const nprop=H.mine(g,pid).length;
+    return`<button class="pc ${g.turn===pid&&!g.done?'cur':''} ${p.out?'out':''} ${pid===me?'me':''}" data-pl="${esc(pid)}"><div class="nm"><i class="dot" style="background:${pcol(g,pid)}"></i><span>${Pp.bot?'🤖 ':''}${esc(Pp.bot?Pp.nick.replace(/^Bilgisayar /,''):Pp.nick)}${!Pp.on&&!Pp.bot?' 💤':''}</span></div>
+      <div class="cs">${p.out?'İflas':TL(p.cash)}</div><div class="ic">${nprop?nprop+' mülk':''}${p.jail?' · 🚔 hapiste':''}${p.jfc.length?' · 🎫'+p.jfc.length:''}</div></button>`}).join('');
+  /* kareler */
+  for(let i=0;i<40;i++){const c=$('#c'+i),o=g.own[i];let d='';
+    c.classList.toggle('own',o!=null);if(o!=null)c.style.setProperty('--oc',pcol(g,o));c.classList.toggle('mo',!!g.mort[i]);
+    const hs=g.hs[i]||0;if(hs)d+=`<span class="hsr">${hs===5?'<i class="o"></i>':'<i></i>'.repeat(hs)}</span>`;
+    if(g.mort[i])d+='<span class="mt">İPOTEK</span>';
+    const here=g.order.filter(pid=>!g.pl[pid].out&&g.pl[pid].pos===i);
+    if(here.length)d+=`<span class="tks">${here.map(pid=>`<i class="tk ${fresh&&hopPid===pid&&g.ev.t==='land'?'hop':''}" style="background:${pcol(g,pid)}" title="${esc(nick(pid))}"></i>`).join('')}</span>`;
+    c.querySelector('.dyn').innerHTML=d;
+    if(fresh&&g.ev.t==='land'&&g.ev.i===i){c.classList.remove('hl');void c.offsetWidth;c.classList.add('hl')}}
+  /* zarlar */
+  if(g.dice){$('#dice').innerHTML=g.dice.map(n=>dieHTML(n,fresh&&g.ev.t==='dice'?'roll':'')).join('')}
+  /* mesaj */
+  const L=g.log.slice(-2);$('#cmsg').innerHTML=L.map(x=>esc(x.t)).join('<br>');
+  drawActs(g);
+  if(fresh)lastEv=g.ev.id;
+  const tk=g.turn+':'+g.turnNo;if(tk!==lastTurnKey){if(lastTurnKey&&g.turn===me&&!g.done){SND.turn();toast('Sıra sende!')}lastTurnKey=tk}
+  $('#g-host').style.display=app.isHost()&&!g.done?'flex':'none';
+  $('#b-trade').innerHTML='🤝 Takas'+(g.trades.filter(t=>t.to===me).length?` <b>${g.trades.filter(t=>t.to===me).length}</b>`:'');
+  overlays(g)}
+function drawActs(g){const me=app.pid,P=g.pl[me],A=$('#acts');let h='';const cur=g.turn===me;
+  if(g.done){A.innerHTML='<div class="wtxt">Oyun bitti</div>';return}
+  if(!P||P.out){A.innerHTML=`<div class="wtxt">Sıra: ${esc(nick(g.turn))}</div>`;return}
+  const D=myDebts(g);
+  if(D.length){const d=D[0],need=D.reduce((a,x)=>a+x.amt,0),can=H.maxRaise(g,me)>=need;
+    h=`<div class="wtxt">Borcun: ${TL(d.amt)} → ${d.to?esc(nick(d.to)):'banka'}${d.why?' ('+esc(d.why)+')':''}<br>${P.cash>=d.amt?'Ödeyebilirsin.':can?'Para bul: mülk ipotek et ya da bina sat.':'Borcunu karşılayamıyorsun.'}</div>`;
+    h+=btn('paydebt',`Öde ${TL(d.amt)}`,'grn',{why:P.cash<d.amt?'Önce para bul: Mülklerim\'den ipotek et ya da bina sat':null});h+=`<button class="btn ghost" data-open="mine">Mülklerim</button>`;if(!can)h+=btn('bankrupt','İflas et','red');A.innerHTML=h;return}
+  if(g.debts.length){A.innerHTML=`<div class="wtxt">${esc(nick(g.debts[0].from))} borcunu ödemek için para arıyor…</div>`;return}
+  if(g.auc||g.aq){A.innerHTML='<div class="wtxt">Açık artırma sürüyor…</div>';return}
+  if(g.mq.length){A.innerHTML=`<div class="wtxt">${esc(nick(g.mq[0].pid))} ipotekli mülk için karar veriyor…</div>`;return}
+  if(cur){
+    if(g.phase==='roll'){if(P.jail){h=`<div class="wtxt">Hapistesin (${P.jail}. deneme). Çift atarsan çıkarsın.</div>`+btn('roll','🎲 Çift dene','')+btn('jailpay',`${TL(JAILFINE)} öde`,'ghost',{why:P.cash<JAILFINE?'Paran yetmiyor':null})+(P.jfc.length?btn('jailcard','🎫 Kartı kullan','ghost'):'')}
+      else h=btn('roll','🎲 Zar at','')}
+    else if(g.phase==='buy'){const i=g.pendBuy,s=SQ[i];h=`<div class="wtxt">${esc(s.n)} sahipsiz. Satın alacak mısın?</div>`+btn('buy',`Satın al ${TL(s.p)}`,'grn',{why:P.cash<s.p?'Paran yetmiyor; açık artırmaya çıkar ya da önce para bul':null})+btn('decline','Açık artırma','ghost')+`<button class="btn ghost" data-sqopen="${i}">Tapu</button>`}
+    else if(g.phase==='end'){h=g.again?`<div class="wtxt">Çift attın, bir daha at!</div>`+btn('roll','🎲 Tekrar at',''):btn('end','Turu bitir ✓','acc')}}
+  else{const t=nick(g.turn);h=`<div class="wtxt">Sıra: <span style="color:#f3d58c">${esc(t)}</span>${g.phase==='buy'&&g.pendBuy!=null?` · ${esc(SQ[g.pendBuy].n)} için karar veriyor`:''}</div>`}
+  A.innerHTML=h}
+
+/* ---------- pencereler ---------- */
+function ov(id,on){$(id).classList.toggle('on',!!on)}
+function overlays(g){const me=app.pid;
+  /* bitiş */
+  if(g.done&&g.rank){const key=app.S.gameId;if(sumShown!==key){sumShown=key;const r=g.rank;
+      $('#s-title').textContent='🏆 Oyun bitti!';
+      $('#s-body').innerHTML=`<p style="font-weight:800;font-size:18px;margin:4px 0">${esc(r[0].nick)} kazandı!</p>${standHTML(r,me)}<p class="worth">Puan = nakit + mülklerin değeri (ipotekliler yarı fiyat) + binaların maliyeti. İflas edenler 0.</p>`;
+      $('#b-again').style.display=app.isHost()?'':'none';setTimeout(()=>{ov('#ov-sum',1);confetti();SND.win()},600)}
+    ['#ov-auc','#ov-tin','#ov-mq'].forEach(x=>ov(x,0));return}
+  /* açık artırma */
+  if(g.auc)drawAuc(g);else ov('#ov-auc',0);
+  /* ipotek devri */
+  const mq=g.mq.find(m=>m.pid===me);
+  if(mq&&!g.auc){const i=mq.sq,P=g.pl[me];$('#mq-body').innerHTML=`<p style="font-weight:700"><b>${esc(SQ[i].n)}</b> sana ipotekli olarak geçti. Kurala göre ya ipoteği hemen kaldırırsın ya da şimdilik yalnızca %10 faiz ödersin (sonra kaldırmak istersen yine %10 faiz eklenir).</p>
+      <div class="acts">${btn('mdec',`İpoteği hemen kaldır (${TL(H.mortCost(i))})`,'grn',{sq:i,v:1,why:P.cash<H.mortCost(i)?'Paran yetmiyor':null})}${btn('mdec',`Sadece faiz öde (${TL(H.mortFee(i))})`,'ghost',{sq:i,v:0})}</div>`;ov('#ov-mq',1)}else ov('#ov-mq',0);
+  /* gelen takas */
+  const tin=g.trades.find(t=>t.to===me);
+  if(tin&&!g.auc&&!mq){$('#tin-body').innerHTML=`<p style="font-weight:800;font-size:17px">${esc(nick(tin.from))} sana bir teklif yaptı:</p>${tradeSummary(g,tin,true)}
+      <div class="acts">${btn('tresp','✓ Kabul et','grn',{v:tin.id})}<button class="btn ghost" data-counter="${tin.id}">Karşı teklif yap</button>${btn('treject','Reddet','ghost',{v:tin.id})}</div>`;ov('#ov-tin',1)}else ov('#ov-tin',0);
+  /* kart */
+  if(g.card&&g.card.id!==cardShown){const first=cardShown===0;cardShown=g.card.id;if(!first){const c=g.card;$('#card-body').innerHTML=`<div class="kart ${c.deck}"><div class="dn">${c.deck==='sans'?'❓ Şans':'💰 Hazine'}</div>${esc(c.m)}<div style="font-size:14px;margin-top:12px;opacity:.75">${esc(nick(c.pid))} çekti · kapatmak için dokun</div></div>`;ov('#ov-card',1);clearTimeout(window.__ct);window.__ct=setTimeout(()=>ov('#ov-card',0),4200)}}
+  /* açık pencereleri güncel tut */
+  if($('#ov-mine').classList.contains('on'))drawMine(g);
+  if($('#ov-sq').classList.contains('on')&&openSq!=null)drawSq(g,openSq);
+  if($('#ov-log').classList.contains('on'))drawLog(g);
+  if($('#ov-trade').classList.contains('on'))refreshTrade(g)}
+function drawAuc(g){const a=g.auc,me=app.pid,P=g.pl[me],s=SQ[a.sq];const left=Math.max(0,a.endAt-app.hnow());
+  let h=`<div class="deed">${deedHead(a.sq)}</div><div class="mut" style="font-weight:800">En yüksek teklif</div><div class="bigv" id="auc-bid">${a.bid?TL(a.bid):'—'}</div><div style="font-weight:800;margin-bottom:6px">${a.by?esc(nick(a.by)):'Henüz teklif yok'} · liste fiyatı ${TL(s.p)}</div>
+    <div class="timer"><i id="auc-t" style="width:${Math.min(100,left/150)}%"></i></div>`;
+  if(!P||P.out)h+='<p class="mut" style="font-weight:800">İzliyorsun.</p>';
+  else if(a.by===me)h+='<p style="font-weight:800;color:var(--g)">En yüksek teklif sende! Başkası artırmazsa mülk senin.</p>';
+  else if(a.passed.includes(me))h+='<p class="mut" style="font-weight:800">Pas geçtin. Diğerleri teklif veriyor.</p>';
+  else{const base=a.bid||0;h+=`<div class="aucg">${[10,50,100].map(k=>{const v=Math.max(10,base+k);return btn('bid',`${TL(v)}`,'grn',{v,why:v>P.cash?'Paran yetmiyor':null})}).join('')}</div>
+    <div class="row"><input class="t" id="auc-in" type="number" inputmode="numeric" min="${base+1}" placeholder="Başka tutar" style="flex:1 1 100px"><button class="btn sm" data-bidin="1" style="flex:0 0 auto">Teklif ver</button></div>
+    <div class="acts" style="margin-top:8px">${btn('pass','Pas geç','ghost')}</div><p class="mut" style="font-weight:700;margin:6px 0 0">Paran: ${TL(P.cash)}</p>`}
+  const k=a.sq+':'+a.n+':'+a.passed.length+':'+(P&&P.cash);if($('#auc-body').dataset.k!==k||!$('#ov-auc').classList.contains('on')){const typed=$('#auc-in')&&$('#auc-in').value;$('#auc-body').innerHTML=h;$('#auc-body').dataset.k=k;if(typed&&$('#auc-in'))$('#auc-in').value=typed}
+  ov('#ov-auc',1)}
+setInterval(()=>{const g=g0();if(!g)return;if(g.auc){const t=$('#auc-t');if(t)t.style.width=Math.min(100,Math.max(0,(g.auc.endAt-app.hnow())/150))+'%'}
+  if(g.endAt&&!g.done&&!g.timeUp){const left=Math.max(0,g.endAt-app.hnow());$('#g-info').textContent=`Kalan süre ${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`}},300);
+
+function drawSq(g,i){const s=SQ[i],o=g.own[i];let h=`<div class="deed">${deedHead(i)}${rentRows(i,g)}</div>`;
+  if(owns(i))h+=`<p style="font-weight:800;margin:4px 0">${o!=null?`Sahibi: <span style="color:${pcol(g,o)}">●</span> ${esc(nick(o))}${g.mort[i]?' · ipotekli':''}${g.hs[i]?' · '+(g.hs[i]===5?'otel':g.hs[i]+' ev'):''}`:`Sahibi yok · fiyatı ${TL(s.p)}`}</p>`;
+  else h+=`<p style="font-weight:700">${{go:`Buradan her geçişte ${TL(SALARY)} maaş alırsın.`,jail:'Hapse düşenler burada bekler; sadece geçiyorsan ziyaretçisin.',park:'Dinlenme yeri. Burada hiçbir şey olmaz.',gojail:'Buraya gelen doğruca hapse girer, maaş almaz.',
+    tax:`${TL(s.a||0)} vergi ödersin.`,sans:'Şans kartı çekersin.',hz:'Hazine kartı çekersin.'}[s.t]||''}</p>`;
+  const mb=manageBtns(g,i);if(mb)h+=`<div class="row" style="gap:6px">${mb}</div>`;$('#sq-body').innerHTML=h}
+function drawMine(g,who){const me=app.pid,pid=who||$('#ov-mine').dataset.who||me,P=g.pl[pid];if(!P)return;const mine=H.mine(g,pid),own=pid===me;
+  $('#mine-t').textContent=own?'Mülklerim':nick(pid)+' · mülkler';
+  let h=`<p style="font-weight:800;margin:0 0 6px">Nakit: ${TL(P.cash)} · Toplam servet: ${TL(H.worth(g,pid))}${P.jfc.length?` · 🎫 ${P.jfc.length} hapisten çıkış kartı`:''}</p>`;
+  if(!mine.length)h+='<p class="mut" style="font-weight:700">Henüz mülk yok.</p>';
+  const groups=[...Object.keys(GR),'rail','util'];
+  for(const gk of groups){const list=mine.filter(i=>(SQ[i].g||SQ[i].t)===gk);if(!list.length)continue;const isG=!!GR[gk];
+    const full=isG&&H.full(g,pid,gk),tot=isG?GSQ[gk].length:gk==='rail'?4:2;
+    h+=`<div class="ghd"><span>${isG?GR[gk].n:gk==='rail'?'Ulaşım noktaları':'İdareler'} · ${list.length}/${tot}${full?' ✓ tam set (kira 2 kat, ev dikilebilir)':''}</span>${own&&full&&H.gBuilt(g,gk)?btn('sellall','Tüm binaları sat','ghost sm',{g:gk}):''}</div>`;
+    for(const i of list)h+=`<div class="mrow"><i class="sw" style="background:${isG?GR[gk].c:'#5f6f7a'}"></i><div class="tx" data-sqopen="${i}">${esc(SQ[i].n)}<small>${statusOf(g,i)||'—'}</small></div>${own?`<div class="bt">${manageBtns(g,i)}</div>`:''}</div>`}
+  if(own)h+=`<p class="mut" style="font-size:13px;font-weight:700">Ev dikmek için renk grubunun hepsi sende olmalı ve evler arsalara eşit dağıtılmalı. Bina satışı yarı fiyatına olur. İpotekli arsadan kira alınmaz; kurtarmak %10 faizlidir.</p>`;
+  $('#mine-body').innerHTML=h}
+function drawLog(g){$('#log-body').innerHTML=g.log.slice().reverse().map(x=>`<li>${esc(x.t)}</li>`).join('')}
+
+/* ---------- takas ---------- */
+let TR=null;
+function tradable(g,i){const s=SQ[i];return!(s.g&&H.gBuilt(g,s.g))}
+function tradeSummary(g,t,forMe){const side=(c,p,j)=>{const a=p.map(i=>`<span style="white-space:nowrap"><i class="dot" style="display:inline-block;vertical-align:-2px;background:${SQ[i].g?GR[SQ[i].g].c:'#5f6f7a'}"></i> ${esc(SQ[i].n)}${g.mort[i]?' (ipotekli)':''}</span>`);if(c)a.push('<b>'+TL(c)+'</b>');if(j)a.push(j+' hapisten çıkış kartı');return a.join(', ')||'hiçbir şey'};
+  return`<div class="tsum">${forMe?'Sana verecek':esc(nick(t.from))+' verecek'}: ${side(t.gc,t.gp,t.gj)}<br>${forMe?'Senden istiyor':esc(nick(t.to))+' verecek'}: ${side(t.rc,t.rp,t.rj)}</div>`}
+function openTrade(pre){const g=g0();if(!g)return;const me=app.pid;if(!g.pl[me]||g.pl[me].out){toast('Oyunda değilsin.');return}
+  const others=g.order.filter(p=>p!==me&&!g.pl[p].out);if(!others.length)return;
+  TR=pre||{to:others[0],gp:[],rp:[],gc:0,rc:0,gj:0,rj:0};renderTrade(g);ov('#ov-trade',1)}
+function refreshTrade(g){if(!TR)return;const k=JSON.stringify([g.own,g.hs,g.trades.filter(t=>t.from===app.pid).map(t=>t.id),g.pl[app.pid]&&g.pl[app.pid].cash]);if($('#tr-body').dataset.k===k)return;renderTrade(g)}
+function renderTrade(g){const me=app.pid;const others=g.order.filter(p=>p!==me&&!g.pl[p].out);if(!others.includes(TR.to))TR.to=others[0];
+  const out=g.trades.find(t=>t.from===me);
+  const list=(pid,sel,key)=>{const L=H.mine(g,pid);if(!L.length)return'<p class="mut" style="font-weight:700;margin:2px 0">Mülk yok</p>';return L.map(i=>{const ok=tradable(g,i);return`<label class="tchk ${ok?'':'no'}"><input type="checkbox" data-tk="${key}" value="${i}" ${sel.includes(i)?'checked':''} ${ok?'':'disabled'}><i class="dot" style="background:${SQ[i].g?GR[SQ[i].g].c:'#5f6f7a'}"></i>${esc(SQ[i].n)}${g.mort[i]?' <small>(ipotekli)</small>':''}${ok?'':' <small>(binalı grup)</small>'}</label>`}).join('')};
+  let h='';
+  if(out)h+=`<div class="tsum" style="background:#fff2c9">Bekleyen teklifin (${esc(nick(out.to))}):${tradeSummary(g,out,false).replace('<div class="tsum">','<div>')}<div class="row" style="margin-top:6px">${btn('tcancel','Teklifi geri çek','ghost sm',{v:out.id})}</div></div>`;
+  h+=`<label class="f" style="margin-top:4px">Kiminle?</label><div class="seg" id="tr-to">${others.map(p=>`<button data-p="${esc(p)}" class="${p===TR.to?'on':''}"><i class="dot" style="display:inline-block;vertical-align:-2px;background:${pcol(g,p)}"></i> ${esc(nick(p))}</button>`).join('')}</div>
+   <div class="tcols" style="margin-top:10px"><div class="tcol"><h4>Sen veriyorsun</h4>${list(me,TR.gp,'gp')}<label class="f" style="margin:8px 0 4px;font-size:14px">Para (₺, en çok ${TL(g.pl[me].cash)})</label><input class="t" type="number" inputmode="numeric" min="0" data-tn="gc" value="${TR.gc||''}" placeholder="0">
+     ${g.pl[me].jfc.length?`<label class="tchk"><input type="checkbox" data-tj="gj" ${TR.gj?'checked':''}>🎫 Hapisten çıkış kartı</label>`:''}</div>
+   <div class="tcol"><h4>${esc(nick(TR.to))} veriyor</h4>${list(TR.to,TR.rp,'rp')}<label class="f" style="margin:8px 0 4px;font-size:14px">Para (₺, en çok ${TL(g.pl[TR.to].cash)})</label><input class="t" type="number" inputmode="numeric" min="0" data-tn="rc" value="${TR.rc||''}" placeholder="0">
+     ${g.pl[TR.to].jfc.length?`<label class="tchk"><input type="checkbox" data-tj="rj" ${TR.rj?'checked':''}>🎫 Hapisten çıkış kartı</label>`:''}</div></div>
+   <p class="mut" style="font-size:13px;font-weight:700;margin:8px 0">Binası olan renk grubundaki arsalar takas edilemez. İpotekli mülkü alan, %10 faiz öder ya da ipoteği hemen kaldırır.</p>
+   <button class="btn wide grn" id="tr-send">Teklifi gönder</button>`;
+  $('#tr-body').innerHTML=h;$('#tr-body').dataset.k=JSON.stringify([g.own,g.hs,g.trades.filter(t=>t.from===me).map(t=>t.id),g.pl[me].cash])}
+$('#tr-body').addEventListener('click',e=>{const b=e.target.closest('#tr-to button');if(b){TR.to=b.dataset.p;TR.rp=[];TR.rc=0;TR.rj=0;renderTrade(g0());return}
+  if(e.target.closest('#tr-send')){const g=g0();const t={...TR};if(!t.gp.length&&!t.rp.length&&!t.gc&&!t.rc&&!t.gj&&!t.rj){toast('Bir şey seç: mülk, para ya da kart.');return}
+    if(t.gc>g.pl[app.pid].cash){toast('O kadar paran yok.');return}if(t.rc>g.pl[t.to].cash){toast(nick(t.to)+' oyuncusunun o kadar parası yok.');return}
+    app.act('trade',t);toast('Teklif gönderildi.');TR={to:t.to,gp:[],rp:[],gc:0,rc:0,gj:0,rj:0};ov('#ov-trade',0)}});
+$('#tr-body').addEventListener('change',e=>{const x=e.target;if(x.dataset.tk){const k=x.dataset.tk,v=+x.value;TR[k]=x.checked?[...TR[k],v]:TR[k].filter(y=>y!==v)}
+  if(x.dataset.tj)TR[x.dataset.tj]=x.checked?1:0});
+$('#tr-body').addEventListener('input',e=>{const x=e.target;if(x.dataset.tn)TR[x.dataset.tn]=Math.max(0,Math.floor(+x.value||0))});
+
+/* ---------- tıklamalar ---------- */
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-x]')){e.target.closest('.ov').classList.remove('on');return}
+  if(e.target.closest('#ov-card')){ov('#ov-card',0);return}
+  const ab=e.target.closest('[data-a]');
+  if(ab){if(ab.classList.contains('dis')){toast(ab.dataset.why||'Şu an yapılamaz');return}const a=ab.dataset.a,d={};if(ab.dataset.sq!=null)d.sq=+ab.dataset.sq;if(ab.dataset.g)d.g=ab.dataset.g;
+    if(a==='bankrupt'&&!confirm('İflas edersen oyundan çıkarsın. Emin misin?'))return;
+    if(a==='bid')d.amt=+ab.dataset.v;if(a==='mdec')d.lift=ab.dataset.v==='1';
+    if(a==='tresp'||a==='treject'||a==='tcancel')d.id=+ab.dataset.v;if(a==='tresp')d.ok=true;
+    SND.tap();app.act(a==='treject'?'tresp':a,d);return}
+  if(e.target.closest('[data-bidin]')){const v=Math.floor(+$('#auc-in').value||0);const g=g0();if(!g||!g.auc)return;if(v<=g.auc.bid){toast('Teklif şu anki tekliften yüksek olmalı.');return}if(v>g.pl[app.pid].cash){toast('Paran yetmiyor.');return}app.act('bid',{amt:v});const ai=$('#auc-in');if(ai)ai.value='';return}
+  const ct=e.target.closest('[data-counter]');if(ct){const g=g0(),t=g.trades.find(x=>x.id===+ct.dataset.counter);if(!t)return;app.act('tresp',{id:t.id,ok:false});openTrade({to:t.from,gp:t.rp.slice(),rp:t.gp.slice(),gc:t.rc,rc:t.gc,gj:t.rj,rj:t.gj});return}
+  const so=e.target.closest('[data-sqopen]');if(so){openSq=+so.dataset.sqopen;drawSq(g0(),openSq);ov('#ov-sq',1);return}
+  const op=e.target.closest('[data-open]');if(op&&op.dataset.open==='mine'){$('#ov-mine').dataset.who='';drawMine(g0());ov('#ov-mine',1);return}
+  const cell=e.target.closest('.cell');if(cell&&g0()){openSq=+cell.dataset.sq;drawSq(g0(),openSq);ov('#ov-sq',1);return}
+  const pc=e.target.closest('.pc[data-pl]');if(pc&&g0()){$('#ov-mine').dataset.who=pc.dataset.pl;drawMine(g0(),pc.dataset.pl);ov('#ov-mine',1);return}
+});
+$('#b-mine').addEventListener('click',()=>{const g=g0();if(!g)return;$('#ov-mine').dataset.who='';drawMine(g);ov('#ov-mine',1)});
+$('#b-trade').addEventListener('click',()=>openTrade(TR));
+$('#b-log').addEventListener('click',()=>{const g=g0();if(!g)return;drawLog(g);ov('#ov-log',1)});
+$('#b-rules').addEventListener('click',()=>ov('#ov-rules',1));
+$('#b-endnow').addEventListener('click',()=>{if(confirm('Oyun şimdi bitirilsin mi? En zengin oyuncu kazanır.'))app.act('endnow')});
+$('#b-again').addEventListener('click',()=>app.send('lobby'));
+$('#b-board').addEventListener('click',()=>ov('#ov-sum',0));
+$('#rules-body').innerHTML=`
+<h4>Amaç</h4><p>Semt satın al, ev ve otel dik, rakiplerinden kira topla. Diğer herkes iflas edince kazanırsın. Süre sınırı varsa süre dolduğunda en zengin oyuncu kazanır.</p>
+<h4>Sıran gelince</h4><p>İki zar at ve ilerle. Çift atarsan bir kez daha atarsın; üst üste üç çift atan doğruca hapse girer. Başlangıç karesinden her geçişte ${TL(SALARY)} maaş alırsın.</p>
+<h4>Sahipsiz mülk</h4><p>Geldiğin sahipsiz mülkü liste fiyatından alabilirsin. Almazsan açık artırmaya çıkar ve herkes (sen de) teklif verebilir; 8 saniye kimse artırmazsa en yüksek teklif kazanır.</p>
+<h4>Kira</h4><p>Başkasının mülküne gelince kira ödersin. Bir renk grubunun hepsi tek kişideyse boş arsaların kirası iki katına çıkar. Ulaşım noktaları (otogar, gar, liman, havalimanı): sahibinin kaç tanesi varsa ₺25, ₺50, ₺100, ₺200. İdareler: zarın 4 katı, ikisi de aynı kişideyse 10 katı. İpotekli mülkten kira alınmaz.</p>
+<h4>Ev ve otel</h4><p>Renk grubunun hepsi sendeyse ev dikebilirsin. Evleri eşit dağıtmak zorundasın: bir arsaya 2. evi dikmeden gruptaki her arsada 1 ev olmalı. 4 evden sonra otel gelir. Bankada 32 ev ve 12 otel var; biterse bekleyen inşa edemez. Binalar bankaya yarı fiyatına satılır.</p>
+<h4>İpotek</h4><p>Binası olmayan bir mülkü fiyatının yarısına ipotek edebilirsin. Kurtarmak için ipotek bedeli + %10 faiz ödersin. İpotekli mülk başkasına geçerse yeni sahibi ya hemen kurtarır ya da şimdilik %10 faiz öder.</p>
+<h4>Hapis</h4><p>Hapisteyken ${TL(JAILFINE)} ödeyerek, hapisten çıkış kartı kullanarak ya da çift atarak çıkarsın. Üçüncü denemede de çift gelmezse ${TL(JAILFINE)} ödeyip çıkarsın. Hapisteyken de kira toplamaya devam edersin.</p>
+<h4>Takas</h4><p>İstediğin zaman başka bir oyuncuya mülk, para ve hapisten çıkış kartı içeren takas teklif edebilirsin. Binası olan gruptaki arsalar takas edilemez.</p>
+<h4>Borç ve iflas</h4><p>Paran yetmezse önce bina satıp mülk ipotek ederek para bulursun. Yine de yetmiyorsa iflas edersin: borçlu olduğun oyuncuya tüm paran ve mülklerin geçer; bankaya borçluysan mülklerin açık artırmaya çıkar.</p>
+<h4>Ev kuralı (isteğe bağlı)</h4><p>Oda sahibi açtıysa Başlangıç karesinin tam üstüne gelen ${TL(SALARY*2)} alır.</p>`;
+</script>
+<script src="../ortak/tamekran.js?v=1"></script>
+</body>
+</html>
