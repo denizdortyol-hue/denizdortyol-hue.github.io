@@ -191,6 +191,57 @@ button.stack{cursor:pointer;padding:0}
 .rules ul{margin:0;padding-left:20px}.rules li{margin:4px 0}
 .rules .ex{background:var(--soft);border-radius:12px;padding:8px 10px;margin:6px 0;font-weight:700;font-size:15px}
 .wh{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-items:flex-start;margin:4px 0}.wh .tile{width:26px;font-size:14px;padding-bottom:7px}
+
+/* ================= mavi masa düzeni (yatay okey masası) ================= */
+body:has(#s-game.on){background:#0c2b47}
+body:has(#s-game.on)::before{background:
+  radial-gradient(circle at 20% 30%,rgba(255,255,255,.05) 0 2px,transparent 3px) 0 0/46px 46px,
+  repeating-radial-gradient(circle at 15% 25%,rgba(255,255,255,.035) 0 6px,transparent 6px 22px),
+  repeating-radial-gradient(circle at 85% 70%,rgba(255,255,255,.03) 0 6px,transparent 6px 24px),
+  radial-gradient(ellipse at 50% 40%,#2a7fb3,#1b5f8e 50%,#0f3d63 100%)}
+.board{background:
+  linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 0 0/14px 14px,
+  linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 0 0/14px 14px,
+  linear-gradient(#173d62,#12324f);border:2px solid rgba(8,24,40,.65);border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 4px 14px rgba(0,0,0,.35);
+  grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr) 58px minmax(56px,.42fr) auto;grid-template-areas:"zl za zr gp zp sb" "zl zm zr gp zp sb";gap:0;padding:4px}
+.zone.za,.zone.zm{border-left:1.5px solid rgba(160,200,240,.45);border-right:1.5px solid rgba(160,200,240,.45)}
+.zone:empty::before{opacity:.45;color:#cfe4ff}
+.gp{background:rgba(6,20,34,.35);border-left:1.5px solid rgba(160,200,240,.35);border-right:1.5px solid rgba(160,200,240,.35);gap:6px;padding:4px 3px}
+.tags{display:grid;gap:3px;width:100%}
+.tags span{display:block;text-align:center;font:800 9.5px/1.25 Outfit,sans-serif;color:#cfe4ff;background:#0b2238;border:1px solid rgba(160,200,240,.35);border-radius:4px;padding:2px 1px;white-space:nowrap}
+.tags span.on{background:#1f6a3e;color:#fff;border-color:#2f9a5a}
+.tags span[data-a]{cursor:pointer}
+.gos .tile{width:34px;font-size:19px}
+.pile{background:linear-gradient(160deg,#fffdf6,#e9e3d6);color:#33475c;box-shadow:0 1px 0 #fff inset,0 2px 0 #c9c1b0,0 4px 0 #a99f8b,0 6px 8px rgba(0,0,0,.45)}
+.plbl{color:#cfe4ff}
+.zone.zp{grid-area:zp;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:3px;padding:3px;
+  background:linear-gradient(90deg,transparent calc(33% - 1px),rgba(160,200,240,.3) 33%,transparent calc(33% + 1px),transparent calc(66% - 1px),rgba(160,200,240,.3) 66%,transparent calc(66% + 1px))}
+.meld.pr{padding:1px 2px 1px 5px}
+.meld.pr::before,.meld.own::before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:3px;border-radius:2px;background:var(--oc,#fff)}
+.meld.o0{--oc:#ffd75e}.meld.o1{--oc:#7cc4ff}.meld.o2{--oc:#ff8ab0}.meld.o3{--oc:#8be05a}
+.sidebtns{grid-area:sb;display:none;flex-direction:column;justify-content:center;gap:7px;padding:0 4px 0 8px;min-width:0}
+.sidebtns.on{display:flex}
+.sidebtns .btn{min-height:34px;height:auto;padding:6px 10px;border-radius:9px;font:900 12.5px/1.1 Outfit,sans-serif;white-space:nowrap;background:linear-gradient(#ffffff,#dfe6ee);color:#1d3650;box-shadow:0 3px 0 #8fa3b8,0 5px 8px rgba(0,0,0,.35);border:0}
+.sidebtns .btn.grn{background:linear-gradient(#ffffff,#d8f1e1);color:#175c34}
+.sidebtns .btn.acc{background:linear-gradient(#ffffff,#fbe9cf);color:#7a4a12}
+.sidebtns .btn.brd{background:linear-gradient(#ffe3e3,#f2b9b9);color:#7a1f2b}
+.sidebtns .btn:disabled{background:linear-gradient(#9fb2c4,#8499ad);color:#e8eef4;box-shadow:0 3px 0 #5f7387}
+/* oyuncu etiketleri: koyu lacivert */
+.pill,.vpill,.me-pill{background:linear-gradient(#173a5c,#0d2640);border-color:#7fb2e0}
+.vpill .pi,.pill .pi,.me-pill .pi{background:#cfe4ff}
+.seat.left .vpill{box-shadow:inset 3px 0 0 #8be05a,0 2px 6px rgba(0,0,0,.4)}.seat.right .vpill{box-shadow:inset -3px 0 0 #7cc4ff,0 2px 6px rgba(0,0,0,.4)}
+.seat.top .pill{box-shadow:inset 0 -3px 0 #ff8ab0,0 2px 6px rgba(0,0,0,.4)}
+.bdg{background:#0b2238;border-color:#7fb2e0;font-size:12px}.bdg.y{background:#2e6fa8;color:#fff;border-color:#9fd0ff}
+.seat.cur .pill,.seat.cur .vpill,.me-pill.cur{border-color:#ffd75e;background:linear-gradient(#24578a,#163c63)}
+.stack{border-color:rgba(160,200,240,.35);background:rgba(6,20,34,.3)}
+/* ıstaka: bal rengi tahta */
+.rack{background:linear-gradient(#f2b632,#d9951c 55%,#c07c12);box-shadow:0 2px 0 rgba(255,255,255,.45) inset,0 -2px 0 rgba(0,0,0,.2) inset,0 5px 0 #8a5608,0 8px 16px rgba(0,0,0,.45)}
+.rrow::after{background:linear-gradient(#c98318,#9b600c)}
+.rack .tile{background:linear-gradient(#ffffff,#f3f1ec 70%,#e4e0d6)}
+.tile.dim{filter:saturate(.35) brightness(.78);opacity:.86}
+.sbtn{background:linear-gradient(#1f4f80,#123459);box-shadow:inset 0 0 0 2px rgba(160,200,240,.35),0 4px 0 #081c30}
+.legend{background:rgba(40,25,5,.6)}
+@media (max-width:760px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) 44px minmax(46px,.4fr) auto}.sidebtns .btn{font-size:11px;padding:5px 7px;min-height:28px}.tags span{font-size:8px}.gos .tile{width:28px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -225,7 +276,9 @@ button.stack{cursor:pointer;padding:0}
       <div class="zone za" id="z-A"></div>
       <div class="zone zm" id="z-M"></div>
       <div class="zone zr" id="z-R"></div>
-      <div class="gp"><div class="gos" id="g-gos"></div><button class="pile" id="g-pile" aria-label="Ortadan çek"></button><span class="plbl" id="g-plbl"></span></div>
+      <div class="zone zp" id="z-P" data-e="Çiftler"></div>
+      <div class="sidebtns" id="g-side"></div>
+      <div class="gp"><div class="tags" id="g-tags"></div><div class="gos" id="g-gos"></div><button class="pile" id="g-pile" aria-label="Ortadan çek"></button><span class="plbl" id="g-plbl"></span></div>
     </div>
     <div class="slots"><div class="dsc tr" id="d-R"></div><div class="dsc br"><div class="stack" id="g-mydisc"></div><span class="lbl">Attığın</span></div></div>
     <div class="seat right" id="st-R"></div>
@@ -335,6 +388,7 @@ $('#s-timer').addEventListener('change',()=>app.sendSettings(readSet()));
 
 /* ---------- ıstaka (taş dizimi yalnız bu cihazda) ---------- */
 const COLN=15,ROWS=2,NC=COLN*ROWS;
+let assist=LS.get('o101_assist',true);
 let rack=new Array(NC).fill(null),sel=null,rackKey='',pendingIdx=null;
 function syncRack(hand,g){const key=app.S.gameId+'-'+g.handNo;if(key!==rackKey){rackKey=key;rack=LS.get('o101r_rack_'+key,null)||new Array(NC).fill(null);if(rack.length!==NC)rack=new Array(NC).fill(null);sel=null;
     if(!rack.some(Boolean)){rack=layout(bestLayout(hand,g.ok,null))}}
@@ -425,6 +479,7 @@ $('#g-rack').addEventListener('click',e=>{if(justDragged)return;const cell=e.tar
 $('#g-masa').addEventListener('click',e=>{const m=e.target.closest('.meld[data-m]');if(!m)return;if(!sel){if(canPlay()&&app.S.g.opened[app.pid])toast('Önce ıstakadan işleyeceğin taşı seç, sonra pere dokun.');return}doIsle(sel,+m.dataset.m);draw()});
 $('#g-pile').addEventListener('click',()=>{const g=app.S.g;if(mine()&&g.phase==='draw'){app.act('draw');SND.clack()}});
 $('#g-left').addEventListener('click',takeLeft);
+$('#g-tags').addEventListener('click',e=>{if(e.target.closest('[data-a="assist"]')){assist=!assist;LS.set('o101_assist',assist);draw()}});
 $('#s-game').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='throw'){if(!sel)return toast('Önce atacağın taşa dokun.');doDiscard(sel)}else if(a==='back')app.act('back');else if(a==='best')sortSeri();else if(a==='csort')sortCift();else if(a==='open')doOpen('seri');else if(a==='cift')doOpen('cift');else if(a==='lay')doLay();else if(a==='laypair')doLay('pair');else if(a==='isleall')doIsleAll()});
 $('#b-nexthand').addEventListener('click',()=>app.act('next'));
@@ -450,15 +505,17 @@ function evText(e,g){const n=e.pid?nick(e.pid):'';
 
 /* ---------- çizim ---------- */
 function seatStatus(g,p){const op=g.opened[p];if(!op)return{t:'açmadı',y:false};if(op==='cift')return{t:g.table.filter(m=>m.o===p&&m.t==='pair').length+' çift',y:true};return{t:'açtı',y:true}}
-function seatHTML(g,S,p,side){const P=S.players.find(x=>x.pid===p)||{nick:'?'},n=g.counts[p]||0,cur=g.turn===p&&!g.summary,st=seatStatus(g,p);
+function seatHTML(g,S,p,side){const P=S.players.find(x=>x.pid===p)||{nick:'?'},n=g.counts[p]||0,cur=g.turn===p&&!g.summary,st0=seatStatus(g,p);const ov=g.opened[p]==='seri'?openVal(g,p):0;const st=ov?{t:String(ov),y:true}:st0;
   const ic=P.bot?'🤖':(!P.on?'💤':'👤'),tot=g.totals[p]||0,pen=g.pen[p]?` +${g.pen[p]}`:'';
   const tip=`${P.nick} · ${n} taş · ${st.t} · toplam ceza ${tot}${g.pen[p]?` (bu el +${g.pen[p]})`:''}`;
   const html=side==='top'?`<span class="bdg" title="Toplam ceza">${tot}${pen}</span><span class="pill" title="${esc(tip)}"><span class="pi">${ic}</span>${esc(short(p))}<span class="bdg ${st.y?'y':''}">${st.t}</span><span style="opacity:.85;font-size:11px">${n} taş</span></span>`
     :`<span class="bdg ${st.y?'y':''}">${st.t}</span><div class="vpill" title="${esc(tip)}"><span class="pi">${ic}</span><span class="vn">${esc(short(p))}</span></div><span class="vsub">${n} taş<br>ceza ${tot}${pen}</span>`;
   return{cls:cur,html}}
 function stackHTML(g,p,can){const arr=(g.discs&&g.discs[p])||[],top=g.tops[p];return{cls:(top?'has':'')+(arr.length>1?' many':'')+(can?' can':''),html:top?tileHTML(top,g.ok,'disc')+(arr.length>1?`<span class="dcount">${arr.length}</span>`:''):''}}
-function meldsHTML(g,p,selFit){return g.table.filter(m=>m.o===p).map(m=>{const fit=selFit&&islePlan(sel,m,g.ok);
-  return`<div class="meld${fit?' fit':''}" data-m="${m.id}" role="button" aria-label="${esc(short(m.o))} peri, ${K101.meldVal(m)}">${m.tiles.map(t=>tileHTML(t,g.ok,'mini')).join('')}</div>`}).join('')}
+function meldsHTML(g,p,selFit,pairs){return g.table.filter(m=>pairs?m.t==='pair':(m.o===p&&m.t!=='pair')).map(m=>{const fit=selFit&&islePlan(sel,m,g.ok);
+  return`<div class="meld${fit?' fit':''}${pairs?' pr o'+ownIdx(g,m.o):''}" data-m="${m.id}" role="button" aria-label="${esc(short(m.o))} peri, ${K101.meldVal(m)}">${m.tiles.map(t=>tileHTML(t,g.ok,'mini')).join('')}</div>`}).join('')}
+function ownIdx(g,p){const i=g.order.indexOf(app.pid);return(g.order.indexOf(p)-i+4)%4}
+function openVal(g,p){return g.table.filter(m=>m.o===p&&m.t!=='pair').reduce((s,m)=>s+K101.meldVal(m),0)}
 /* bölge taşarsa taşları küçült (asla diğer bölgeye taşmaz) */
 function fitZones(){document.querySelectorAll('#g-masa .zone').forEach(z=>{z.classList.remove('sm','xs');if(!z.children.length)return;
   const over=()=>z.scrollHeight>z.clientHeight+1||z.scrollWidth>z.clientWidth+1;if(over()){z.classList.add('sm');if(over()){z.classList.remove('sm');z.classList.add('xs')}}})}
@@ -484,6 +541,8 @@ function draw(){if(!drag)killGhost();const S=app.S,g=S&&S.g;if(!g||!g.ok)return;
   $('#z-L').dataset.e=zl(L);$('#z-L').innerHTML=meldsHTML(g,L,selFit);
   $('#z-R').dataset.e=zl(R);$('#z-R').innerHTML=meldsHTML(g,R,selFit);
   $('#z-M').dataset.e=g.opened[pid]?'':'Açınca perlerin buraya iner';$('#z-M').innerHTML=meldsHTML(g,pid,selFit);
+  $('#z-P').innerHTML=meldsHTML(g,null,selFit,true);
+  $('#g-tags').innerHTML=`<span class="on">${g.mode==='katla'?'Katlamalı':'Normal'}</span><span class="${assist?'on':''}" data-a="assist" role="button">Yardımlı</span><span>${g.handNo}. el / ${g.nHands}</span>`;
   fitZones();
   /* "Sen" etiketi, otomatik toplam ve düğmeler */
   const AI=autoInfo(g,h),op=g.opened[pid],took=g.phase==='took'&&me,canO=canPlay();let au='',left='',right='',badge='';
@@ -503,13 +562,14 @@ function draw(){if(!drag)killGhost();const S=app.S,g=S&&S.g;if(!g||!g.ok)return;
   if(took)right+=B('back','brd','Geri bırak',true,'b-back');else if(me&&g.phase==='play')right+=B('throw','','Taşı at',!!sel,'b-throw');
   const meP=$('#g-me');meP.classList.toggle('cur',me);
   meP.innerHTML=`<span class="pi">👤</span>${me?'Sıra sende':'Sen'} <small>${au}</small>`;meP.title=[`Toplam ceza: ${g.totals[pid]||0}`,needNote(g,'seri'),needNote(g,'cift'),took?`Aldığın ${tname(g.took,ok)} bu sırada kullanılmalı`:''].filter(Boolean).join(' · ');
-  $('#g-actsL').innerHTML=left;$('#g-actsR').innerHTML=right;
+  $('#g-actsL').innerHTML='';$('#g-actsR').innerHTML='';$('#g-side').innerHTML=left+right;$('#g-side').classList.toggle('on',!!(left+right));
   const mb=$('#g-mybadge');mb.textContent=badge;mb.title=op?'Elindeki taşların cezası':'Otomatik toplam';
   /* ıstaka: işlek ve okey taşlar işaretli */
-  let nIsl=0,nOk=0;
+  let nIsl=0,nOk=0;const useful=new Set();if(assist){const pr=(op==='cift'||(!op&&!(AI.best&&AI.best.ok)&&AI.pairs>=3))?bestPairs(h,ok):null;(pr||((AI.best&&AI.best.melds)||[])).forEach(m=>m.forEach(t=>useful.add(t)))}
   for(let r=0;r<ROWS;r++){$('#r'+r).innerHTML=rack.slice(r*COLN,r*COLN+COLN).map((t,k)=>{const idx=r*COLN+k;if(!t)return`<span class="cell empty${sel?' tgt':''}" data-i="${idx}"></span>`;
     const w=isWild(t,ok),il=!w&&isIslek(t,g.table,ok);if(il)nIsl++;if(w)nOk++;
-    return`<span class="cell" data-i="${idx}">${tileHTML(t,ok,(t===sel?'sel ':'')+(took&&t===g.took?'must ':'')+(il?'isl ':'')+(w?'okt':''),il)}</span>`}).join('')}
+    const dm=assist&&!w&&!il&&!useful.has(t)&&t!==sel;
+    return`<span class="cell" data-i="${idx}">${tileHTML(t,ok,(dm?'dim ':'')+(t===sel?'sel ':'')+(took&&t===g.took?'must ':'')+(il?'isl ':'')+(w?'okt':''),il)}</span>`}).join('')}
   $('#g-legend').innerHTML=(nIsl?`<i style="background:var(--isl)"></i>işlek `:'')+(nOk?`<i style="background:#e2b13c"></i>okey `:'')+'· atarsan 101 ceza';
   $('#g-legend').style.display=nIsl||nOk?'':'none';
   $('#g-rack').classList.toggle('me',me);
