@@ -60,5 +60,10 @@ function recv(m){if(!m||m.k!=='chat')return false;const n=String(m.n||'?').slice
   if(open)paint();else if(!mine){unread++;badge();if(x){const pk=$('sb-peek');pk.innerHTML=`<b>${esc(n)}:</b> ${esc(x)}`;pk.classList.add('on');clearTimeout(peekT);peekT=setTimeout(()=>pk.classList.remove('on'),3500)}}
   return true}
 function room(c){c=c||null;if(c===code)return;code=c;build();document.documentElement.classList.toggle('sb-on',!!code);if(!code){$('sb-btn').classList.remove('on');toggle(false);return}load();unread=0;badge();$('sb-btn').classList.add('on');if(open)paint()}
-window.Sohbet={init(opts){o=opts;if(document.body)build();else document.addEventListener('DOMContentLoaded',build)},recv,room,EMO};
+window.Sohbet={init(opts){o=opts;if(document.body)build();else document.addEventListener('DOMContentLoaded',build);if(window.Sesli)Sesli.init(opts)},
+  recv(m){if(m&&m.k==='v')return window.Sesli?Sesli.recv(m):true;return recv(m)},
+  room(c){room(c);if(window.Sesli)Sesli.room(c)},EMO};
+/* canlı sesli sohbet: ayrı dosyada, sohbetin olduğu her oyunda otomatik yüklenir */
+{const base=(()=>{try{return new URL('.',document.currentScript.src).href}catch(e){return'/ortak/'}})();const sc=document.createElement('script');sc.src=base+'sesli.js?v=1';
+  sc.onload=()=>{if(!window.Sesli)return;if(o)Sesli.init(o);if(code)Sesli.room(code)};(document.head||document.documentElement).appendChild(sc)}
 })();

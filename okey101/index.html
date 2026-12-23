@@ -62,7 +62,9 @@ body:has(#s-game.on) .wrap{max-width:none;padding:0;zoom:1}
 #s-game.on{position:fixed;inset:0;height:100vh;height:100dvh;max-width:none;display:flex;flex-direction:column;gap:3px;animation:none;color:#fff;
   padding:max(3px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
 #s-game .hostpin{display:none!important}
-body:has(#s-game.on) #mute,body:has(#s-game.on) #bigtxt,body:has(#s-game.on) #sb-btn{display:none!important}
+body:has(#s-game.on) #mute,body:has(#s-game.on) #bigtxt,body:has(#s-game.on) #sb-btn,body:has(#s-game.on) #sv-btn,body:has(#s-game.on) #sv-peek{display:none!important}
+body:has(#s-game.on) #sv-btn.in{display:grid!important;top:calc(4px + env(safe-area-inset-top));left:calc(152px + env(safe-area-inset-left));right:auto;bottom:auto;width:36px;height:36px;box-shadow:0 2px 0 #1f6646}body:has(#s-game.on) #sv-btn.in svg{width:22px;height:22px}body:has(#s-game.on) #sv-btn.in i{display:none!important}
+body:has(#s-game.on) #sv-pan{bottom:auto;top:56px;right:12px;max-height:calc(100dvh - 70px);overflow:auto}
 body:has(#s-game.on) #sb-peek{top:36px;bottom:auto;left:50px;right:auto}
 body:has(#s-game.on) #sb-pan:not(.on){transform:translateY(calc(100% + 60px))}
 /* üst çubuk */
@@ -255,6 +257,7 @@ body:has(#s-game.on)::before{background:
         <button class="mi" data-mi="mute" id="mi-mute">🔊 Ses</button>
         <button class="mi" data-mi="big" id="mi-big">A+ Yazıyı büyüt</button>
         <button class="mi" data-mi="chat">💬 Sohbet ve tepkiler</button>
+        <button class="mi" data-mi="voice">🎤 Sesli sohbet</button>
         <button class="mi" id="b-endnow" style="display:none">⏹ Oyunu bitir</button>
         <button class="mi" id="b-showsum" style="display:none">📋 El sonucunu göster</button>
         <a class="mi" href="../">← Oyun Salonuna dön</a>
@@ -298,7 +301,7 @@ body:has(#s-game.on)::before{background:
 <div class="rules" id="rules-body"></div><button class="btn wide" data-close style="margin-top:14px">Anladım</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
 <script src="../ortak/ikon.js?v=1"></script>
-<script src="../ortak/sohbet.js?v=1"></script>
+<script src="../ortak/sohbet.js?v=2"></script>
 <script src="../ortak/oda.js?v=10"></script>
 <script src="kural.js?v=1"></script>
 <script>
@@ -380,7 +383,7 @@ $('#s-timer').addEventListener('change',()=>app.sendSettings(readSet()));
 (function(){const mb=$('#b-menu'),m=$('#g-menu');const close=()=>{m.hidden=true;mb.setAttribute('aria-expanded','false')};
   const upd=()=>{const mu=Oda.muted();$('#mi-mute').textContent=mu?'🔇 Sesi aç':'🔊 Sesi kapat';$('#mi-big').textContent=document.body.classList.contains('big')?'A− Yazıyı küçült':'A+ Yazıyı büyüt'};
   mb.addEventListener('click',e=>{e.stopPropagation();m.hidden=!m.hidden;mb.setAttribute('aria-expanded',String(!m.hidden));upd()});
-  m.addEventListener('click',e=>{const it=e.target.closest('[data-mi]');if(it){const k=it.dataset.mi;const el=k==='mute'?$('#mute'):k==='big'?$('#bigtxt'):$('#sb-btn');if(el)el.click();else if(k==='chat')toast('Sohbet şu an kullanılamıyor.');upd();if(k==='chat')close();return}
+  m.addEventListener('click',e=>{const it=e.target.closest('[data-mi]');if(it){const k=it.dataset.mi;if(k==='voice'){close();if(window.Sesli&&$('#sv-btn'))$('#sv-btn').click();else toast('Sesli sohbet şu an kullanılamıyor.');return}const el=k==='mute'?$('#mute'):k==='big'?$('#bigtxt'):$('#sb-btn');if(el)el.click();else if(k==='chat')toast('Sohbet şu an kullanılamıyor.');upd();if(k==='chat')close();return}
     if(e.target.closest('.mi'))close()});
   document.addEventListener('click',e=>{if(!m.hidden&&!e.target.closest('.menuw'))close()})})();
 
