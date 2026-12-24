@@ -19,7 +19,9 @@ function solve(grid,n){const out=new Set(),used=new Array(n*n).fill(false);
   const dfs=(i,s)=>{if(s.length>=3&&isWord(s))out.add(s);if(s.length>=10)return;for(const j of nbrs(i,n)){if(used[j])continue;const t=s+grid[j];if(!hasPrefix(t))continue;used[j]=true;dfs(j,t);used[j]=false}};
   for(let i=0;i<n*n;i++){used[i]=true;dfs(i,grid[i]);used[i]=false}return out}
 function onGrid(grid,n,w){const used=new Array(n*n).fill(false);const L=[...w];const dfs=(i,k)=>{if(grid[i]!==L[k])return false;if(k===L.length-1)return true;used[i]=true;for(const j of nbrs(i,n))if(!used[j]&&dfs(j,k+1)){used[i]=false;return true}used[i]=false;return false};for(let i=0;i<n*n;i++)if(dfs(i,0))return true;return false}
-function makeGrid(n){let best=null,bc=-1;for(let t=0;t<25;t++){const g=Array.from({length:n*n},()=>BAG[Math.floor(Math.random()*BAG.length)]);const vow=g.filter(x=>'aeıioöuü'.includes(x)).length;if(vow<n*n*.3||vow>n*n*.55)continue;const s=solve(g,n);if(s.size>bc){bc=s.size;best={g,s}}if(bc>=(n===4?60:120))break}return best}
+/* tablo boyuna göre yeterli sayılan kelime sayısı: bulununca başka tablo denenmez */
+const HEDEF={4:60,5:120,6:200,7:300};
+function makeGrid(n){let best=null,bc=-1;for(let t=0;t<25;t++){const g=Array.from({length:n*n},()=>BAG[Math.floor(Math.random()*BAG.length)]);const vow=g.filter(x=>'aeıioöuü'.includes(x)).length;if(vow<n*n*.3||vow>n*n*.55)continue;const s=solve(g,n);if(s.size>bc){bc=s.size;best={g,s}}if(bc>=(HEDEF[n]||120))break}return best}
 
 /* sayılan kelime uzunlukları: 3…9 ve 10 (10 ve üstü) */
 const LENS=[3,4,5,6,7,8,9,10],lenKey=n=>Math.min(n,10),lenOk=(s,n)=>!s||!Array.isArray(s.lens)||s.lens.includes(lenKey(n));
@@ -53,8 +55,8 @@ class Engine{
 }
 
 const ayar={key:'kelime',sunucu:true,maxPlayers:12,minPlayers:1,defaults:{size:4,time:120,rounds:3,lens:[3,4,5,6,7,8,9,10]},
-  sanitize(s,o){const r={...o};if([4,5].includes(+s.size))r.size=+s.size;if([90,120,180].includes(+s.time))r.time=+s.time;if([1,3,5].includes(+s.rounds))r.rounds=+s.rounds;if(Array.isArray(s.lens)){const L=[...new Set(s.lens.map(Number))].filter(n=>LENS.includes(n)).sort((a,b)=>a-b);if(L.length)r.lens=L}return r}};
-return {Engine,ayar,LENS,lensTxt,nbrs,PTS,up,low,loadDict};
+  sanitize(s,o){const r={...o};if([4,5,6,7].includes(+s.size))r.size=+s.size;if([90,120,180].includes(+s.time))r.time=+s.time;if([1,3,5].includes(+s.rounds))r.rounds=+s.rounds;if(Array.isArray(s.lens)){const L=[...new Set(s.lens.map(Number))].filter(n=>LENS.includes(n)).sort((a,b)=>a-b);if(L.length)r.lens=L}return r}};
+return {makeGrid,Engine,ayar,LENS,lensTxt,nbrs,PTS,up,low,loadDict};
 }
 if(typeof module==='object'&&module.exports)module.exports=(Oda,ek)=>motor(Oda,ek||{metin:[require('./sozluk.txt'),require('./ortak.txt')]});
 else (kok.MOTOR=kok.MOTOR||{})['kelime']=(Oda,ek)=>motor(Oda,ek);
