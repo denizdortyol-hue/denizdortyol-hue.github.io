@@ -129,6 +129,7 @@ class HamHost {
     const net = {
       server: true, alive: () => !this.bitti, online: p => room.online(p),
       state: (h, st) => { room.toAll({ t: 'state', st }); room.dirty = true }, to: (p, o) => room.toPid(p, o),
+      addRecent: t => { this.lobi('/cark', { method: 'POST', body: JSON.stringify({ t }) }).catch(() => { }) },
       learn: (h, c, k, a) => room.toPid(h.pid, { t: 'learn', c, k, a }),
       closed: () => { this.bitti = true; room.persist(); if (room.H === this) room.H = null }
     };
@@ -137,6 +138,7 @@ class HamHost {
     else this.h = saved ? new Ham(code, saved.ham.pid, '', saved.ham, net) : new Ham(code, pid, nick, null, net);
     if (this.h.start) this.h.start();
   }
+  lobi(yol, o) { const L = this.room.env.LOBI; return L.get(L.idFromName('lobi')).fetch('https://lobi' + yol, o) }
   get st() { const h = this.h; return { code: this.code, closed: !!h.closed, hostPid: h.pid, players: h.oyuncular(), phase: h.evre === 'lobby' || h.evre === 'final' ? 'lobby' : 'game', now: this.lastAct } }
   ozet() { const h = this.h; if (h.evre === 'final') return null; return ozet(this.room, this.key, this.code, h.oyuncular(), h.pid, this.key === 'isim' ? 24 : 12, h.evre !== 'lobby', true, this.acildi) }
   kayit() { return { key: this.key, st: { code: this.code, closed: false }, ham: this.h.kayit() } }
@@ -151,6 +153,11 @@ class HamHost {
     this.lastAct = Date.now();
     if (m.t === 'fx') { this.room.toAll({ t: 'fx', m: m.m }, m.pid); return }
     if (m.t === 'bye' && m.pid === this.h.pid && !this.devret()) { this.h.close(); return }
+    /* Çarkıfelek başlarken son bir ayda çıkan bulmacaları getir */
+    if (m.t === 'start' && this.key === 'cark') {
+      delete m.gecmis; if (m.pid !== this.h.pid || this.basliyor) return; this.basliyor = true;
+      this.lobi('/cark').then(r => r.json()).then(g => { m.gecmis = g }).catch(() => { }).then(() => { this.basliyor = false; if (!this.bitti) this.h.onMsg(m) }); return
+    }
     this.h.onMsg(m);
   }
   tick() {

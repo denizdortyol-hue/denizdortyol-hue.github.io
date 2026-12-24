@@ -155,6 +155,9 @@ h3.h{font-size:24px;margin-bottom:10px}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:18px 0 6px}
 .podium div{width:92px;text-align:center;color:#fff;font-weight:800}
 .podium i{display:grid;place-items:end center;border-radius:14px 14px 0 0;font:800 34px Outfit,Nunito,system-ui,sans-serif;font-style:normal;color:var(--ink);padding-bottom:6px}
+.fisek{position:fixed;z-index:61;pointer-events:none}.fisek i{position:absolute;width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor;animation:fsk 1.15s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes fsk{from{transform:rotate(var(--a)) translateX(0) scale(1)}60%{opacity:1}to{transform:rotate(var(--a)) translateX(var(--u)) scale(.2);opacity:0}}
+#s-final h1{animation:smp 1.1s ease-in-out 4}@keyframes smp{50%{transform:scale(1.12) rotate(-2deg)}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
 .hist{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 .hist li{background:#f7f5fb;border-radius:12px;padding:8px 12px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
@@ -292,13 +295,13 @@ h3.h{font-size:24px;margin-bottom:10px}
 </div></div>
 
 <script src="../ortak/ikon.js?v=1"></script>
-<script src="puzzles.js?v=4"></script>
+<script src="puzzles.js?v=5"></script>
 <script src="../ortak/salon.js?v=1"></script>
 <script src="../ortak/sohbet.js?v=2"></script>
 <script src="../ortak/sunucu.js?v=1"></script>
 <script src="../ortak/baglan.js?v=1"></script>
-<script src="motor.js?v=2"></script>
-<script src="app.js?v=12"></script>
+<script src="motor.js?v=3"></script>
+<script src="app.js?v=13"></script>
 <script src="../ortak/tamekran.js?v=1"></script>
 </body>
 </html>

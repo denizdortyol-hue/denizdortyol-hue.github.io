@@ -15,6 +15,7 @@ const TURN_MS=30000,CONS_MS=20000,SOLVE_MS=45000,SPIN_MS=4300,SOLVE_BONUS=500;
 function wrapRows(t){const rows=[];let r='';for(const w of t.split(' ')){if(!w)continue;if(w.length>12)return null;if(!r)r=w;else if(r.length+1+w.length<=12)r+=' '+w;else{rows.push(r);r=w}}if(r)rows.push(r);return rows.length&&rows.length<=4?rows:null}
 function normPuzzle(t){const s=up(clean(t,60)).replace(/[^A-ZÇĞİÖŞÜ' \-]/g,'').replace(/\s+/g,' ').trim();return s}
 
+const TEKRAR=30*24*3600*1000;
 class Host{
   constructor(code,pid,nick,saved,net){
     this.net=net;this.code=code;this.pid=pid;this.seen={};this.custom=[];this.answer='';this.timer=null;this.queue=[];this.starter=-1;this.history=[];
@@ -59,7 +60,7 @@ class Host{
       this.net.to(m.pid,{t:'pzok',ok:true,n:st.pz[m.pid]});this.publish();return}
     if(m.t==='clrpz'){this.custom=this.custom.filter(x=>x.author!==m.pid);this.queue=this.queue.filter(x=>x.author!==m.pid);delete st.pz[m.pid];this.net.to(m.pid,{t:'pzok',ok:true,n:0,clr:true});this.publish();return}
     if(m.t==='kick'&&host&&m.who!==this.pid){st.players=st.players.filter(x=>x.pid!==m.who);this.net.to(m.who,{t:'kicked'});if(st.turn===m.who)this.nextTurn();this.publish();return}
-    if(m.t==='start'&&host&&st.phase==='lobby'){if(!st.players.some(x=>!x.pres))return;if(this.net.server)this.eski=Array.isArray(m.recent)?m.recent.filter(x=>typeof x==='string').slice(-120):[];this.startGame();return}
+    if(m.t==='start'&&host&&st.phase==='lobby'){if(!st.players.some(x=>!x.pres))return;if(this.net.server){const n=Date.now();this.eski=Object.assign({},m.gecmis);for(const x of Array.isArray(m.recent)?m.recent.slice(-300):[])if(typeof x==='string'&&!this.eski[x])this.eski[x]=n-TEKRAR/2}this.startGame();return}
     if(m.t==='next'&&host&&st.phase==='roundEnd'){this.nextRound();return}
     if(m.t==='endnow'&&host&&(st.phase==='play'||st.phase==='roundEnd')){this.final();return}
     if(m.t==='lobby'&&host&&st.phase==='final'){st.phase='lobby';st.players.forEach(x=>{x.score=0;x.round=0});st.round=0;st.log='';this.publish();return}
@@ -108,9 +109,11 @@ class Host{
       if(st.step!=='spinning'&&(!cur||!this.eligible(cur))){this.nextTurn();ch=true}
       else if(st.deadline&&now>st.deadline&&st.step!=='spinning'){this.log(`${cur?.nick||'Oyuncu'} için süre doldu. Sıra değişti.`);this.nextTurn();ch=true}}
     if(ch)this.publish()}
-  pickPuzzles(){const st=this.st,recent=this.net.server?(this.eski||[]):this.net.recent();
+  pickPuzzles(){const st=this.st,gec=(this.net.server?this.eski:this.net.recent())||{},now=Date.now();
     const pool=PUZ.filter(([c])=>st.settings.cats.includes(c)).map(([c,t])=>({cat:PUZ_CATS[c],text:t,author:null}));
-    const fresh=pool.filter(x=>!recent.includes(x.text)),use=(fresh.length>=st.settings.rounds?fresh:pool).sort(()=>Math.random()-.5);
+    /* çıkan bulmaca bir ay boyunca bir daha çıkmaz; seçilen kategorilerde yenisi kalmadıysa en eski çıkandan başlanır */
+    const kar=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},yeni=x=>!(now-(gec[x.text]||0)<TEKRAR);
+    const use=kar(pool.filter(yeni)).concat(pool.filter(x=>!yeni(x)).sort((a,b)=>gec[a.text]-gec[b.text]));
     const cust=this.custom.slice().sort(()=>Math.random()-.5),out=[];
     while(out.length<st.settings.rounds&&(cust.length||use.length)){const takeC=cust.length&&(!use.length||out.length%2===0||cust.length>=st.settings.rounds-out.length);out.push(takeC?cust.shift():use.shift())}
     return out}
@@ -118,7 +121,7 @@ class Host{
     this.queue=this.pickPuzzles();if(!this.queue.length){this.queue=[{cat:'Atasözü',text:'DAMLAYA DAMLAYA GÖL OLUR',author:null}]}st.settings.rounds=Math.min(st.settings.rounds,this.queue.length);this.nextRound()}
   nextRound(){const st=this.st;if(st.round>=st.settings.rounds||!this.queue.length)return this.final();
     const pz=this.queue.shift();st.round++;this.answer=pz.text;st.cat=pz.cat;st.author=pz.author&&st.players.some(x=>x.pid===pz.author)?pz.author:null;
-    if(!pz.author&&!this.net.server)this.net.addRecent(pz.text);
+    if(!pz.author)this.net.addRecent(pz.text);
     st.used=[];st.players.forEach(x=>x.round=0);st.solved=null;st.lastHit=null;this.refreshBoard();
     const P=st.players;if(!P.some(x=>this.eligible(x)))st.author=null;let tries=0;do{this.starter=(this.starter+1)%P.length;tries++}while(!this.eligible(P[this.starter])&&tries<=P.length);
     st.turn=(this.eligible(P[this.starter])?P[this.starter]:P.find(x=>!x.pres)||P[0]).pid;

@@ -5,6 +5,13 @@ export class Lobi {
   constructor(ctx) { this.ctx = ctx }
   async fetch(req) {
     const now = Date.now();
+    const yol = new URL(req.url).pathname;
+    /* Çarkıfelek'te çıkan bulmacalar: bütün odalar ortak, 30 gün saklanır */
+    if (yol === '/cark') {
+      const g = (await this.ctx.storage.get('cark')) || {};
+      if (req.method === 'POST') { const { t } = await req.json(); for (const k in g) if (now - g[k] > 30 * 86400e3) delete g[k]; if (t) g[String(t).slice(0, 80)] = now; await this.ctx.storage.put('cark', g) }
+      return Response.json(g);
+    }
     if (req.method === 'POST') {
       const o = await req.json(), k = 'o:' + o.oyun + ':' + o.kod;
       if (o.sil) await this.ctx.storage.delete(k); else await this.ctx.storage.put(k, { ...o, at: now });
