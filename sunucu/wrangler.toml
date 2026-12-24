@@ -7,9 +7,17 @@ workers_dev = true
 name = "ODA"
 class_name = "Oda"
 
+[[durable_objects.bindings]]
+name = "LOBI"
+class_name = "Lobi"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Oda"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Lobi"]
 
 [build]
 command = "node hazirla.mjs"

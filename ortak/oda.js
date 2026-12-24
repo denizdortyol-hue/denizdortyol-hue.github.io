@@ -208,6 +208,8 @@ function start(cfg){
     if(create){H.publish();openMirrors()}else{$('#e-enter').textContent='Odaya katılınıyor…';hello();joinTimer=setTimeout(()=>{$('#e-enter').textContent='Oda bulunamadı. Kodu kontrol et; oda sahibinin sayfası açık olmalı.'},12000)}}
   $('#f-enter').addEventListener('submit',e=>{e.preventDefault();enter(false)});
   $('#b-create').addEventListener('click',()=>enter(true));
+  /* ana sayfadaki açık odalar listesinden gelindiyse ve takma ad belliyse doğrudan gir */
+  if(qCode&&qp.get('gir')&&$('#nick').value&&!(sess&&sess.code===qCode))setTimeout(()=>enter(false),0);
 
   /* ========== oda sahibi ========== */
   class Host{

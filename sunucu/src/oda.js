@@ -75,11 +75,24 @@ export class Oda {
     this.loop = setInterval(() => {
       try {
         if (this.H) this.H.tick();
+        this.bildir();
         if (this.dirty && Date.now() - this.savedAt > 1500) this.persist();
+        if (!this.socks.size && this.bOda) return;   /* listeden silinmeden durma */
         if (!this.socks.size && !this.H) { clearInterval(this.loop); this.loop = null }
         if (!this.socks.size && this.H && this.H.st.phase !== 'game') { this.persist(); clearInterval(this.loop); this.loop = null }
       } catch (e) { console.error(e) }
     }, 400);
+  }
+
+  /* açık odalar listesine haber ver: değişince (en sık saniyede bir) ve dakikada bir */
+  bildir() {
+    const now = Date.now(); if (now - (this.bAt || 0) < 1000) return;
+    const o = this.H && !this.H.bitti ? this.H.ozet() : null, s = JSON.stringify(o);
+    if (s === this.bSon && (!o || now - this.bAt < 60000)) return;
+    if (!o && !this.bOda) return;
+    const v = o || { ...this.bOda, sil: 1 };
+    this.bSon = s; this.bAt = now; this.bOda = o ? { oyun: o.oyun, kod: o.kod } : null;
+    this.env.LOBI.get(this.env.LOBI.idFromName('lobi')).fetch('https://lobi/', { method: 'POST', body: JSON.stringify(v) }).catch(() => { this.bSon = null; if (!o) this.bOda = { oyun: v.oyun, kod: v.kod } });
   }
 
   persist() {
@@ -103,10 +116,16 @@ export class Oda {
 const kur = (room, key, ...a) => MOTORLAR[key].Ham ? new HamHost(room, key, ...a) : new Host(room, key, ...a);
 
 /* Çarkıfelek ve İsim Şehir: odayı baştan sona oyunun kendi motoru yönetir; burada yalnızca bağlantı, kayıt ve yönetim devri var */
+/* listede görünecek özet; odada bağlı kimse yoksa ya da oyun bittiyse oda listelenmez */
+function ozet(room, key, code, players, host, enCok, basladi, girilir, acildi) {
+  const bagli = players.filter(p => !p.bot && room.online(p.pid)); if (!bagli.length) return null;
+  const k = players.find(p => p.pid === host) || bagli[0];
+  return { oyun: key, kod: code, kuran: k.nick, kisiler: players.filter(p => !p.bot).map(p => p.nick), n: players.length, enCok, basladi: basladi ? 1 : 0, girilir: girilir && players.length < enCok ? 1 : 0, acildi };
+}
 const HAM_KOPMA = 12 * 1000;   /* ekranı kapanan oyuncu bu kadar süre oyunda sayılır */
 class HamHost {
   constructor(room, key, code, pid, nick, saved) {
-    this.room = room; this.key = key; this.code = code; this.lastAct = Date.now(); this.yok = 0; this.bitti = false; this.E = {};
+    this.room = room; this.key = key; this.code = code; this.lastAct = Date.now(); this.yok = 0; this.bitti = false; this.E = {}; this.acildi = Date.now();
     const net = {
       server: true, alive: () => !this.bitti, online: p => room.online(p),
       state: (h, st) => { room.toAll({ t: 'state', st }); room.dirty = true }, to: (p, o) => room.toPid(p, o),
@@ -119,6 +138,7 @@ class HamHost {
     if (this.h.start) this.h.start();
   }
   get st() { const h = this.h; return { code: this.code, closed: !!h.closed, hostPid: h.pid, players: h.oyuncular(), phase: h.evre === 'lobby' || h.evre === 'final' ? 'lobby' : 'game', now: this.lastAct } }
+  ozet() { const h = this.h; if (h.evre === 'final') return null; return ozet(this.room, this.key, this.code, h.oyuncular(), h.pid, this.key === 'isim' ? 24 : 12, h.evre !== 'lobby', true, this.acildi) }
   kayit() { return { key: this.key, st: { code: this.code, closed: false }, ham: this.h.kayit() } }
   publish() { this.h.publish() }
   ping(pid) { this.h.onMsg({ t: 'ping', pid }) }
@@ -145,7 +165,7 @@ class Host {
   constructor(room, key, code, pid, nick, saved) {
     this.room = room; this.key = key; this.code = code; this.M = MOTORLAR[key];
     const A = this.M.ayar; this.cfg = A;
-    this.seen = {}; this.sentPriv = {}; this.lastAct = Date.now(); this.lastPub = 0;
+    this.seen = {}; this.sentPriv = {}; this.lastAct = this.acildi = Date.now(); this.lastPub = 0;
     if (saved) { this.st = saved.st; this.st.players.forEach(p => { if (!p.bot) { p.on = false } }) }
     else this.st = { code, phase: 'lobby', hostPid: pid, ep: 0, players: [{ pid, nick, on: true, bot: false, score: 0 }], settings: Object.assign({}, A.defaults || {}), now: Date.now(), g: null, gameId: null, lobbyInfo: {}, sunucu: 1 };
     this.st.sunucu = 1;
@@ -163,6 +183,7 @@ class Host {
     }
   }
   P(pid) { return this.st.players.find(p => p.pid === pid) }
+  ozet() { const st = this.st, oyunda = st.phase === 'game'; if (st.closed || (oyunda && st.result && st.result.gameId === st.gameId)) return null; return ozet(this.room, this.key, this.code, st.players, st.hostPid, this.cfg.maxPlayers || 12, oyunda, !oyunda || !this.cfg.noLateJoin, this.acildi) }
   publish() {
     const st = this.st; st.now = Date.now(); this.lastPub = st.now; st.g = this.E.pub ? this.E.pub() : null;
     this.room.toAll({ t: 'state', st });

@@ -40,7 +40,7 @@ $('#bigtxt').addEventListener('click',()=>{LS.set('cf_big',document.body.classLi
 /* ================= oturum ================= */
 let sess=LS.get('cf_sess',null);
 const saveSess=()=>LS.set('cf_sess',sess);
-$('#nick').value=LS.get('cf_nick','')||LS.get('is_nick','')||'';
+$('#nick').value=LS.get('cf_nick','')||LS.get('aos_nick','')||LS.get('is_nick','')||'';
 const qp=new URLSearchParams(location.search);
 const qCode=(qp.get('oda')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
 const qB=Math.min(BROKERS.length-1,Math.max(0,parseInt(qp.get('b')||'0',10)||0));
@@ -149,6 +149,8 @@ async function enter(create){
 }
 $('#f-enter').addEventListener('submit',e=>{e.preventDefault();enter(false)});
 $('#b-create').addEventListener('click',()=>enter(true));
+/* açık odalar listesinden gelindiyse ve takma ad belliyse doğrudan gir */
+if(qCode&&qp.get('gir')&&$('#nick').value&&!(sess&&sess.code===qCode))setTimeout(()=>enter(false),0);
 
 /* yedek yolda oda sahibinin tarayıcısı motoru bu bağlantıyla çalıştırır */
 const NET={alive:h=>H===h,
