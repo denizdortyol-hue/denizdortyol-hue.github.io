@@ -1070,3 +1070,4 @@ const QS=[
 ["cocuk",1,"Peynir neyden yapılır?","Süt","Yumurta","Un","Bal"],
 ["cocuk",1,"Su altında giden taşıt hangisidir?","Denizaltı","Helikopter","Tren","Kamyon"],
 ];
+if(typeof module==='object'&&module.exports)module.exports={QS,Q_CATS};else if(typeof self!=='undefined'){self.QS=QS;self.Q_CATS=Q_CATS}

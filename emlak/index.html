@@ -141,8 +141,9 @@
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
 <script src="../ortak/ikon.js?v=1"></script>
 <script src="../ortak/sohbet.js?v=2"></script>
-<script src="motor.js?v=1"></script>
-<script src="../ortak/oda.js?v=10"></script>
+<script src="motor.js?v=2"></script>
+<script src="../ortak/sunucu.js?v=1"></script>
+<script src="../ortak/oda.js?v=11"></script>
 <script>
 const {$,esc,SND,toast,confetti,standHTML,podiumHTML}=Oda;
 const {Motor,SQ,GR,GSQ,H,TL,owns,RAILS,UTILS,JAILFINE,SALARY}=Emlak;
@@ -156,16 +157,14 @@ function pos(i){if(i<=10)return[11,11-i];if(i<=20)return[11-(i-10),1];if(i<=30)r
 const side=i=>i%10===0?'cr':i<10?'sB':i<20?'sL':i<30?'sT':'sR';
 
 class Engine extends Motor{constructor(a,s){super(a,s);window.__emlakE=this}}
-const app=Oda.start({key:'emlak',title:'Türkiye Emlak',icon:HERO,prefix:'aile-emlak/v1/',
+const AYAR=Emlak.ayar;
+const app=Oda.start({...AYAR,title:'Türkiye Emlak',icon:HERO,prefix:'aile-emlak/v1/',
   tagline:'Şehirleri al, ev ve otel dik, kira topla! 2–6 kişi; kişi eksikse bilgisayar oyuncusu ekle.',
-  how:['Oda kur, linki aileye gönder','Eksik varsa bilgisayar ekle','Zar at, şehirleri kap, kira topla!'],maxPlayers:6,minPlayers:2,bots:true,noLateJoin:true,Engine,
-  defaults:{dsal:false,tl:0},
-  canStart:S=>S.players.length<2?'En az 2 oyuncu gerekiyor. Bilgisayar oyuncusu ekleyebilirsin.':null,
+  how:['Oda kur, linki aileye gönder','Eksik varsa bilgisayar ekle','Zar at, şehirleri kap, kira topla!'],Engine,
   playerNote:S=>S.players.length<2?'2 ile 6 kişi arası oynanır. Kişi eksikse "Bilgisayar ekle"ye bas.':'Oyun uzun sürebilir; isterseniz aşağıdan süre sınırı koyun.',
   settingsHTML:`<label class="f">Süre sınırı</label><div class="seg" id="s-tl"><button data-v="0">Yok (klasik)</button><button data-v="30">30 dk</button><button data-v="60">60 dk</button><button data-v="90">90 dk</button></div>
     <p class="mut" style="margin:6px 0 0;font-weight:700;font-size:14px">Süre dolunca o tur biter; parası, mülkleri ve binalarıyla en zengin oyuncu kazanır.</p>
     <label class="tog"><input type="checkbox" id="s-dsal"> Başlangıç karesine tam gelene çift maaş (₺400)</label>`,
-  sanitize(s,o){const r={...o};if([0,30,60,90].includes(+s.tl))r.tl=+s.tl;if(typeof s.dsal==='boolean')r.dsal=s.dsal;return r},
   showSettings(s){document.querySelectorAll('#s-tl button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.tl));$('#s-dsal').checked=!!s.dsal},
   onNote(d){if(d&&d.err){toast(d.err);SND.bad()}},
   render:draw});

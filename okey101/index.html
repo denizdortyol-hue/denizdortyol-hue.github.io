@@ -302,11 +302,14 @@ body:has(#s-game.on)::before{background:
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
 <script src="../ortak/ikon.js?v=1"></script>
 <script src="../ortak/sohbet.js?v=2"></script>
-<script src="../ortak/oda.js?v=10"></script>
+<script src="../ortak/sunucu.js?v=1"></script>
+<script src="../ortak/oda.js?v=11"></script>
 <script src="kural.js?v=1"></script>
+<script src="motor.js?v=1"></script>
 <script>
 const {$,esc,LS,SND,toast,confetti}=Oda;
-const {COLS,CNAME,isWild,effVal,isFJ,tc,tn,tileVal,tname,parseMeld,parsePair,islePlan,isIslek,bestOpen,openPlanSeri,openPlanCift,bestPairs,Engine,OPEN_MIN,PAIR_MIN,MOVE_MS}=K101;
+const M=MOTOR.okey101(Oda),{Engine}=M;
+const {COLS,CNAME,isWild,effVal,isFJ,tc,tn,tileVal,tname,parseMeld,parsePair,islePlan,isIslek,bestOpen,openPlanSeri,openPlanCift,bestPairs,OPEN_MIN,PAIR_MIN,MOVE_MS}=K101;
 
 /* ---------- kurallar (oyunun uyguladığı kuralların aynısı) ---------- */
 const RULES=`
@@ -353,17 +356,15 @@ function tileHTML(id,ok,cls='',isl){if(!id)return'';const w=ok&&isWild(id,ok);co
   if(isFJ(id))return`<span class="tile fj ${cls}" data-t="${id}" aria-label="Sahte okey${isl?' (işlek)':''}">★${tag}</span>`;
   return`<span class="tile ${tc(id)} ${cls}" data-t="${id}" aria-label="${CNAME[tc(id)]} ${tn(id)}${w?' (okey)':isl?' (işlek)':''}">${tn(id)}${tag}</span>`}
 
-const app=Oda.start({key:'okey101',title:'101 Okey',icon:IKON.okey,prefix:'aile-okey101/v1/',tagline:'101 Okey, 4 kişi. 101 ile aç, taş işle, eli bitir. Eksik yerlere bilgisayar oyuncusu.',
-  how:['Oda kur, linki gönder','4 kişiye bilgisayarla tamamla','101 ile aç, taş işle, bitir!'],maxPlayers:4,minPlayers:4,bots:true,noLateJoin:true,Engine,defaults:{hands:5,timer:true,acilis:'normal'},
+const app=Oda.start({...M.ayar,title:'101 Okey',icon:IKON.okey,prefix:'aile-okey101/v1/',tagline:'101 Okey, 4 kişi. 101 ile aç, taş işle, eli bitir. Eksik yerlere bilgisayar oyuncusu.',
+  how:['Oda kur, linki gönder','4 kişiye bilgisayarla tamamla','101 ile aç, taş işle, bitir!'],Engine,
   enterExtra:`<div class="row"><button class="btn ghost wide" data-rules type="button">📖 101 kuralları</button></div>`,
   lobbyExtraHTML:`<div class="row" style="margin-bottom:16px"><button class="btn ghost wide" data-rules>📖 101 kuralları</button></div>`,
-  canStart:S=>S.players.length<4?`101 Okey 4 kişiyle oynanır. ${4-S.players.length} yer boş; "Bilgisayar ekle"ye bas.`:null,
   playerNote:S=>S.players.length<4?`101 Okey 4 kişiyle oynanır. ${4-S.players.length} kişi eksik; aile gelmezse bilgisayar ekleyebilirsin.`:'Masa tamam!',
   settingsHTML:`<label class="f">Açılış</label><div class="seg" id="s-acilis"><button data-v="normal">Normal (herkes 101)</button><button data-v="katla">Katlamalı</button></div>
     <p class="mut" style="margin:4px 0 0;font-weight:700;font-size:14px">Katlamalı: her yeni açan, o eldeki en yüksek açılışı geçmeli (101 açıldıysa en az 102; 5 çift açıldıysa en az 6 çift).</p>
     <label class="f">Kaç el oynansın?</label><div class="seg" id="s-hands"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button><button data-v="11">11</button></div>
     <label class="tog"><input type="checkbox" id="s-timer"> Hamle süresi (40 sn, dolunca bilgisayar oynar)</label><p class="mut" style="margin:6px 0 0;font-weight:700;font-size:14px">Ceza puanı: bitiren −101 · açmayan 202 · açan elde kalan taşlar · işlek taş ve okey atma +101. Toplamı en az olan kazanır.</p>`,
-  sanitize(s,o){const r={...o};if([1,3,5,7,11].includes(+s.hands))r.hands=+s.hands;if(s.acilis==='normal'||s.acilis==='katla')r.acilis=s.acilis;if(typeof s.timer==='boolean')r.timer=s.timer;return r},
   showSettings(s){document.querySelectorAll('#s-hands button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.hands));document.querySelectorAll('#s-acilis button').forEach(b=>b.classList.toggle('on',b.dataset.v===(s.acilis||'normal')));$('#s-timer').checked=s.timer},
   onNote(d){if(d&&d.err){toast(d.err);SND.bad()}},
   render:draw});

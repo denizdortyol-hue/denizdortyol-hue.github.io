@@ -73,62 +73,22 @@
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
 <script src="../ortak/ikon.js?v=1"></script>
 <script src="../ortak/sohbet.js?v=2"></script>
-<script src="../ortak/oda.js?v=10"></script>
+<script src="../ortak/sunucu.js?v=1"></script>
+<script src="../ortak/oda.js?v=11"></script>
+<script src="motor.js?v=1"></script>
 <script>
 const {$,esc,av,LS,shuffle,SND,toast,confetti,standHTML}=Oda;
 const up=s=>String(s).toLocaleUpperCase('tr-TR'),low=s=>String(s).toLocaleLowerCase('tr-TR');
-const FREQ={a:119,e:89,i:86,n:72,r:69,l:59,ı:51,k:47,d:47,m:37,y:33,u:32,t:30,s:30,b:28,o:25,ü:19,ş:18,z:15,g:13,ç:12,h:11,ğ:9,v:10,c:10,ö:8,p:8,f:5};
-const BAG=Object.entries(FREQ).flatMap(([l,f])=>Array(f).fill(l));
-const PTS=n=>n<=4?1:n===5?2:n===6?3:n===7?5:11;
-let WORDS=null,COMMON=null;
-async function loadDict(){if(WORDS)return;const [a,b]=await Promise.all([fetch('sozluk.txt?v=1').then(r=>r.text()),fetch('ortak.txt?v=2').then(r=>r.text()).catch(()=>'')]);WORDS=a.split('\n').filter(Boolean).sort((x,y)=>x<y?-1:x>y?1:0);COMMON=new Set(b.split('\n'))}
-function lb(p){let lo=0,hi=WORDS.length;while(lo<hi){const m=(lo+hi)>>1;if(WORDS[m]<p)lo=m+1;else hi=m}return lo}
-const hasPrefix=p=>{const i=lb(p);return i<WORDS.length&&WORDS[i].startsWith(p)},isWord=w=>{const i=lb(w);return i<WORDS.length&&WORDS[i]===w};
-function nbrs(i,n){const r=Math.floor(i/n),c=i%n,o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const rr=r+dr,cc=c+dc;if(rr>=0&&cc>=0&&rr<n&&cc<n)o.push(rr*n+cc)}return o}
-function solve(grid,n){const out=new Set(),used=new Array(n*n).fill(false);
-  const dfs=(i,s)=>{if(s.length>=3&&isWord(s))out.add(s);if(s.length>=10)return;for(const j of nbrs(i,n)){if(used[j])continue;const t=s+grid[j];if(!hasPrefix(t))continue;used[j]=true;dfs(j,t);used[j]=false}};
-  for(let i=0;i<n*n;i++){used[i]=true;dfs(i,grid[i]);used[i]=false}return out}
-function onGrid(grid,n,w){const used=new Array(n*n).fill(false);const L=[...w];const dfs=(i,k)=>{if(grid[i]!==L[k])return false;if(k===L.length-1)return true;used[i]=true;for(const j of nbrs(i,n))if(!used[j]&&dfs(j,k+1)){used[i]=false;return true}used[i]=false;return false};for(let i=0;i<n*n;i++)if(dfs(i,0))return true;return false}
-function makeGrid(n){let best=null,bc=-1;for(let t=0;t<25;t++){const g=Array.from({length:n*n},()=>BAG[Math.floor(Math.random()*BAG.length)]);const vow=g.filter(x=>'aeıioöuü'.includes(x)).length;if(vow<n*n*.3||vow>n*n*.55)continue;const s=solve(g,n);if(s.size>bc){bc=s.size;best={g,s}}if(bc>=(n===4?60:120))break}return best}
+const M=MOTOR['kelime'](Oda,{yukle:()=>Promise.all([fetch('sozluk.txt?v=1').then(r=>r.text()),fetch('ortak.txt?v=2').then(r=>r.text()).catch(()=>'')])}),{Engine,LENS,lensTxt,nbrs}=M;
 
-/* sayılan kelime uzunlukları: 3…9 ve 10 (10 ve üstü) */
-const LENS=[3,4,5,6,7,8,9,10],lenKey=n=>Math.min(n,10),lenOk=(s,n)=>!s||!Array.isArray(s.lens)||s.lens.includes(lenKey(n));
-const lensTxt=L=>{if(!Array.isArray(L)||L.length===LENS.length)return'Tüm uzunluklar';const a=L.slice().sort((x,y)=>x-y),parts=[];let i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;const f=a[i],t=a[j];parts.push(f===t?(f===10?'10+':String(f)):`${f}–${t===10?'10+':t}`);i=j+1}return parts.join(', ')+' harf'};
-class Engine{
-  constructor(api,saved){this.api=api;this.reset();if(saved){Object.assign(this,saved);this.all=null}loadDict()}
-  reset(){this.on=false;this.phase='idle';this.round=0;this.grid=[];this.n=4;this.found={};this.total={};this.endsAt=0;this.res=null;this.allN=0;this.done=false;this.missed=[]}
-  save(){const {api,all,...r}=this;return JSON.parse(JSON.stringify(r))}
-  async start(pids,s){this.reset();this.on=true;this.s=s;pids.forEach(p=>this.total[p]=0);await this.newRound();this.api.publish()}
-  async newRound(){this.round++;this.phase='wait';this.res=null;this.api.publish();await loadDict();const n=this.s.size,b=makeGrid(n);this.n=n;this.grid=b.g;this.all=new Set([...b.s].filter(w=>lenOk(this.s,w.length)));this.allN=this.all.size;this.found={};
-    this.api.players.forEach(p=>this.found[p.pid]=[]);this.t0=Date.now()+2500;this.endsAt=this.t0+this.s.time*1000;this.phase='play'}
-  ensureAll(){if(!this.all&&this.grid.length&&WORDS)this.all=new Set([...solve(this.grid,this.n)].filter(w=>lenOk(this.s,w.length)))}
-  endRound(){if(this.phase!=='play')return;this.ensureAll();this.phase='result';const cnt={};for(const p in this.found)for(const w of this.found[p])cnt[w]=(cnt[w]||0)+1;
-    const rows=this.api.players.map(p=>{const ws=(this.found[p.pid]||[]).slice().sort((a,b)=>b.length-a.length||a.localeCompare(b,'tr'));let pts=0;const list=ws.map(w=>{const u=cnt[w]===1&&this.api.players.length>1;const v=PTS(w.length)*(u?2:1);pts+=v;return{w,u,v}});this.total[p.pid]=(this.total[p.pid]||0)+pts;return{pid:p.pid,list,pts}});
-    const allF=new Set(Object.keys(cnt));this.missed=[...(this.all||[])].filter(w=>!allF.has(w)&&(COMMON?COMMON.has(w):true)).sort((a,b)=>b.length-a.length).slice(0,18);
-    this.res={rows};this.api.players.forEach(p=>p.score=this.total[p.pid]||0);
-    if(this.round>=this.s.rounds){this.done=true;const rank=this.api.players.map(p=>({pid:p.pid,nick:p.nick,score:this.total[p.pid]||0})).sort((a,b)=>b.score-a.score);this.rank=rank;this.api.end(rank)}}
-  onMsg(a,d,p,host,phase){if(phase!=='game')return;const A=this.api;
-    if(a==='word'&&this.phase==='play'){const w=low(String(d.w||'')).replace(/[^a-zçğıöşü]/g,'').slice(0,16);const f=this.found[p.pid]=this.found[p.pid]||[];
-      let r='ok';if(Date.now()>this.endsAt+1500)r='time';else if(w.length<3)r='short';else if(!lenOk(this.s,w.length))r='len';else if(f.includes(w))r='dup';else if(!onGrid(this.grid,this.n,w))r='grid';else if(!WORDS||!isWord(w))r='dict';
-      if(r==='ok'){f.push(w);A.publish()}A.note(p.pid,{w,r});return}
-    if(a==='stop'&&host&&this.phase==='play'){this.endRound();A.publish();return}
-    if(a==='next'&&host&&this.phase==='result'&&!this.done){this.newRound().then(()=>A.publish());return}}
-  migrate(o,n){for(const k of['found','total'])if(this[k][o]){this[k][n]=this[k][o];delete this[k][o]}}
-  join(pid){this.found[pid]=this.found[pid]||[];this.total[pid]=this.total[pid]||0}
-  tick(now){if(this.phase==='play'&&now>this.endsAt+1200){this.endRound();return true}if(this.phase==='play'&&!WORDS){loadDict()}return false}
-  pub(){if(!this.on)return null;return{lens:this.s&&this.s.lens,phase:this.phase,round:this.round,rounds:this.s&&this.s.rounds,n:this.n,grid:this.phase==='wait'?[]:this.grid,t0:this.t0,endsAt:this.endsAt,counts:Object.fromEntries(Object.entries(this.found).map(([k,v])=>[k,v.length])),allN:this.allN,res:this.res,missed:this.missed,total:this.total,done:this.done,rank:this.rank||null}}
-  privFor(pid){return{words:(this.found[pid]||[]).slice()}}
-}
-
-const app=Oda.start({key:'kelime',title:'Kelime Avı',icon:IKON.kelime,prefix:'aile-kelime/v1/',tagline:'Harf tablosunda komşu harfleri birleştir, en çok kelimeyi bul!',
-  how:['Oda kur, linki gönder','Harfleri birleştirip kelime bul','Kimsenin bulamadığı kelime çift puan'],maxPlayers:12,minPlayers:1,Engine,defaults:{size:4,time:120,rounds:3,lens:[3,4,5,6,7,8,9,10]},
+const app=Oda.start({...M.ayar,title:'Kelime Avı',icon:IKON.kelime,prefix:'aile-kelime/v1/',tagline:'Harf tablosunda komşu harfleri birleştir, en çok kelimeyi bul!',
+  how:['Oda kur, linki gönder','Harfleri birleştirip kelime bul','Kimsenin bulamadığı kelime çift puan'],Engine,
   settingsHTML:`<label class="f">Tablo</label><div class="seg" id="s-size"><button data-v="4">4 × 4</button><button data-v="5">5 × 5</button></div>
     <label class="f">Tur süresi</label><div class="seg" id="s-time"><button data-v="90">1,5 dk</button><button data-v="120">2 dk</button><button data-v="180">3 dk</button></div>
     <label class="f">Tur sayısı</label><div class="seg" id="s-rounds"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button></div>
     <label class="f">Sayılan kelimeler</label><div class="seg" id="s-lens">${LENS.map(n=>`<button data-v="${n}">${n===10?'10+':n}</button>`).join('')}</div>
     <p class="mut" style="margin:6px 0 0;font-weight:700;font-size:14px">Kapattığın uzunluktaki kelimeler kabul edilmez, puan almaz. En az bir uzunluk açık kalır.</p>
     <p class="mut" style="margin:8px 0 0;font-weight:700;font-size:14px">Puan: 3-4 harf 1 · 5 harf 2 · 6 harf 3 · 7 harf 5 · 8+ harf 11. Kimsenin bulamadığı kelime çift puan.</p>`,
-  sanitize(s,o){const r={...o};if([4,5].includes(+s.size))r.size=+s.size;if([90,120,180].includes(+s.time))r.time=+s.time;if([1,3,5].includes(+s.rounds))r.rounds=+s.rounds;if(Array.isArray(s.lens)){const L=[...new Set(s.lens.map(Number))].filter(n=>LENS.includes(n)).sort((a,b)=>a-b);if(L.length)r.lens=L}return r},
   showSettings(s){for(const k of['size','time','rounds'])document.querySelectorAll('#s-'+k+' button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s[k]));const L=Array.isArray(s.lens)?s.lens:LENS;document.querySelectorAll('#s-lens button').forEach(b=>b.classList.toggle('on',L.includes(+b.dataset.v)))},
   onNote(d){const el=$('#g-word');const M={ok:'',dup:'Bunu zaten buldun',short:'En az 3 harf',len:`${[...(d.w||'')].length} harfli kelimeler bu oyunda kapalı`,grid:'Tabloda yok',dict:'Sözlükte yok',time:'Süre doldu'};
     if(d.r==='ok'){SND.ok();lastNew=d.w;el.textContent=up(d.w)+' ✓';el.className='ok';flashGrid(true)}else{SND.bad();el.textContent=M[d.r]||'Olmadı';el.className='bad';flashGrid(false)}clearTimeout(window.__nt);window.__nt=setTimeout(()=>{if(!path.length){el.textContent='';el.className=''}},1600)},

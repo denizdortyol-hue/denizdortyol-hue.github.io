@@ -393,6 +393,10 @@ class Motor{
     return false}
 }
 
-const API={Motor,SQ,GR,GSQ,RAILS,UTILS,SANS,HAZ,H,TL,owns,SALARY,START,JAILFINE,HOUSES,HOTELS};
+/* oda ayarları: sayfa da oyun sunucusu da bunları kullanır */
+const ayar={key:'emlak',sunucu:true,maxPlayers:6,minPlayers:2,bots:true,noLateJoin:true,defaults:{dsal:false,tl:0},
+  canStart:S=>S.players.length<2?'En az 2 oyuncu gerekiyor. Bilgisayar oyuncusu ekleyebilirsin.':null,
+  sanitize(s,o){const r={...o};if([0,30,60,90].includes(+s.tl))r.tl=+s.tl;if(typeof s.dsal==='boolean')r.dsal=s.dsal;return r}};
+const API={Motor,SQ,GR,GSQ,RAILS,UTILS,SANS,HAZ,H,TL,owns,SALARY,START,JAILFINE,HOUSES,HOTELS,ayar};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.Emlak=API;
 })(typeof window!=='undefined'?window:globalThis);

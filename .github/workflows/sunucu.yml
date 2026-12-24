@@ -1,0 +1,55 @@
+# Aile Oyun Salonu sunucusunu Cloudflare'e yükler ve adresini ortak/sunucu.js'e yazar.
+# Gerekenler (repo Settings > Secrets and variables > Actions): CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+name: Oyun sunucusu
+on:
+  push:
+    branches: [main]
+    paths: ['sunucu/**', '*/motor.js', '*/kural.js', 'bilgi/sorular.js', 'kelime/*.txt', 'zincir/*.txt', '.github/workflows/sunucu.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sunucu
+  cancel-in-progress: false
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Anahtarlar eklenmiş mi?
+        id: k
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$T" ] && [ -n "$A" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::warning::CLOUDFLARE_API_TOKEN ve CLOUDFLARE_ACCOUNT_ID eklenmemiş; sunucu yüklenmedi, oyunlar eski yöntemle çalışıyor."; fi
+      - uses: actions/setup-node@v4
+        if: steps.k.outputs.ok == '1'
+        with:
+          node-version: 22
+      - name: Kur
+        if: steps.k.outputs.ok == '1'
+        working-directory: sunucu
+        run: npm ci
+      - name: Cloudflare'e yükle
+        if: steps.k.outputs.ok == '1'
+        working-directory: sunucu
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx wrangler deploy 2>&1 | tee deploy.log
+      - name: Sunucu adresini siteye yaz
+        if: steps.k.outputs.ok == '1'
+        run: |
+          URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' sunucu/deploy.log | head -1)
+          if [ -z "$URL" ]; then echo "::error::Sunucu adresi bulunamadı (workers.dev alt alan adı seçilmemiş olabilir)."; exit 1; fi
+          for i in 1 2 3 4 5 6; do curl -fsS "$URL/saglik" && break; sleep 5; done
+          WSS="wss://${URL#https://}"
+          printf "/* Aile Oyun Salonu sunucusunun adresi. Boşsa oyunlar eski yöntemle (oda sahibinin telefonu) çalışır. */\nwindow.ODA_SUNUCU='%s';\n" "$WSS" > ortak/sunucu.js
+          if ! git diff --quiet ortak/sunucu.js; then
+            git config user.name "Deniz Dörtyol"; git config user.email "denizdortyol-hue@users.noreply.github.com"
+            git add ortak/sunucu.js; git commit -m "Oyun sunucusu adresi: $WSS"
+            for i in 1 2 3; do git pull --rebase && git push && break; sleep 3; done
+          fi
+          echo "Sunucu: $WSS"
