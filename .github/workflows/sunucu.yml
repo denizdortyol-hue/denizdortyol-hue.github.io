@@ -4,7 +4,7 @@ name: Oyun sunucusu
 on:
   push:
     branches: [main]
-    paths: ['sunucu/**', '*/motor.js', '*/kural.js', 'bilgi/sorular.js', 'kelime/*.txt', 'zincir/*.txt', '.github/workflows/sunucu.yml']
+    paths: ['sunucu/**', '*/motor.js', '*/kural.js', 'bilgi/sorular.js', 'carkifelek/puzzles.js', 'isim/**', 'dovus/oyun.js', 'kelime/*.txt', 'zincir/*.txt', '.github/workflows/sunucu.yml']
   workflow_dispatch:
 permissions:
   contents: write

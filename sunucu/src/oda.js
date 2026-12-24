@@ -22,7 +22,7 @@ export class Oda {
   async load() {
     if (this.loaded) return; this.loaded = true;
     const s = await this.ctx.storage.get('oda');
-    if (s && s.key && MOTORLAR[s.key] && !s.st.closed) this.H = new Host(this, s.key, s.st.code, null, null, s);
+    if (s && s.key && MOTORLAR[s.key] && !s.st.closed) this.H = kur(this, s.key, s.st.code, null, null, s);
   }
 
   async fetch(req) {
@@ -59,8 +59,7 @@ export class Oda {
         if (!MOTORLAR[info.key]) return this.send(ws, { t: 'err', msg: 'Bu oyun sunucuda yok.' });
         const nick = clean(m.nick, 16); if (!nick) return this.send(ws, { t: 'err', msg: 'Takma adını yaz.' });
         const code = clean(info.code, 6).toUpperCase();
-        this.H = new Host(this, info.key, code, pid, nick, null);
-        info.pid = pid; this.H.publish(); return;
+        info.pid = pid; this.H = kur(this, info.key, code, pid, nick, null); this.H.publish(); return;
       }
       if (m.create && this.H.st.hostPid !== pid && !this.H.st.players.some(p => p.pid === pid)) return this.send(ws, { t: 'err', code: 'dolu', msg: 'Bu oda kodu kullanımda.' });
       if (this.H.key !== info.key) return this.send(ws, { t: 'err', msg: 'Bu kod başka bir oyunun odası.' });
@@ -86,8 +85,8 @@ export class Oda {
   persist() {
     this.dirty = false; this.savedAt = Date.now();
     if (!this.H) return;
-    if (this.H.st.closed) { this.ctx.storage.deleteAll().catch(() => { }); return }
-    this.ctx.storage.put('oda', { key: this.H.key, st: this.H.st, e: this.H.E.save ? this.H.E.save() : null }).catch(() => { });
+    if (this.H.bitti || this.H.st.closed) { this.ctx.storage.deleteAll().catch(() => { }); return }
+    this.ctx.storage.put('oda', this.H.kayit ? this.H.kayit() : { key: this.H.key, st: this.H.st, e: this.H.E.save ? this.H.E.save() : null }).catch(() => { });
     this.ctx.storage.setAlarm(Date.now() + 15 * 60 * 1000).catch(() => { });
   }
 
@@ -99,6 +98,47 @@ export class Oda {
     if (st.closed || now - (this.H.lastAct || st.now || 0) > IDLE_DROP) { this.H.close(); await this.ctx.storage.deleteAll(); return }
     this.H.tick(); this.persist();
   }
+}
+
+const kur = (room, key, ...a) => MOTORLAR[key].Ham ? new HamHost(room, key, ...a) : new Host(room, key, ...a);
+
+/* Çarkıfelek ve İsim Şehir: odayı baştan sona oyunun kendi motoru yönetir; burada yalnızca bağlantı, kayıt ve yönetim devri var */
+const HAM_KOPMA = 12 * 1000;   /* ekranı kapanan oyuncu bu kadar süre oyunda sayılır */
+class HamHost {
+  constructor(room, key, code, pid, nick, saved) {
+    this.room = room; this.key = key; this.code = code; this.lastAct = Date.now(); this.yok = 0; this.bitti = false; this.E = {};
+    const net = {
+      server: true, alive: () => !this.bitti, online: p => room.online(p),
+      state: (h, st) => { room.toAll({ t: 'state', st }); room.dirty = true }, to: (p, o) => room.toPid(p, o),
+      learn: (h, c, k, a) => room.toPid(h.pid, { t: 'learn', c, k, a }),
+      closed: () => { this.bitti = true; room.persist(); if (room.H === this) room.H = null }
+    };
+    const Ham = MOTORLAR[key].Ham;
+    if (key === 'isim') { this.h = new Ham(code, saved ? saved.ham.R.hostPid : pid, nick || '?', null, net); if (saved) { this.h.R = saved.ham.R; this.h.LEARN = saved.ham.learn || {} } }
+    else this.h = saved ? new Ham(code, saved.ham.pid, '', saved.ham, net) : new Ham(code, pid, nick, null, net);
+    if (this.h.start) this.h.start();
+  }
+  get st() { const h = this.h; return { code: this.code, closed: !!h.closed, hostPid: h.pid, players: h.oyuncular(), phase: h.evre === 'lobby' || h.evre === 'final' ? 'lobby' : 'game', now: this.lastAct } }
+  kayit() { return { key: this.key, st: { code: this.code, closed: false }, ham: this.h.kayit() } }
+  publish() { this.h.publish() }
+  ping(pid) { this.h.onMsg({ t: 'ping', pid }) }
+  sockGone(pid) { setTimeout(() => { if (!this.bitti && !this.room.online(pid)) this.h.dus(pid) }, HAM_KOPMA) }
+  devret() {
+    const n = this.h.oyuncular().find(p => p.pid !== this.h.pid && this.room.online(p.pid)); if (!n) return false;
+    this.h.sahipYap(n.pid); this.yok = 0; this.room.toAll({ t: 'note', d: { toast: `Odayı artık ${n.nick} yönetiyor.` } }); return true
+  }
+  onMsg(m) {
+    this.lastAct = Date.now();
+    if (m.t === 'fx') { this.room.toAll({ t: 'fx', m: m.m }, m.pid); return }
+    if (m.t === 'bye' && m.pid === this.h.pid && !this.devret()) { this.h.close(); return }
+    this.h.onMsg(m);
+  }
+  tick() {
+    const now = Date.now();
+    if (this.room.online(this.h.pid)) this.yok = 0; else if (!this.yok) this.yok = now; else if (now - this.yok > HOST_SWAP && this.devret()) this.h.publish();
+    if (!this.bitti) this.h.tick();
+  }
+  close() { this.h.close() }
 }
 
 class Host {
@@ -118,6 +158,7 @@ class Host {
       P: pid => self.st.players.find(p => p.pid === pid),
       publish: () => self.publish(), priv: (pid, d) => self.priv(pid, d),
       note: (pid, d) => self.room.toPid(pid, { t: 'note', d }),
+      hizli: m => self.room.toAll({ t: 'rt', m }), cevrimici: () => self.st.players.some(p => !p.bot && self.room.online(p.pid)),
       end: rank => self.endGame(rank), shuffle, clean, setLobbyInfo: (k, v) => { self.st.lobbyInfo[k] = v }
     }
   }
@@ -181,7 +222,7 @@ class Host {
       this.E.start(st.players.map(x => x.pid), st.settings); this.publish(); return
     }
     if (m.t === 'lobby' && host && st.phase === 'game') { st.phase = 'lobby'; st.closeAt = 0; if (this.E.reset) this.E.reset(); this.publish(); return }
-    if (m.t === 'rt' && host) { this.room.toAll({ t: 'rt', m: m.m }, m.pid); return }
+    if (m.t === 'rt' && host && this.key !== 'dovus') { this.room.toAll({ t: 'rt', m: m.m }, m.pid); return }
     if (m.t === 'fx') { this.room.toAll({ t: 'fx', m: m.m }, m.pid); return }
     if (m.t === 'g' && typeof m.a === 'string') { this.E.onMsg(m.a, m.d || {}, p, host, st.phase); return }
   }
@@ -207,5 +248,5 @@ class Host {
     if (ch || now - this.lastPub > 10000) this.publish();
   }
   endGame(rank) { const st = this.st; for (const r of rank) { const p = this.P(r.pid); if (p) p.score = r.score } st.result = { rank, gameId: st.gameId }; st.closeAt = Date.now() + AUTO_CLOSE; this.publish() }
-  close() { const st = this.st; if (st.closed) return; st.closed = true; st.phase = 'closed'; this.room.toAll({ t: 'state', st: Object.assign({}, st, { g: null }) }); this.room.persist(); this.room.H = null }
+  close() { const st = this.st; if (st.closed) return; if (this.E.dur) this.E.dur(); st.closed = true; st.phase = 'closed'; this.room.toAll({ t: 'state', st: Object.assign({}, st, { g: null }) }); this.room.persist(); this.room.H = null }
 }

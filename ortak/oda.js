@@ -98,7 +98,7 @@ function start(cfg){
   function connectTo(url){return new Promise((res,rej)=>{const c=mqtt.connect(url,{clientId:K+'_'+pidGen(),clean:true,reconnectPeriod:2000,connectTimeout:7000,keepalive:30});let done=false;const t=setTimeout(()=>{if(!done){done=true;c.end(true);rej(new Error('timeout'))}},8000);c.once('connect',()=>{if(done)return;done=true;clearTimeout(t);res(c)});c.once('error',e=>{if(done)return;done=true;clearTimeout(t);c.end(true);rej(e)})})}
   async function connect(order){await loadLib();if(testBroker){client=await connectTo(testBroker);brokerIdx=0;return}let last;for(const i of order){try{client=await connectTo(BROKERS[i]);brokerIdx=i;return}catch(e){last=e}}throw last||new Error('no broker')}
   const T=code=>({state:PREFIX+code+'/state',inbox:PREFIX+code+'/in',fx:PREFIX+code+'/fx',rt:PREFIX+code+'/rt',to:pid=>PREFIX+code+'/to/'+pid});
-  function pubFx(d){if(mode==='ws'){if(sess)wsSend({t:'fx',m:d});return}if(topics)pub(topics.fx,d)}
+  function pubFx(d){if(mode==='ws'){if(sess){wsSend({t:'fx',m:d});setTimeout(()=>onFx(d),0)}return}if(topics)pub(topics.fx,d)}
   function pub(topic,obj,retain){const s=JSON.stringify(obj);if(client&&!client.disconnecting){try{client.publish(topic,s,{qos:1,retain:!!retain},()=>{})}catch(e){}}
     if(H&&mirrors.length&&topics&&topic!==topics.inbox)mirrors.forEach(m=>{if(m.c.connected)try{m.c.publish(topic,s,{qos:1,retain:!!retain},()=>{})}catch(e){}})}
   /* Oda sahibi odayı birden fazla sunucuda birden açar: bir oyuncunun bağlantısı bir sunucuda reddedilirse (ör. aynı evden çok bağlantı) diğerinden girer */

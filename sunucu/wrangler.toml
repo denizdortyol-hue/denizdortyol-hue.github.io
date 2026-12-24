@@ -10,3 +10,6 @@ class_name = "Oda"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Oda"]
+
+[build]
+command = "node hazirla.mjs"

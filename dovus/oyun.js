@@ -451,7 +451,7 @@ function applySnap(m){const g=game;if(!g||!g.view)return;g.lastSnap=performance.
     else if(e[0]==='q')g.parts.push(e[1]);else if(e[0]==='end'){g.over=true;g.champ=e[1]}}}
 function updView(dt){const g=game;if(!g||!g.view)return;if(g.banner){g.banner.life-=dt;if(g.banner.life<=0)g.banner=null}if(g.shake>0)g.shake=Math.max(0,g.shake-dt*30);
   for(const p of g.parts){p.life-=dt;p.vy+=(p.g||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}g.parts=g.parts.filter(p=>p.life>0);
-  const k=Math.min(1,dt*14);for(const f of g.f){f.t+=dt;f.T+=dt;if(f.flash>0)f.flash-=dt;if(f.tx!=null){f.x+=(f.tx-f.x)*k;f.y+=(f.ty-f.y)*k}}
+  const k=Math.min(1,dt*(g.k||14));for(const f of g.f){f.t+=dt;f.T+=dt;if(f.flash>0)f.flash-=dt;if(f.tx!=null){f.x+=(f.tx-f.x)*k;f.y+=(f.ty-f.y)*k}}
   for(const e of g.fx){e.t=(e.t||0)+dt;e.life-=dt;if(e.k==='nut'){e.vy+=e.g*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;e.spin+=dt*14}else if(e.k==='txt')e.y-=40*dt;else if(e.k==='sevda'&&e.t>0.8)e.x+=e.d*470*dt}}
 
 function loop(ts){requestAnimationFrame(loop);const dt=Math.min(0.05,(ts-last)/1000||0);last=ts;if(game){if(game.view)updView(dt);else if(game.running)update(dt)}render();if(window.onFrame)window.onFrame(dt)}

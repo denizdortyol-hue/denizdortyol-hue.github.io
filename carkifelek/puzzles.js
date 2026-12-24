@@ -78,3 +78,4 @@ const PUZ=[
 ['gelenek','SU DÖKÜP UĞURLAMA'],['gelenek','DİŞ BUĞDAYI'],['gelenek','MAHYA IŞIKLARI'],['gelenek','İFTAR SOFRASI'],
 ['gelenek','BEBEK MEVLİDİ']
 ];
+if(typeof module==='object'&&module.exports)module.exports={PUZ,PUZ_CATS};
