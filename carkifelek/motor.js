@@ -94,7 +94,7 @@ class Host{
   refreshBoard(full){const st=this.st;st.board=wrapRows(this.answer).map(r=>[...r].map(c=>!isL(c)||full||st.used.includes(c)?c:'_').join(''));st.consLeft=this.consLeft();st.vowLeft=this.vowLeft()}
   resolveSpin(idx){const st=this.st;if(st.phase!=='play'||st.step!=='spinning')return;const p=this.P(st.turn),v=WHEEL[idx];
     if(v==='İFLAS'){const lost=p?p.round:0;if(p)p.round=0;this.log(`İFLAS! ${p?.nick||''} ${lost?lost+' puanını kaybetti':'şanssız'}. Sıra değişti.`);st.lastHit={bust:true,id:st.logId};this.nextTurn()}
-    else if(v==='PAS'){this.log(`PAS! Sıra değişti.`);this.nextTurn()}
+    else if(v==='PAS'){this.log(`PAS! Sıra değişti.`);st.lastHit={pas:true,id:st.logId};this.nextTurn()}
     else{st.wedge=v;st.step='consonant';st.deadline=this.dl(CONS_MS);this.log(`${v} puan! ${p?.nick||''} bir ünsüz harf seçsin.`)}
     this.publish()}
   nextTurn(){const st=this.st,P=st.players;let i=P.findIndex(x=>x.pid===st.turn);

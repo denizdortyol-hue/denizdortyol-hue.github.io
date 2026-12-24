@@ -174,6 +174,15 @@ let AC=null;function peg(){if(muted())return;try{AC=AC||new(window.AudioContext|
 function beep(f,d,v=.1,type='sine'){if(muted())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const sDing=()=>{beep(880,.15);setTimeout(()=>beep(1320,.25),120)};
 const sBuzz=()=>beep(130,.4,.12,'sawtooth');
+/* "daaat": kısık trompet sesi. notalar: [başlangıç sn, süre sn, frekans, bitiş frekansı] */
+function daat(notalar,v=.3){if(muted())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();daatCal(AC,notalar,v)}catch(e){}}
+function daatCal(A,notalar,v){const t0=A.currentTime+.02;for(const[bas,sure,f,son]of notalar){const t=t0+bas,b=t+sure,g=A.createGain(),lp=A.createBiquadFilter();
+  lp.type='lowpass';lp.Q.value=4;lp.frequency.setValueAtTime(350,t);lp.frequency.linearRampToValueAtTime(1900,t+Math.min(.12,sure*.35));lp.frequency.linearRampToValueAtTime(600,b);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.025);g.gain.setValueAtTime(v,Math.max(t+.03,b-.12));g.gain.linearRampToValueAtTime(.0001,b);lp.connect(g);g.connect(A.destination);
+  const tit=A.createOscillator(),td=A.createGain();tit.frequency.value=6;td.gain.setValueAtTime(0,t);td.gain.linearRampToValueAtTime(sure>.5?f*.03:0,b);tit.connect(td);tit.start(t);tit.stop(b);
+  for(const k of[1,1.006,.5]){const o=A.createOscillator(),og=A.createGain();o.type='sawtooth';og.gain.value=k===.5?.5:.4;o.frequency.setValueAtTime(f*k,t);o.frequency.setValueAtTime(f*k,t+sure*.35);o.frequency.linearRampToValueAtTime(son*k,b);td.connect(o.frequency);o.connect(og);og.connect(lp);o.start(t);o.stop(b)}}}
+const sPas=()=>daat([[0,.75,233,196]]);
+const sIflas=()=>daat([[0,.3,294,290],[.34,.3,277,273],[.68,.3,262,258],[1.02,1.35,247,175]]);
 const sWin=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.3,.1,'triangle'),i*130));
 const sTick=()=>{peg();const p=$('.pointer');if(p){p.style.setProperty('--pr','-14deg');clearTimeout(sTick.t);sTick.t=setTimeout(()=>p.style.setProperty('--pr','0deg'),70)}};
 
@@ -252,7 +261,7 @@ function renderPlay(prev){const me=S.players.find(p=>p.pid===sess.pid)||{},cur=S
   const cc=$('#pstrip .cur');if(cc&&S.logId!==lastLog)cc.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
   /* duyuru */
   if(S.logId!==lastLog){const lg=$('#log');lg.textContent=S.log;lg.classList.remove('big');void lg.offsetWidth;lg.classList.add('big');
-    if(lastLog>=0&&S.lastHit&&S.lastHit.id===S.logId){if(S.lastHit.L)sDing();else if(S.lastHit.miss||S.lastHit.bust)sBuzz()}
+    if(lastLog>=0&&S.lastHit&&S.lastHit.id===S.logId){if(S.lastHit.L)sDing();else if(S.lastHit.bust)sIflas();else if(S.lastHit.pas)sPas();else if(S.lastHit.miss)sBuzz()}
     if(lastLog>=0&&mine&&prev&&prev.turn!==S.turn&&S.step==='choose'){beep(660,.12);if(navigator.vibrate)navigator.vibrate(120)}
     lastLog=S.logId}
   /* çark */
