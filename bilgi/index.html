@@ -62,6 +62,13 @@ body::before{background:var(--noise),radial-gradient(ellipse 70% 45% at 50% -5%,
 .dots{display:flex;gap:4px;justify-content:center;margin:2px 0 10px;flex-wrap:wrap}
 .dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25)}
 .dots i.on{background:var(--y)}
+.jrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 12px}
+.jk{border:0;cursor:pointer;background:var(--cream);color:#2a2340;border-radius:999px;padding:9px 14px;font:800 15px Outfit,Nunito,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.28)}
+.jk[disabled]{opacity:.35;cursor:default}.jk.on[disabled]{opacity:1}.jk.used{text-decoration:line-through}.jk.on{background:#e9c96f}
+.jinfo{color:#f6e2a8;text-align:center;font-weight:800;font-size:14px;margin:-4px 0 10px}
+.opt.gone{opacity:.12!important;pointer-events:none}.opt.gone span,.opt.gone i{visibility:hidden}
+.mini li.out{opacity:.55}.mini li .tg{font-size:13px;color:#f3b0b8}
+.watch{background:rgba(255,255,255,.12);color:#fff;border-radius:14px;padding:8px 12px;text-align:center;font-weight:800;margin:0 0 12px}
 .myq{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px;font-weight:700;font-size:14px}
 </style>
 </head>
@@ -74,6 +81,8 @@ body::before{background:var(--noise),radial-gradient(ellipse 70% 45% at 50% -5%,
   <div class="qtop"><span class="chip" id="g-num"></span><span class="chip" id="g-me"></span></div>
   <div class="timer" id="g-timer"><i></i></div>
   <div class="qcard"><div class="qcat" id="g-cat"></div><div class="qtext" id="g-q"></div><div class="qauthor" id="g-author"></div></div>
+  <div class="watch" id="g-watch" style="display:none"></div>
+  <div class="jrow" id="g-jok" style="display:none"></div><div class="jinfo" id="g-jinfo"></div>
   <div class="opts" id="g-opts"></div>
   <div class="status" id="g-status"></div>
   <div class="resbox" id="g-res" style="display:none"></div>
@@ -98,76 +107,123 @@ const {$,esc,av,clean,LS,shuffle,SND,toast,confetti,podiumHTML,standHTML}=Oda;
 const SHAPES=['▲','◆','●','■'];
 const ALLC=Object.keys(Q_CATS);
 
+const AY=30*864e5;
+/* soru metninden kısa kimlik */
+const hq=s=>{let h=2166136261;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
+/* bu telefonda son 30 günde sorulan sorular: {kimlik: zaman} */
+function seenMap(){let m=LS.get('bq_seen',null),mig=false;if(!m||typeof m!=='object'||Array.isArray(m)){m={};mig=true;const old=LS.get('bq_recent',[]),t=Date.now()-15*864e5;if(Array.isArray(old))old.forEach(q=>m[hq(q)]=t)}
+  const lim=Date.now()-AY;for(const k in m)if(!(m[k]>lim))delete m[k];if(mig)LS.set('bq_seen',m);return m}
+function markSeen(q){const m=seenMap();m[hq(q)]=Date.now();LS.set('bq_seen',m)}
+const JOK={yy:'½ Yarı yarıya',cift:'✌️ Çift cevap',pas:'⏭️ Pas'};
+
 class Engine{
-  constructor(api,saved){this.api=api;this.custom=[];this.asked=[];this.reset();if(saved)Object.assign(this,saved);if(!Array.isArray(this.asked))this.asked=[]}
-  reset(){this.phase='idle';this.qs=[];this.i=-1;this.picks={};this.deadline=0;this.rev=null;this.scores={};this.streak={};this.revAt=0;this.stats={}}
+  constructor(api,saved){this.api=api;this.custom=[];this.roomSeen={};this.pseen={};this.reset();if(saved)Object.assign(this,saved);
+    if(!this.roomSeen||typeof this.roomSeen!=='object')this.roomSeen={};if(!this.pseen||typeof this.pseen!=='object')this.pseen={};delete this.asked}
+  reset(){this.phase='idle';this.qs=[];this.i=-1;this.picks={};this.deadline=0;this.rev=null;this.scores={};this.streak={};this.revAt=0;this.stats={};
+    this.mode='klasik';this.alive=[];this.out={};this.jok={};this.hide={};this.dbl={};this.solo=false;this.repeat=0;this.rank=null}
   save(){const {api,...rest}=this;return JSON.parse(JSON.stringify(rest))}
-  start(pids,s){this.reset();const recent=LS.get('bq_recent',[]);
-    const pool=QS.filter(q=>s.cats.includes(q[0])&&(s.level!=='easy'||q[1]===1||q[0]==='cocuk')).map(q=>({cat:Q_CATS[q[0]],q:q[2],a:q[3],w:q.slice(4),author:null}));
-    /* bu odada sorulanlar oda durumunda tutulur (oda başka telefona geçse de kaybolmaz): önce hiç sorulmamışlar, sonra bu cihazda eskiden sorulanlar; odada sorulanlar ancak hepsi bitince ve en eski sorulandan başlayarak döner */
-    const asked=this.asked,inRoom=new Set(asked),byAge=(L,x,y)=>L.indexOf(x.q)-L.indexOf(y.q);
-    const fresh=pool.filter(x=>!inRoom.has(x.q)&&!recent.includes(x.q));const old=pool.filter(x=>!inRoom.has(x.q)&&recent.includes(x.q)).sort((x,y)=>byAge(recent,x,y));const roomOld=pool.filter(x=>inRoom.has(x.q)).sort((x,y)=>byAge(asked,x,y));const bank=shuffle(fresh).concat(old,roomOld);
-    const cust=shuffle(this.custom.filter(x=>!inRoom.has(x.q)).map(x=>({cat:'Aileden',q:x.q,a:x.a,w:x.w,author:x.author})));
-    const list=[];while(list.length<s.count&&(cust.length||bank.length)){const useC=cust.length&&(!bank.length||list.length%2===1||cust.length>=s.count-list.length);list.push(useC?cust.shift():bank.shift())}
+  isAlive(pid){return this.mode!=='turnuva'||this.alive.includes(pid)}
+  over(){return this.mode==='turnuva'&&(this.alive.length===0||(!this.solo&&this.alive.length<=1))}
+  start(pids,s){this.reset();const now=Date.now(),lim=now-AY;this.mode=s.mode==='turnuva'?'turnuva':'klasik';
+    /* son 30 günde bu odada, oda sahibinin telefonunda ya da odadaki herhangi birinin telefonunda sorulan sorular */
+    const seen=Object.assign({},seenMap()),add=(h,t)=>{if(t>lim&&!(seen[h]>=t))seen[h]=t};
+    for(const pid of pids){const L=this.pseen[pid];if(L)for(const h in L)add(h,L[h])}
+    for(const h in this.roomSeen)add(h,this.roomSeen[h]);
+    const pool=QS.filter(q=>s.cats.includes(q[0])&&(s.level!=='easy'||q[1]===1||q[0]==='cocuk')).map(q=>({cat:Q_CATS[q[0]],q:q[2],a:q[3],w:q.slice(4),author:null,h:hq(q[2])}));
+    /* önce 30 gündür kimsenin görmediği sorular; onlar biterse en uzun süredir sorulmayanlar */
+    const fresh=shuffle(pool.filter(x=>!seen[x.h])),old=pool.filter(x=>seen[x.h]).sort((x,y)=>seen[x.h]-seen[y.h]),bank=fresh.concat(old);
+    const want=this.mode==='turnuva'?50:s.count;
+    const cust=shuffle(this.custom.filter(x=>!this.roomSeen[hq(x.q)]).map(x=>({cat:'Aileden',q:x.q,a:x.a,w:x.w,author:x.author})));
+    const list=[];while(list.length<want&&(cust.length||bank.length)){const useC=cust.length&&(!bank.length||list.length%2===1||cust.length>=want-list.length);list.push(useC?cust.shift():bank.shift())}
+    this.repeat=list.filter(x=>x.h&&seen[x.h]).length;
     this.qs=list.map(x=>{const opts=shuffle([x.a,...x.w]);return{cat:x.cat,q:x.q,opts,c:opts.indexOf(x.a),author:x.author}});
-    LS.set('bq_recent',recent.concat(list.filter(x=>!x.author).map(x=>x.q)).slice(-2000));
-    const used=new Set(list.map(x=>x.q));this.asked=asked.filter(q=>!used.has(q)).concat([...used]).slice(-3000);
+    const humans=this.api.players.filter(p=>pids.includes(p.pid)&&!p.bot).map(p=>p.pid);
+    if(this.mode==='turnuva'){this.alive=humans.slice();this.solo=humans.length<2;humans.forEach(p=>this.jok[p]={yy:0,cift:0,pas:0})}
     pids.forEach(p=>{this.scores[p]=0;this.streak[p]=0;this.stats[p]={ok:0,fast:0}});this.next()}
-  eligible(){const q=this.qs[this.i];return this.api.players.filter(p=>p.on&&!p.bot&&(!q||p.pid!==q.author))}
-  next(){this.i++;if(this.i>=this.qs.length)return this.finish();this.phase='q';this.picks={};this.rev=null;this.t0=Date.now()+1500;this.deadline=this.t0+this.api.settings.time*1000}
-  reveal(){const q=this.qs[this.i];if(!q||this.phase!=='q')return;this.phase='reveal';this.revAt=Date.now();const counts=[0,0,0,0],res={},T=this.api.settings.time*1000;
+  eligible(){const q=this.qs[this.i];return this.api.players.filter(p=>p.on&&!p.bot&&(!q||p.pid!==q.author)&&this.isAlive(p.pid))}
+  next(){this.i++;if(this.i>=this.qs.length||this.over())return this.finish();this.phase='q';this.picks={};this.hide={};this.dbl={};this.rev=null;this.t0=Date.now()+1500;this.deadline=this.t0+this.api.settings.time*1000;
+    const now=Date.now(),lim=now-AY;this.roomSeen[hq(this.qs[this.i].q)]=now;for(const h in this.roomSeen)if(this.roomSeen[h]<lim)delete this.roomSeen[h]}
+  reveal(){const q=this.qs[this.i];if(!q||this.phase!=='q')return;this.phase='reveal';this.revAt=Date.now();const counts=[0,0,0,0],res={},T=this.api.settings.time*1000,tur=this.mode==='turnuva';
     for(const p of this.api.players){const pk=this.picks[p.pid];if(this.scores[p.pid]==null){this.scores[p.pid]=0;this.streak[p.pid]=0;this.stats[p.pid]={ok:0,fast:0}}
+      if(tur&&!this.alive.includes(p.pid)){res[p.pid]={watch:true,pts:0};continue}
       if(p.pid===q.author){res[p.pid]={author:true,pts:0};continue}
+      if(pk&&pk.pas){res[p.pid]={pas:true,pts:0};continue}
       if(!pk){this.streak[p.pid]=0;res[p.pid]={none:true,pts:0};continue}counts[pk.o]++;
       const ok=pk.o===q.c;let pts=0;if(ok){const left=Math.max(0,Math.min(1,(this.deadline-pk.t)/T));pts=Math.round((500+500*left)/10)*10;this.streak[p.pid]++;if(this.streak[p.pid]>=3)pts+=100;this.stats[p.pid].ok++}else this.streak[p.pid]=0;
       this.scores[p.pid]+=pts;res[p.pid]={o:pk.o,ok,pts,st:this.streak[p.pid],ms:pk.t-this.t0}}
     const fastest=Object.entries(res).filter(([,r])=>r.ok).sort((a,b)=>a[1].ms-b[1].ms)[0];if(fastest)this.stats[fastest[0]].fast++;
-    this.rev={c:q.c,counts,res,fastest:fastest?fastest[0]:null};this.api.players.forEach(p=>p.score=this.scores[p.pid]||0)}
-  finish(){this.phase='final';const rank=this.api.players.slice().sort((a,b)=>(this.scores[b.pid]||0)-(this.scores[a.pid]||0)).map(p=>({pid:p.pid,nick:p.nick,score:this.scores[p.pid]||0,ok:(this.stats[p.pid]||{}).ok||0,fast:(this.stats[p.pid]||{}).fast||0}));this.rank=rank;this.api.end(rank)}
+    let outNow=[],saved=false;
+    if(tur){const lose=this.alive.filter(pid=>{const r=res[pid];return r&&!r.ok&&!r.pas&&!r.author});
+      /* kalanların hepsi yanılırsa kimse elenmez (tek kişilik turnuva hariç) */
+      if(!this.solo&&lose.length&&lose.length===this.alive.length)saved=true;
+      else{outNow=lose;lose.forEach(pid=>{this.out[pid]=this.i+1;res[pid].out=true});this.alive=this.alive.filter(pid=>!lose.includes(pid))}}
+    this.rev={c:q.c,counts,res,fastest:fastest?fastest[0]:null,outNow,saved};this.api.players.forEach(p=>p.score=this.scores[p.pid]||0)}
+  finish(){this.phase='final';const tur=this.mode==='turnuva',sc=pid=>this.scores[pid]||0,al=pid=>this.alive.includes(pid)?1:0;
+    const rank=this.api.players.slice().sort((a,b)=>tur?(al(b.pid)-al(a.pid))||((this.out[b.pid]||0)-(this.out[a.pid]||0))||(sc(b.pid)-sc(a.pid)):sc(b.pid)-sc(a.pid))
+      .map(p=>({pid:p.pid,nick:p.nick,score:sc(p.pid),ok:(this.stats[p.pid]||{}).ok||0,fast:(this.stats[p.pid]||{}).fast||0,outQ:this.out[p.pid]||0,alive:!!al(p.pid)}));
+    this.rank=rank;this.api.end(rank)}
   onMsg(a,d,p,host,phase){const A=this.api;
+    if(a==='seen'){const o={},now=Date.now();let n=0;if(d&&d.h&&typeof d.h==='object')for(const k in d.h){if(++n>5000)break;const hr=+d.h[k];if(/^[0-9a-z]{1,8}$/.test(k)&&hr>=0&&hr<=24*30)o[k]=now-hr*36e5}this.pseen[p.pid]=o;return}
     if(a==='addq'&&phase==='lobby'){const q=clean(d.q,140),c=clean(d.a,50),w=[d.w1,d.w2,d.w3].map(x=>clean(x,50));
       if(!q||!c||w.some(x=>!x)||new Set([c,...w].map(x=>x.toLocaleLowerCase('tr-TR'))).size<4){A.note(p.pid,{err:'Soruyu, doğru cevabı ve birbirinden farklı üç yanlış cevabı yaz.'});return}
       if(this.custom.filter(x=>x.author===p.pid).length>=15)return;this.custom.push({q,a:c,w,author:p.pid});
       A.setLobbyInfo('custom',this.countBy());A.note(p.pid,{ok:true,mine:this.custom.filter(x=>x.author===p.pid).map(x=>x.q)});A.publish();return}
     if(a==='clrq'){this.custom=this.custom.filter(x=>x.author!==p.pid);A.setLobbyInfo('custom',this.countBy());A.note(p.pid,{ok:true,mine:[]});A.publish();return}
     if(phase!=='game')return;
-    if(a==='pick'&&this.phase==='q'){const q=this.qs[this.i],o=+d.o;if(!q||p.pid===q.author||this.picks[p.pid]||!(o>=0&&o<4)||Date.now()<this.t0)return;this.picks[p.pid]={o,t:Math.min(Date.now(),this.deadline)};
+    if(a==='pick'&&this.phase==='q'){const q=this.qs[this.i],o=+d.o,now=Date.now();if(!q||p.pid===q.author||this.picks[p.pid]||!this.isAlive(p.pid)||!(o>=0&&o<4)||now<this.t0)return;
+      if((this.hide[p.pid]||[]).includes(o))return;const db=this.dbl[p.pid];
+      if(db){if(db.w===o)return;if(db.w==null&&o!==q.c){db.w=o;A.publish();return}}
+      this.picks[p.pid]={o,t:Math.min(now,this.deadline)};
       if(this.eligible().every(x=>this.picks[x.pid]))this.reveal();A.publish();return}
+    if(a==='joker'&&this.phase==='q'&&this.mode==='turnuva'){const q=this.qs[this.i],J=this.jok[p.pid],j=d.j,now=Date.now();
+      if(!q||!J||!(j in JOK)||J[j]||!this.isAlive(p.pid)||this.picks[p.pid]||p.pid===q.author||now<this.t0||now>this.deadline)return;
+      if(j==='yy')this.hide[p.pid]=shuffle([0,1,2,3].filter(i=>i!==q.c)).slice(0,2);
+      else if(j==='cift')this.dbl[p.pid]={w:null};
+      else this.picks[p.pid]={pas:true,t:Math.min(now,this.deadline)};
+      J[j]=this.i+1;if(j==='pas'&&this.eligible().every(x=>this.picks[x.pid]))this.reveal();A.publish();return}
     if(a==='next'&&host&&this.phase==='reveal'){this.next();A.publish();return}
     if(a==='skip'&&host&&this.phase==='q'){this.reveal();A.publish();return}
     if(a==='end'&&host&&(this.phase==='q'||this.phase==='reveal')){if(this.phase==='q')this.reveal();this.finish();return}}
   countBy(){const c={};for(const x of this.custom)c[x.author]=(c[x.author]||0)+1;return c}
-  migrate(o,n){for(const k of['scores','streak','stats','picks'])if(this[k]&&o in this[k]){this[k][n]=this[k][o];delete this[k][o]}this.custom.forEach(x=>{if(x.author===o)x.author=n});this.qs.forEach(x=>{if(x.author===o)x.author=n});if(this.rev&&this.rev.res[o]){this.rev.res[n]=this.rev.res[o];delete this.rev.res[o]}this.api.setLobbyInfo('custom',this.countBy())}
-  removed(pid){this.custom=this.custom.filter(x=>x.author!==pid);this.api.setLobbyInfo('custom',this.countBy())}
+  migrate(o,n){for(const k of['scores','streak','stats','picks','out','jok','hide','dbl','pseen'])if(this[k]&&o in this[k]){this[k][n]=this[k][o];delete this[k][o]}this.alive=this.alive.map(x=>x===o?n:x);
+    this.custom.forEach(x=>{if(x.author===o)x.author=n});this.qs.forEach(x=>{if(x.author===o)x.author=n});if(this.rev&&this.rev.res[o]){this.rev.res[n]=this.rev.res[o];delete this.rev.res[o]}if(this.rev&&this.rev.outNow)this.rev.outNow=this.rev.outNow.map(x=>x===o?n:x);this.api.setLobbyInfo('custom',this.countBy())}
+  removed(pid){this.custom=this.custom.filter(x=>x.author!==pid);delete this.pseen[pid];this.api.setLobbyInfo('custom',this.countBy())}
   tick(now){if(this.phase==='q'&&now>this.deadline+300){this.reveal();return true}
     if(this.phase==='reveal'&&this.api.settings.auto&&now-this.revAt>9000){this.next();return true}return false}
   pub(){if(this.phase==='idle')return null;const q=this.qs[this.i]||{};
-    return{phase:this.phase,i:this.i,n:this.qs.length,cat:q.cat,q:q.q,opts:q.opts,author:q.author,t0:this.t0,deadline:this.deadline,answered:Object.keys(this.picks),rev:this.phase==='reveal'||this.phase==='final'?this.rev:null,scores:this.scores,rank:this.rank||null}}
-  privFor(pid){const pk=this.picks[pid];return{pick:pk?pk.o:null}}
+    return{phase:this.phase,i:this.i,n:this.qs.length,cat:q.cat,q:q.q,opts:q.opts,author:q.author,t0:this.t0,deadline:this.deadline,answered:Object.keys(this.picks),rev:this.phase==='reveal'||this.phase==='final'?this.rev:null,scores:this.scores,rank:this.rank||null,
+      mode:this.mode,alive:this.alive,out:this.out,over:this.over(),repeat:this.repeat}}
+  privFor(pid){const pk=this.picks[pid],db=this.dbl[pid];return{pick:pk&&!pk.pas?pk.o:null,pas:!!(pk&&pk.pas),hide:this.hide[pid]||[],jok:this.jok[pid]||null,dbl:db?(db.w==null?-1:db.w):null}}
 }
 
 const app=Oda.start({key:'bq',title:'Aile Bilgi Yarışması',icon:IKON.bilgi,prefix:'aile-bilgi/v1/',tagline:'Herkes kendi telefonundan cevaplar. Doğru ve hızlı olan kazanır!',
   how:['Oda kur, linki aileye gönder','Aileye özel soru da yaz','Hızlı ve doğru cevapla'],maxPlayers:16,minPlayers:1,Engine,
-  defaults:{count:10,time:20,cats:ALLC.filter(c=>c!=='cocuk'),level:'mix',auto:true},
-  settingsHTML:`<label class="f">Soru sayısı</label><div class="seg" id="s-count"><button data-v="5">5</button><button data-v="10">10</button><button data-v="15">15</button><button data-v="20">20</button></div>
+  defaults:{mode:'klasik',count:10,time:20,cats:ALLC.filter(c=>c!=='cocuk'),level:'mix',auto:true},
+  settingsHTML:`<label class="f">Oyun türü</label><div class="seg" id="s-mode"><button data-v="klasik">🏅 Klasik</button><button data-v="turnuva">⚔️ Turnuva</button></div>
+   <p class="mut" id="s-modeinfo" style="margin:6px 0 0;font-weight:700"></p>
+   <div id="w-count"><label class="f">Soru sayısı</label><div class="seg" id="s-count"><button data-v="5">5</button><button data-v="10">10</button><button data-v="15">15</button><button data-v="20">20</button></div></div>
    <label class="f">Cevap süresi</label><div class="seg" id="s-time"><button data-v="10">10 sn</button><button data-v="20">20 sn</button><button data-v="30">30 sn</button></div>
    <label class="f">Konular</label><div class="seg" id="s-cats" style="flex-wrap:wrap">${ALLC.map(c=>`<button data-c="${c}" style="flex:0 1 auto">${Q_CATS[c]}</button>`).join('')}</div>
    <label class="f">Zorluk</label><div class="seg" id="s-level"><button data-v="mix">Karışık</button><button data-v="easy">Kolay (çocuklarla)</button></div>
    <label class="tog"><input type="checkbox" id="s-auto"> Cevap gösterildikten sonra otomatik geç</label>`,
-  sanitize(s,old){const o={...old};if([5,10,15,20].includes(+s.count))o.count=+s.count;if([10,20,30].includes(+s.time))o.time=+s.time;if(Array.isArray(s.cats)){const c=s.cats.filter(x=>Q_CATS[x]);if(c.length)o.cats=c}if(['mix','easy'].includes(s.level))o.level=s.level;if(typeof s.auto==='boolean')o.auto=s.auto;return o},
-  showSettings(s){document.querySelectorAll('#s-count button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.count));document.querySelectorAll('#s-time button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.time));
+  sanitize(s,old){const o={...old};if([5,10,15,20].includes(+s.count))o.count=+s.count;if([10,20,30].includes(+s.time))o.time=+s.time;if(Array.isArray(s.cats)){const c=s.cats.filter(x=>Q_CATS[x]);if(c.length)o.cats=c}if(['mix','easy'].includes(s.level))o.level=s.level;if(typeof s.auto==='boolean')o.auto=s.auto;if(['klasik','turnuva'].includes(s.mode))o.mode=s.mode;return o},
+  showSettings(s){const md=s.mode||'klasik';document.querySelectorAll('#s-mode button').forEach(b=>b.classList.toggle('on',b.dataset.v===md));$('#w-count').style.display=md==='turnuva'?'none':'';
+    $('#s-modeinfo').textContent=md==='turnuva'?'Yanlış cevap veren ya da süreyi kaçıran elenir ve izler. Son kalan kazanır. Herkesin birer kez kullanabileceği 3 jokeri var: Yarı yarıya, Çift cevap, Pas.':'Herkes tüm soruları cevaplar; doğru ve hızlı olan çok puan alır.';document.querySelectorAll('#s-count button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.count));document.querySelectorAll('#s-time button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.time));
     document.querySelectorAll('#s-cats button').forEach(b=>b.classList.toggle('on',s.cats.includes(b.dataset.c)));document.querySelectorAll('#s-level button').forEach(b=>b.classList.toggle('on',b.dataset.v===s.level));$('#s-auto').checked=s.auto},
   lobbyExtraHTML:`<div class="card"><h3 class="h">✍️ Aileye özel soru yaz</h3><p class="mut" style="margin:0 0 6px">"Dedemin köyü neresi?" gibi. Senin sorunda sen cevap vermezsin, diğerleri yarışır. Soruların bu telefonda saklanır, bir dahaki sefere yeniden yazmazsın.</p>
     <label class="f" for="cq">Soru</label><input class="t" id="cq" maxlength="140" placeholder="ör. Annemizin en sevdiği yemek hangisi?">
     <label class="f" for="ca">Doğru cevap</label><input class="t" id="ca" maxlength="50">
     <label class="f">Yanlış cevaplar</label><div class="acts"><input class="t" id="cw1" maxlength="50" placeholder="Yanlış cevap 1"><input class="t" id="cw2" maxlength="50" placeholder="Yanlış cevap 2"><input class="t" id="cw3" maxlength="50" placeholder="Yanlış cevap 3"></div>
     <p class="err" id="e-cq"></p><div class="row"><button class="btn sm grn" id="b-addq">Soruyu ekle</button><button class="btn sm ghost" id="b-clrq">Benimkileri sil</button></div><button class="btn sm ghost wide" id="b-savedq" style="display:none;margin-top:10px"></button><ul class="myq" id="myq"></ul></div>`,
-  playerNote:S=>{const c=S.lobbyInfo&&S.lobbyInfo.custom||{};const n=Object.values(c).reduce((a,b)=>a+b,0);return n?`Ailenin yazdığı ${n} soru oyuna karışacak.`:''},
+  playerNote:S=>{const c=S.lobbyInfo&&S.lobbyInfo.custom||{};const n=Object.values(c).reduce((a,b)=>a+b,0);return (S.settings&&S.settings.mode==='turnuva'?'⚔️ Turnuva modu: yanlış yapan elenir, son kalan kazanır. ':'')+(n?`Ailenin yazdığı ${n} soru oyuna karışacak.`:'')},
   onNote(d){if(d.err){$('#e-cq').textContent=d.err;return}$('#e-cq').textContent='';if(d.mine)$('#myq').innerHTML=d.mine.map(q=>`<li>✅ ${esc(q)}</li>`).join('')||'';if(d.mine&&d.mine.length)toast('Soru eklendi, kimse görmüyor 🤫')},
-  renderLobby:()=>drawSaved(),render});
+  renderLobby:()=>{drawSaved();sendSeen()},render});
+/* bu telefonda son 30 günde görülen soruları oda sahibine bildir: kim oda kurarsa kursun, aynı soru bir ay boyunca tekrar gelmez */
+let seenKey='';function sendSeen(){const S=app.S;if(!S||S.phase!=='lobby')return;const k=S.code+'|'+(S.gameId||'')+'|'+app.pid;if(k===seenKey)return;seenKey=k;
+  const m=seenMap(),now=Date.now(),h={};for(const x in m)h[x]=Math.max(0,Math.floor((now-m[x])/36e5));app.act('seen',{h})}
 function setFrom(id,attr){const v=[...document.querySelectorAll(id+' button.on')].map(b=>b.dataset[attr]);return v}
-function readSet(){return{count:+(setFrom('#s-count','v')[0]||10),time:+(setFrom('#s-time','v')[0]||20),cats:setFrom('#s-cats','c'),level:setFrom('#s-level','v')[0]||'mix',auto:$('#s-auto').checked}}
-['#s-count','#s-time','#s-level'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));app.sendSettings(readSet())}));
+function readSet(){return{mode:setFrom('#s-mode','v')[0]||'klasik',count:+(setFrom('#s-count','v')[0]||10),time:+(setFrom('#s-time','v')[0]||20),cats:setFrom('#s-cats','c'),level:setFrom('#s-level','v')[0]||'mix',auto:$('#s-auto').checked}}
+['#s-mode','#s-count','#s-time','#s-level'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));app.sendSettings(readSet())}));
 $('#s-cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.classList.toggle('on');if(!$('#s-cats .on'))b.classList.add('on');app.sendSettings(readSet())});
 $('#s-auto').addEventListener('change',()=>app.sendSettings(readSet()));
 /* yazılan aile soruları bu cihazda saklanır; yeni odada tek dokunuşla eklenir */
@@ -181,34 +237,51 @@ $('#b-clrq').addEventListener('click',()=>{addedQ=new Set();app.act('clrq');draw
 $('#b-next').addEventListener('click',()=>{const g=app.S.g;app.act(g&&g.phase==='q'?'skip':'next')});
 $('#b-end').addEventListener('click',()=>{if(confirm('Yarışma şimdi bitirilsin mi?'))app.act('end')});
 $('#b-again').addEventListener('click',()=>app.send('lobby'));
-$('#g-opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const g=app.S.g;if(!g||g.phase!=='q'||(app.P&&app.P.pick!=null))return;SND.tap();localPick=+b.dataset.o;app.act('pick',{o:localPick});draw()});
+$('#g-opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const g=app.S.g;if(!g||g.phase!=='q'||(app.P&&(app.P.pick!=null||app.P.pas))||!amAlive(g))return;SND.tap();localPick=+b.dataset.o;app.act('pick',{o:localPick});draw()});
 
-let localPick=null,lastKey='',finalShown=null;
+$('#g-jok').addEventListener('click',e=>{const b=e.target.closest('.jk');if(!b||b.disabled)return;const g=app.S.g;if(!g||g.phase!=='q')return;
+  const j=b.dataset.j;if(j==='pas'&&!confirm('Pas jokerini kullanırsan bu soruyu cevaplamadan geçersin ve elenmezsin. Kullanılsın mı?'))return;SND.tap();app.act('joker',{j})});
+const amAlive=g=>!g||g.mode!=='turnuva'||(g.alive||[]).includes(app.pid);
+let localPick=null,lastKey='',finalShown=null,repeatToast=null;
 function render(){draw()}
-function draw(){const S=app.S,g=S&&S.g;if(!g)return;const me=app.me||{},pid=app.pid,key=g.i+'-'+g.phase;
+function draw(){const S=app.S,g=S&&S.g;if(!g)return;const me=app.me||{},pid=app.pid,key=g.i+'-'+g.phase,tur=g.mode==='turnuva',P=app.P||{};
   if(g.phase==='final'){showFinal(S);return}$('#ov-final').classList.remove('on');finalShown=null;
-  if(key!==lastKey){if(g.phase==='q'){localPick=null;if(lastKey)SND.turn()}if(g.phase==='reveal'&&g.rev){const r=g.rev.res[pid];if(r&&r.ok)SND.ok();else if(r&&!r.author)SND.bad()}lastKey=key}
-  const pick=app.P&&app.P.pick!=null?app.P.pick:localPick,isAuthor=g.author===pid;
-  $('#g-num').textContent=`Soru ${g.i+1}/${g.n}`;$('#g-me').textContent=`${me.nick||''} · ${g.scores[pid]||0} puan`;
+  if(key!==lastKey){if(g.phase==='q'){localPick=null;if(lastKey)SND.turn();if(g.q&&g.cat!=='Aileden')markSeen(g.q)}if(g.phase==='reveal'&&g.rev){const r=g.rev.res[pid];if(r&&r.ok)SND.ok();else if(r&&!r.author&&!r.watch&&!r.pas)SND.bad()}lastKey=key}
+  if(g.repeat&&repeatToast!==S.gameId&&g.phase==='q'){repeatToast=S.gameId;toast('Son 30 günde sorulmamış soru kalmadı; en uzun süredir sorulmayanlar geliyor.')}
+  if(P.dbl!=null&&P.dbl>=0&&localPick===P.dbl)localPick=null;
+  const alive=amAlive(g),pick=P.pick!=null?P.pick:localPick,isAuthor=g.author===pid,hide=P.hide||[],dblW=P.dbl!=null&&P.dbl>=0?P.dbl:null,lock=pick!=null||isAuthor||P.pas||!alive;
+  $('#g-num').textContent=tur?`Soru ${g.i+1} · ${(g.alive||[]).length} kişi ayakta`:`Soru ${g.i+1}/${g.n}`;$('#g-me').textContent=`${me.nick||''} · ${g.scores[pid]||0} puan`;
   $('#g-cat').textContent=g.cat||'';$('#g-q').textContent=g.q||'';
   const au=g.author?S.players.find(p=>p.pid===g.author):null;$('#g-author').textContent=au?`✍️ Bu soruyu ${au.nick} yazdı`:'';
   const rev=g.phase==='reveal'&&g.rev,tot=rev?g.rev.counts.reduce((a,b)=>a+b,0):0;
-  const box=$('#g-opts');box.className='opts'+(rev?' rev':pick!=null||isAuthor?' locked':'');
-  box.innerHTML=(g.opts||[]).map((o,i)=>`<button class="opt o${i}${pick===i?' sel':''}${rev&&i===g.rev.c?' ok':''}${rev&&pick===i&&i!==g.rev.c?' bad':''}" data-o="${i}" ${rev||pick!=null||isAuthor?'disabled':''}><i>${SHAPES[i]}</i><span>${esc(o)}</span>${rev&&i===g.rev.c?'<em class="mk">✓</em>':rev&&pick===i?'<em class="mk">✕</em>':''}${rev?`<b>${g.rev.counts[i]}</b><div class="bar" style="width:${tot?100*g.rev.counts[i]/tot:0}%"></div>`:''}</button>`).join('');
-  const elig=S.players.filter(p=>p.on&&!p.bot&&p.pid!==g.author).length;
-  $('#g-status').textContent=rev?'':hnowLeft()<0?'Süre doldu!':isAuthor?'Bu senin sorun, diğerlerinin cevabını bekle 🤫':pick!=null?`Cevabın alındı! ${g.answered.length}/${elig} kişi cevapladı`:`${g.answered.length}/${elig} kişi cevapladı`;
-  const rb=$('#g-res');if(rev){const r=g.rev.res[pid]||{};rb.style.display='';const f=g.rev.fastest?S.players.find(p=>p.pid===g.rev.fastest):null;
-    rb.innerHTML=r.author?`<div class="big">✍️ Senin sorundu</div>`:r.none?`<div class="big no">Cevap vermedin</div>`:r.ok?`<div class="big ok">Doğru! +${r.pts}</div>${r.st>=3?`<div style="font-weight:800">🔥 ${r.st} doğru üst üste, +100 bonus</div>`:''}`:`<div class="big no">Yanlış</div><div style="font-weight:800">Doğru cevap: ${esc(g.opts[g.rev.c])}</div>`;
+  /* izleyici ve jokerler */
+  const w=$('#g-watch');w.style.display=tur&&!alive?'':'none';if(tur&&!alive)w.textContent=g.out&&g.out[pid]?`👀 ${g.out[pid]}. soruda elendin, turnuvayı izliyorsun`:'👀 Turnuva başladıktan sonra geldin, izliyorsun';
+  const jr=$('#g-jok'),J=P.jok;const showJ=tur&&alive&&J&&g.phase==='q'&&!isAuthor;jr.style.display=showJ?'':'none';
+  if(showJ)jr.innerHTML=Object.entries(JOK).map(([k,t])=>{const used=!!J[k],now=used&&J[k]===g.i+1;return`<button class="jk${used&&!now?' used':''}${now?' on':''}" data-j="${k}" ${used||pick!=null||P.pas?'disabled':''}>${t}</button>`}).join('');
+  $('#g-jinfo').textContent=!showJ?'':P.pas?'⏭️ Pas geçtin: bu soruda elenmezsin.':dblW!=null&&pick==null?'✕ İlk cevabın yanlış! Çift cevap jokeriyle bir hakkın daha var.':P.dbl===-1&&pick==null?'✌️ Çift cevap açık: ilk cevabın yanlışsa bir hakkın daha olacak.':'';
+  const box=$('#g-opts');box.className='opts'+(rev?' rev':lock?' locked':'');
+  box.innerHTML=(g.opts||[]).map((o,i)=>{const gone=!rev&&hide.includes(i),w1=!rev&&dblW===i;return`<button class="opt o${i}${pick===i?' sel':''}${rev&&i===g.rev.c?' ok':''}${(rev&&pick===i&&i!==g.rev.c)||w1?' bad':''}${gone?' gone':''}" data-o="${i}" ${rev||lock||gone||w1?'disabled':''}><i>${SHAPES[i]}</i><span>${esc(o)}</span>${rev&&i===g.rev.c?'<em class="mk">✓</em>':(rev&&pick===i)||w1?'<em class="mk">✕</em>':''}${rev?`<b>${g.rev.counts[i]}</b><div class="bar" style="width:${tot?100*g.rev.counts[i]/tot:0}%"></div>`:''}</button>`}).join('');
+  const elig=S.players.filter(p=>p.on&&!p.bot&&p.pid!==g.author&&(!tur||(g.alive||[]).includes(p.pid))).length;
+  $('#g-status').textContent=rev?'':hnowLeft()<0?'Süre doldu!':isAuthor?'Bu senin sorun, diğerlerinin cevabını bekle 🤫':P.pas?`Pas geçtin. ${g.answered.length}/${elig} kişi hazır`:pick!=null?`Cevabın alındı! ${g.answered.length}/${elig} kişi cevapladı`:`${g.answered.length}/${elig} kişi cevapladı`;
+  const nm=id=>{const p=S.players.find(x=>x.pid===id);return p?esc(p.nick):'?'};
+  const rb=$('#g-res');if(rev){const r=g.rev.res[pid]||{};rb.style.display='';const f=g.rev.fastest?S.players.find(p=>p.pid===g.rev.fastest):null;const right=`<div style="font-weight:800">Doğru cevap: ${esc(g.opts[g.rev.c])}</div>`;
+    rb.innerHTML=r.watch?`<div class="big">👀 İzliyorsun</div>${right}`:r.author?`<div class="big">✍️ Senin sorundu</div>`:r.pas?`<div class="big ok">⏭️ Pas geçtin</div><div style="font-weight:800">Turnuvadasın, devam!</div>${right}`
+      :r.ok?`<div class="big ok">Doğru! +${r.pts}</div>${r.st>=3?`<div style="font-weight:800">🔥 ${r.st} doğru üst üste, +100 bonus</div>`:''}`
+      :`<div class="big no">${r.none?'Cevap vermedin':'Yanlış'}${r.out?' · Elendin':''}</div>${right}${r.out?'<div class="mut" style="font-weight:800">Artık izliyorsun 👀 Diğerleri devam ediyor.</div>':''}`;
+    if(tur){if(g.rev.saved)rb.innerHTML+=`<div style="font-weight:800;margin-top:6px">😅 Kalanların hepsi yanıldı, bu sefer kimse elenmedi!</div>`;else if(g.rev.outNow&&g.rev.outNow.length)rb.innerHTML+=`<div style="font-weight:800;margin-top:6px">❌ Elenen: ${g.rev.outNow.map(nm).join(', ')}</div>`;
+      if(g.over)rb.innerHTML+=`<div style="font-weight:800;margin-top:4px">🏆 ${(g.alive||[]).length===1?nm(g.alive[0])+' son ayakta kalan!':'Turnuva bitti!'}</div>`}
     if(f)rb.innerHTML+=`<div class="mut" style="font-weight:800;margin-top:4px">⚡ En hızlı: ${esc(f.nick)}</div>`}else rb.style.display='none';
-  const rank=S.players.slice().sort((a,b)=>(g.scores[b.pid]||0)-(g.scores[a.pid]||0));
-  $('#g-board').innerHTML=rank.map((p,i)=>{const r=rev?g.rev.res[p.pid]:null;return`<li class="${p.pid===pid?'me':''}"><span>${i+1}.</span>${av(p.nick)}<span class="nm">${esc(p.nick)}${!p.on?' 💤':''}</span>${r&&r.pts?`<span class="gn">+${r.pts}</span>`:''}${!rev&&g.answered.includes(p.pid)?'✅':''}<b>${g.scores[p.pid]||0}</b></li>`}).join('');
-  const h=app.isHost();$('#g-host').style.display=h?'flex':'none';$('#b-next').textContent=g.phase==='q'?'Cevabı göster':g.i+1>=g.n?'Sonuçlar':'Sonraki soru';}
+  const al=p=>tur&&(g.alive||[]).includes(p.pid)?1:0,outQ=p=>(g.out||{})[p.pid]||0;
+  const rank=S.players.slice().sort((a,b)=>tur?(al(b)-al(a))||(outQ(b)-outQ(a))||((g.scores[b.pid]||0)-(g.scores[a.pid]||0)):(g.scores[b.pid]||0)-(g.scores[a.pid]||0));
+  $('#g-board').innerHTML=rank.map((p,i)=>{const r=rev?g.rev.res[p.pid]:null,o=tur&&!al(p);return`<li class="${p.pid===pid?'me':''}${o?' out':''}"><span>${tur?(o?'👀':'❤️'):i+1+'.'}</span>${av(p.nick)}<span class="nm">${esc(p.nick)}${!p.on?' 💤':''}</span>${o&&outQ(p)?`<span class="tg">${outQ(p)}. soruda elendi</span>`:''}${r&&r.pts?`<span class="gn">+${r.pts}</span>`:''}${!rev&&g.answered.includes(p.pid)?'✅':''}<b>${g.scores[p.pid]||0}</b></li>`}).join('');
+  const h=app.isHost();$('#g-host').style.display=h?'flex':'none';$('#b-next').textContent=g.phase==='q'?'Cevabı göster':g.i+1>=g.n||g.over?'Sonuçlar':'Sonraki soru';}
 const hnowLeft=()=>{const g=app.S&&app.S.g;return g?g.deadline-app.hnow():0};
 setInterval(()=>{const g=app.S&&app.S.g,t=$('#g-timer');if(!g)return;if(g.phase!=='q'){t.firstChild.style.width='0%';return}const T=g.deadline-g.t0,left=g.deadline-app.hnow();t.firstChild.style.width=Math.max(0,Math.min(100,100*left/T))+'%';t.classList.toggle('low',left<5000);
   if(left<0&&!$('#g-status').textContent.startsWith('Süre'))draw()},250);
 function showFinal(S){const g=S.g,rank=(g.rank||[]).map(r=>({...r,bot:false}));if(finalShown===S.gameId)return;finalShown=S.gameId;
-  $('#f-win').textContent=rank[0]?`${rank[0].nick} ${rank[0].score} puanla kazandı!`:'';$('#f-pod').innerHTML=podiumHTML(rank);$('#f-stand').innerHTML=standHTML(rank,app.pid);
-  $('#f-stats').innerHTML=rank.map(r=>`${esc(r.nick)}: ${r.ok} doğru${r.fast?`, ${r.fast} kez en hızlı`:''}`).join(' · ');
+  const tur=g.mode==='turnuva',al=rank.filter(r=>r.alive);
+  $('#f-win').textContent=!rank[0]?'':tur?(al.length===1?`⚔️ ${rank[0].nick} son ayakta kalan oldu, turnuvayı kazandı!`:al.length>1?`Sorular bitti! Ayakta kalanlardan ${rank[0].nick} ${rank[0].score} puanla kazandı.`:`${rank[0].nick} turnuvada en uzun dayanan oldu!`):`${rank[0].nick} ${rank[0].score} puanla kazandı!`;$('#f-pod').innerHTML=podiumHTML(rank);$('#f-stand').innerHTML=standHTML(rank,app.pid);
+  $('#f-stats').innerHTML=rank.map(r=>`${esc(r.nick)}: ${r.ok} doğru${tur?(r.outQ?`, ${r.outQ}. soruda elendi`:', ayakta kaldı'):''}${r.fast?`, ${r.fast} kez en hızlı`:''}`).join(' · ');
   $('#b-again').style.display=app.isHost()?'':'none';document.querySelector('#ov-final .kupa').innerHTML=IKON.kupa;$('#ov-final').classList.add('on');SND.win();confetti();
   const gm=LS.get('bq_games',[]);if(!gm.some(x=>x.id===S.gameId)){gm.unshift({id:S.gameId,at:Date.now(),r:rank.map(x=>[x.nick,x.score])});LS.set('bq_games',gm.slice(0,50))}}
 </script>
