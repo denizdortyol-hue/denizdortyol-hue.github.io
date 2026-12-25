@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Türkiye Emlak · Aile Oyun Salonu</title>
 <meta name="description" content="Ailece canlı emlak ticareti oyunu: Türkiye'nin şehirlerini al, ev ve otel dik, kira topla, takas yap. 2-6 kişi, eksik kalırsa bilgisayar oyuncusu.">
-<meta name="theme-color" content="#1d4f3f">
+<meta name="theme-color" content="#1c4a3e">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dörtyol Aile Oyun Salonu">
 <meta property="og:title" content="Türkiye Emlak · Aile Oyun Salonu">
@@ -20,9 +20,9 @@
 <script src="../img/gorsel.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Outfit:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../ortak/stil.css?v=4">
+<link rel="stylesheet" href="../ortak/stil.css?v=5">
 <style>
-:root{--acc:#1d4f3f;--accsh:#10342a}
+
 .gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-right:108px;flex-wrap:wrap}
 .pls{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:4px;scrollbar-width:none}
 .pls::-webkit-scrollbar{display:none}
@@ -134,8 +134,6 @@
   <div class="ov" id="ov-card"><div class="card" id="card-body" style="background:transparent;box-shadow:none;padding:0"></div></div>
   <div class="ov" id="ov-log"><div class="card"><button class="xbtn" data-x>✕</button><h2>Oyun geçmişi</h2><ul class="loglist" id="log-body"></ul></div></div>
   <div class="ov" id="ov-rules"><div class="card"><button class="xbtn" data-x>✕</button><h2>Kurallar</h2><div class="rules" id="rules-body"></div></div></div>
-  <div class="ov" id="ov-sum"><div class="card sc"><h2 id="s-title" style="font-size:32px;color:var(--acc)"></h2><div id="s-body"></div>
-    <div class="acts" style="margin-top:8px"><button class="btn wide" id="b-again" style="display:none">Yeni oyun</button><button class="btn ghost wide" id="b-board">Tahtaya bak</button><a class="btn ghost wide" href="../">Oyun Salonuna dön</a></div></div></div>
 </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
@@ -143,7 +141,8 @@
 <script src="../ortak/sohbet.js?v=2"></script>
 <script src="motor.js?v=2"></script>
 <script src="../ortak/sunucu.js?v=1"></script>
-<script src="../ortak/oda.js?v=13"></script>
+<script src="../ortak/ekran.js?v=1"></script>
+<script src="../ortak/oda.js?v=14"></script>
 <script>
 const {$,esc,SND,toast,confetti,standHTML,podiumHTML}=Oda;
 const {Motor,SQ,GR,GSQ,H,TL,owns,RAILS,UTILS,JAILFINE,SALARY}=Emlak;
@@ -158,7 +157,7 @@ const side=i=>i%10===0?'cr':i<10?'sB':i<20?'sL':i<30?'sT':'sR';
 
 class Engine extends Motor{constructor(a,s){super(a,s);window.__emlakE=this}}
 const AYAR=Emlak.ayar;
-const app=Oda.start({...AYAR,title:'Türkiye Emlak',icon:HERO,prefix:'aile-emlak/v1/',
+const app=Oda.start({...AYAR,title:'Türkiye Emlak',final:()=>({fmt:p=>p.score>0?TL(p.score):'İflas',birim:'servet',not:'Servet = nakit + mülklerin değeri (ipotekliler yarı fiyat) + binaların maliyeti. İflas edenler 0.'}),icon:HERO,prefix:'aile-emlak/v1/',
   tagline:'Şehirleri al, ev ve otel dik, kira topla! 2–6 kişi; kişi eksikse bilgisayar oyuncusu ekle.',
   how:['Oda kur, linki aileye gönder','Eksik varsa bilgisayar ekle','Zar at, şehirleri kap, kira topla!'],Engine,
   playerNote:S=>S.players.length<2?'2 ile 6 kişi arası oynanır. Kişi eksikse "Bilgisayar ekle"ye bas.':'Oyun uzun sürebilir; isterseniz aşağıdan süre sınırı koyun.',
@@ -263,10 +262,7 @@ function drawActs(g){const me=app.pid,P=g.pl[me],A=$('#acts');let h='';const cur
 function ov(id,on){$(id).classList.toggle('on',!!on)}
 function overlays(g){const me=app.pid;
   /* bitiş */
-  if(g.done&&g.rank){const key=app.S.gameId;if(sumShown!==key){sumShown=key;const r=g.rank;
-      $('#s-title').textContent='🏆 Oyun bitti!';
-      $('#s-body').innerHTML=`<p style="font-weight:800;font-size:18px;margin:4px 0">${esc(r[0].nick)} kazandı!</p>${standHTML(r,me)}<p class="worth">Puan = nakit + mülklerin değeri (ipotekliler yarı fiyat) + binaların maliyeti. İflas edenler 0.</p>`;
-      $('#b-again').style.display=app.isHost()?'':'none';setTimeout(()=>{ov('#ov-sum',1);confetti();SND.win()},600)}
+  if(g.done&&g.rank){
     ['#ov-auc','#ov-tin','#ov-mq'].forEach(x=>ov(x,0));return}
   /* açık artırma */
   if(g.auc)drawAuc(g);else ov('#ov-auc',0);
@@ -369,8 +365,6 @@ $('#b-trade').addEventListener('click',()=>openTrade(TR));
 $('#b-log').addEventListener('click',()=>{const g=g0();if(!g)return;drawLog(g);ov('#ov-log',1)});
 $('#b-rules').addEventListener('click',()=>ov('#ov-rules',1));
 $('#b-endnow').addEventListener('click',()=>{if(confirm('Oyun şimdi bitirilsin mi? En zengin oyuncu kazanır.'))app.act('endnow')});
-$('#b-again').addEventListener('click',()=>app.send('lobby'));
-$('#b-board').addEventListener('click',()=>ov('#ov-sum',0));
 $('#rules-body').innerHTML=`
 <h4>Amaç</h4><p>Semt satın al, ev ve otel dik, rakiplerinden kira topla. Diğer herkes iflas edince kazanırsın. Süre sınırı varsa süre dolduğunda en zengin oyuncu kazanır.</p>
 <h4>Sıran gelince</h4><p>İki zar at ve ilerle. Çift atarsan bir kez daha atarsın; üst üste üç çift atan doğruca hapse girer. Başlangıç karesinden her geçişte ${TL(SALARY)} maaş alırsın.</p>

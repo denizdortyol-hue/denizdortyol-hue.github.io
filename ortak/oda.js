@@ -32,6 +32,7 @@ function standHTML(rank,mePid,gains){return`<ul class="stand">${rank.map((p,i)=>
 
 const ODA_BASE=(()=>{try{return new URL('.',document.currentScript.src).href}catch(e){return'../ortak/'}})();
 if(!window.Salon){const x=document.createElement('script');x.src=ODA_BASE+'salon.js?v=1';document.head.appendChild(x)}
+if(!window.Ekran){const x=document.createElement('script');x.src=ODA_BASE+'ekran.js?v=1';x.onload=()=>{try{window.__oda&&window.__oda.rerender&&window.__oda.rerender()}catch(e){}};document.head.appendChild(x)}
 window.Oda={$,esc,av,col,clean,LS,shuffle,beep,noise,SND,toast,confetti,podiumHTML,standHTML,start,muted};
 
 function start(cfg){
@@ -53,8 +54,7 @@ function start(cfg){
   ${cfg.enterExtra||''}`;
   /* lobi */
   $('#s-lobby').innerHTML=`<div class="top"><a class="home" href="../">← Oyun Salonu</a><span class="chip" id="l-me"></span></div>
-  <div class="card" style="text-align:center"><div class="mut" style="font-weight:800">Oda kodu</div><div class="code" id="l-code"></div>
-  <div class="row" style="margin-top:10px"><button class="btn sm" id="b-share">📲 Linki paylaş</button><button class="btn sm ghost" id="b-copy">Linki kopyala</button></div></div>
+  <div class="card" id="l-share"><div class="code" id="l-code"></div></div>
   <div class="card"><h3 class="h">Oyuncular <span class="mut" id="l-count"></span></h3><ul class="plist" id="l-players"></ul>
   <div class="row" id="l-botrow" style="margin-top:10px;display:none"><button class="btn sm ghost" id="b-addbot">🤖 Bilgisayar ekle</button></div><p class="mut" id="l-pnote" style="margin:8px 0 0;font-weight:700"></p></div>
   ${cfg.settingsHTML?`<div class="card" id="l-settings"><h3 class="h">Ayarlar</h3><div id="l-set">${cfg.settingsHTML}</div><p class="mut" id="l-guest" style="display:none;margin:8px 0 0;font-weight:700">Ayarları oda sahibi seçiyor.</p></div>`:''}
@@ -269,8 +269,6 @@ function start(cfg){
   /* paylaşım */
   function link(){const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('oda',sess.code);if(brokerIdx)u.searchParams.set('b',brokerIdx);if(testBroker)u.searchParams.set('broker',testBroker);return u.toString()}
   async function copy(t){try{await navigator.clipboard.writeText(t);toast('Link kopyalandı')}catch(e){prompt('Linki kopyala:',t)}}
-  $('#b-share').addEventListener('click',async()=>{const url=link();if(navigator.share){try{await navigator.share({title:cfg.title,text:`${cfg.title} oynuyoruz! Oda kodu: ${sess.code}`,url});return}catch(e){}}copy(url)});
-  $('#b-copy').addEventListener('click',()=>copy(link()));
   $('#b-start').addEventListener('click',()=>send('start'));
   $('#b-close').addEventListener('click',leaveRoom);
   document.addEventListener('click',e=>{const a=e.target.closest('a.home,a[href="../"]');if(!a||!sess||!S)return;if(mode==='ws'){send('bye');return}if(isHost()){e.preventDefault();if(confirm('Oyun Salonuna dönersen oda kapanır. Kapatılsın mı?')){send('close');setTimeout(()=>location.href='../',300)}}else send('bye')},true);
@@ -283,19 +281,25 @@ function start(cfg){
 if(window.Sohbet)Sohbet.init({send:d=>{if(sess)pubFx(Object.assign(d,{pid:sess.pid,n:sess.nick}))},me:()=>({pid:sess&&sess.pid})});
   document.addEventListener('click',e=>{const b=e.target.closest('.fx button');if(b)fxSend(b.textContent)});
 
-  function show(id){if(window.Sohbet)Sohbet.room(sess&&id!=='s-enter'?sess.code:null);document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo({top:0})}
+  function show(id){if(id==='s-enter'&&window.Ekran){Ekran.kapat();Ekran.turKapat()}if(window.Sohbet)Sohbet.room(sess&&id!=='s-enter'?sess.code:null);document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo({top:0})}
   function show2(id){if(!$('#'+id).classList.contains('on'))show(id)}
   const api={get S(){return S},get P(){return P},get me(){return sess&&S?S.players.find(p=>p.pid===sess.pid):null},get pid(){return sess&&sess.pid},get prev(){return prevS},isHost,act,send,hnow,show,toast};
-  window.__oda=api;
+  window.__oda=api;api.rerender=()=>{if(S&&sess)render()};
   let wlock=null;async function keepAwake(){try{if(wlock&&!wlock.released)return;if('wakeLock'in navigator&&document.visibilityState==='visible')wlock=await navigator.wakeLock.request('screen')}catch(e){}}
-  function closeBar(){let b=$('#closebar');if(!b){b=document.createElement('div');b.id='closebar';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:65;display:none;align-items:center;gap:8px;background:rgba(15,35,28,.92);color:#fff;border-radius:999px;padding:6px 6px 6px 14px;font:700 13px Outfit,Nunito,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.35);max-width:calc(100% - 100px)';
+  function closeBar(){let b=$('#closebar');if(!b){b=document.createElement('div');b.id='closebar';b.style.cssText='position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:96;display:none;align-items:center;gap:8px;background:rgba(15,35,28,.92);color:#fff;border-radius:999px;padding:6px 6px 6px 14px;font:700 13px Outfit,Nunito,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.35);max-width:calc(100% - 100px)';
       b.innerHTML='<span id="cb-t"></span><button style="min-height:36px;border:0;border-radius:999px;background:#fbf5e9;color:#2a2622;font:800 13px Outfit,sans-serif;padding:0 12px;cursor:pointer;white-space:nowrap" id="cb-b"></button>';document.body.appendChild(b);b.querySelector('#cb-b').onclick=leaveRoom}return b}
   setInterval(()=>{const b=$('#closebar');if(!S||!sess||S.phase!=='game'||!S.result||!S.closeAt){if(b)b.style.display='none';return}const bb=closeBar();const left=Math.max(0,Math.ceil((S.closeAt-hnow())/1000));
     bb.style.display='flex';bb.querySelector('#cb-t').textContent=`Oyun bitti · oda ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} sonra kapanacak`;bb.querySelector('#cb-b').textContent=isHost()?'Şimdi kapat':'Ayrıl'},1000);
   function render(){if(!S||!sess)return;if(isHost()||S.phase==='game')keepAwake();const hp=$('#hostpin');if(hp)hp.style.display=isHost()&&mode!=='ws'?'':'none';
-    if(S.phase==='lobby'){show2('s-lobby');renderLobby()}
-    else{show2('s-game');try{cfg.render(api)}catch(e){console.error(e)}}}
-  function renderLobby(){const host=isHost();$('#l-code').textContent=S.code;$('#l-me').textContent=sess.nick+(host?' · oda sahibi':'');
+    if(S.phase==='lobby'){if(window.Ekran){Ekran.kapat();Ekran.turKapat()}show2('s-lobby');renderLobby()}
+    else{show2('s-game');try{cfg.render(api)}catch(e){console.error(e)}kutlama()}}
+  /* oyun sonu: tüm oyunlarda aynı kutlama ekranı (ortak/ekran.js) */
+  function kutlama(){if(!window.Ekran||!S.result||S.result.gameId!==S.gameId||!S.result.rank||!S.result.rank.length)return;
+    let x={};try{x=cfg.final?cfg.final(api)||{}:{}}catch(e){console.error(e)}if(x===false)return;
+    const rank=x.rank||S.result.rank.map(r=>{const p=S.players.find(q=>q.pid===r.pid);return Object.assign({},r,{nick:r.nick||(p&&p.nick)||'?',bot:r.bot||(p&&p.bot)})});
+    Ekran.kutla(Object.assign({oyun:cfg.title,kod:S.code,gameId:S.result.gameId,mePid:sess.pid,meNick:sess.nick,host:isHost(),gecikme:1400,
+      onAgain:()=>send('lobby'),onLeave:leaveRoom},x,{rank}))}
+  function renderLobby(){const host=isHost();if(window.Ekran)Ekran.paylas($('#l-share'),{baslik:cfg.title,kod:S.code,url:link()});else $('#l-code').textContent=S.code;$('#l-me').textContent=sess.nick+(host?' · oda sahibi':'');
     $('#l-count').textContent=`(${S.players.length}${cfg.maxPlayers?'/'+cfg.maxPlayers:''})`;
     $('#l-players').innerHTML=S.players.map(p=>`<li>${av(p.nick,p.bot)}<span class="nm">${esc(p.nick)}${p.pid===sess.pid?' (sen)':''}</span>${p.pid===S.hostPid?'<span class="tag">oda sahibi</span>':''}${p.bot?'<span class="tag p">bilgisayar</span>':''}${!p.on&&!p.bot?'<span class="tag off">bağlantı yok</span>':''}${host&&p.pid!==sess.pid?`<button class="x" data-k="${esc(p.pid)}" aria-label="Çıkar">✕</button>`:''}</li>`).join('');
     $('#l-botrow').style.display=host&&cfg.bots&&S.players.length<(cfg.maxPlayers||4)?'':'none';

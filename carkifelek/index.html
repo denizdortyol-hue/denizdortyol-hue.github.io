@@ -11,7 +11,7 @@
 <meta property="og:site_name" content="Dörtyol Aile Oyun Salonu">
 <meta property="og:title" content="Çarkıfelek · Aile Oyun Salonu">
 <meta property="og:description" content="Linke tıkla, takma adını yaz, oyuna katıl. Ücretsiz, üyelik yok.">
-<meta name="theme-color" content="#4a2236">
+<meta name="theme-color" content="#1c4a3e">
 <meta property="og:image" content="https://denizdortyol-hue.github.io/img/og-carkifelek.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://denizdortyol-hue.github.io/carkifelek/">
@@ -20,12 +20,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Outfit:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#6a2a42;--bg2:#4a2236;--ink:#2a2622;--y:#d8b15a;--g:#3f8a6a;--r:#b5434f;--mut:#6f665a;--line:#e8dcc6;--tile:#2f7a5e;--cream:#fbf5e9;
+:root{--bg:#1f5446;--bg2:#1c4a3e;--ink:#2a2622;--y:#d8b15a;--g:#3f8a6a;--r:#b5434f;--mut:#6f665a;--line:#e8dcc6;--tile:#2f7a5e;--cream:#fbf5e9;
 --noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
 body{min-height:100vh;background:var(--bg2);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--noise),radial-gradient(ellipse at 50% -10%,rgba(255,214,140,.30),transparent 55%),radial-gradient(circle at 8% 92%,rgba(31,84,70,.45),transparent 45%),linear-gradient(170deg,#6a2a42 0%,#4a2236 55%,#361827 100%);background-blend-mode:soft-light,normal,normal,normal}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--noise),radial-gradient(ellipse at 50% -10%,rgba(255,236,190,.22),transparent 55%),radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.35),transparent 60%),linear-gradient(170deg,#21584a 0%,#1c4a3e 55%,#173b33 100%);background-blend-mode:soft-light,normal,normal,normal}
 body.big .wrap{zoom:1.18}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:800;line-height:1.08;margin:0}.b{font-family:Outfit,Nunito,sans-serif;margin:0}
 button,input,select{font:inherit;color:inherit}
@@ -155,7 +155,7 @@ h3.h{font-size:24px;margin-bottom:10px}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:18px 0 6px}
 .podium div{width:92px;text-align:center;color:#fff;font-weight:800}
 .podium i{display:grid;place-items:end center;border-radius:14px 14px 0 0;font:800 34px Outfit,Nunito,system-ui,sans-serif;font-style:normal;color:var(--ink);padding-bottom:6px}
-.fisek{position:fixed;z-index:61;pointer-events:none}.fisek i{position:absolute;width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor;animation:fsk 1.15s cubic-bezier(.1,.7,.3,1) forwards}
+.fisek{position:fixed;z-index:96;pointer-events:none}.fisek i{position:absolute;width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor;animation:fsk 1.15s cubic-bezier(.1,.7,.3,1) forwards}
 @keyframes fsk{from{transform:rotate(var(--a)) translateX(0) scale(1)}60%{opacity:1}to{transform:rotate(var(--a)) translateX(var(--u)) scale(.2);opacity:0}}
 #s-final h1{animation:smp 1.1s ease-in-out 4}@keyframes smp{50%{transform:scale(1.12) rotate(-2deg)}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
@@ -206,14 +206,7 @@ h3.h{font-size:24px;margin-bottom:10px}
 
 <section class="scr" id="s-lobby">
   <div class="top"><a class="home" href="../">← Oyun Salonu</a><span class="chip" id="l-me"></span></div>
-  <div class="card" style="text-align:center">
-    <div class="mut" style="font-weight:800">Oda kodu</div>
-    <div class="code" id="l-code"></div>
-    <div class="row" style="margin-top:10px">
-      <button class="btn sm" id="b-share">📲 Linki paylaş</button>
-      <button class="btn sm ghost" id="b-copy">Linki kopyala</button>
-    </div>
-  </div>
+  <div class="card" id="l-share"><div class="code" id="l-code"></div></div>
   <div class="card">
     <h3 class="h">Oyuncular <span class="mut" id="l-count"></span></h3>
     <ul class="plist" id="l-players"></ul>
@@ -270,38 +263,20 @@ h3.h{font-size:24px;margin-bottom:10px}
   </div>
 </section>
 
-<section class="scr" id="s-final">
-  <div class="top"><a class="home" href="../">← Oyun Salonu</a></div>
-  <div class="hero" style="padding-top:0"><h1 style="font-size:52px">Şampiyon!</h1><p id="f-win"></p></div>
-  <div class="podium" id="podium"></div>
-  <div class="card">
-    <ul class="stand" id="f-stand"></ul>
-    <div class="acts">
-      <button class="btn wide" id="b-again">Yeni oyun</button>
-      <a class="btn ghost wide" href="../">Oyun Salonuna dön</a>
-    </div>
-  </div>
-</section>
+
 
 </div>
 
-<div class="ov" id="ov-round"><div class="card">
-  <div class="mut" style="font-weight:800" id="r-cat"></div>
-  <div class="solved" id="r-text"></div>
-  <div style="font-weight:800;font-size:18px" id="r-who"></div>
-  <ul class="stand" id="r-stand"></ul>
-  <button class="btn wide" id="b-next">Sonraki bulmaca</button>
-  <p class="mut" id="r-wait" style="font-weight:800;margin:8px 0 0">Oda sahibi sonraki bulmacayı açacak…</p>
-</div></div>
 
 <script src="../ortak/ikon.js?v=1"></script>
 <script src="puzzles.js?v=5"></script>
 <script src="../ortak/salon.js?v=1"></script>
 <script src="../ortak/sohbet.js?v=2"></script>
 <script src="../ortak/sunucu.js?v=1"></script>
+<script src="../ortak/ekran.js?v=1"></script>
 <script src="../ortak/baglan.js?v=1"></script>
 <script src="motor.js?v=3"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 <script src="../ortak/tamekran.js?v=1"></script>
 </body>
 </html>

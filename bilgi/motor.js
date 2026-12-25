@@ -16,7 +16,7 @@ class Engine{
   save(){const {api,...rest}=this;return JSON.parse(JSON.stringify(rest))}
   isAlive(pid){return this.mode!=='turnuva'||this.alive.includes(pid)}
   over(){return this.mode==='turnuva'&&(this.alive.length===0||(!this.solo&&this.alive.length<=1))}
-  start(pids,s){this.reset();const now=Date.now(),lim=now-AY;this.mode=s.mode==='turnuva'?'turnuva':'klasik';
+  start(pids,s){this.reset();const now=Date.now(),lim=now-AY;this.mode=s.mode==='turnuva'?'turnuva':'klasik';this.dalga=!!s.dalga;
     /* son 30 günde bu odada ya da odadaki herhangi birinin telefonunda sorulan sorular (her telefon kendi geçmişini lobide yollar) */
     const seen={},add=(h,t)=>{if(t>lim&&!(seen[h]>=t))seen[h]=t};
     for(const pid of pids){const L=this.pseen[pid];if(L)for(const h in L)add(h,L[h])}
@@ -73,6 +73,7 @@ class Engine{
       else if(j==='cift')this.dbl[p.pid]={w:null};
       else this.picks[p.pid]={pas:true,t:Math.min(now,this.deadline)};
       J[j]=this.i+1;if(j==='pas'&&this.eligible().every(x=>this.picks[x.pid]))this.reveal();A.publish();return}
+    if(a==='dalga'&&host&&this.mode==='turnuva'){this.dalga=!this.dalga;A.publish();return}
     if(a==='next'&&host&&this.phase==='reveal'){this.next();A.publish();return}
     if(a==='skip'&&host&&this.phase==='q'){this.reveal();A.publish();return}
     if(a==='end'&&host&&(this.phase==='q'||this.phase==='reveal')){if(this.phase==='q')this.reveal();this.finish();return}}
@@ -84,14 +85,14 @@ class Engine{
     if(this.phase==='reveal'&&this.api.settings.auto&&now-this.revAt>9000){this.next();return true}return false}
   pub(){if(this.phase==='idle')return null;const q=this.qs[this.i]||{};
     return{phase:this.phase,i:this.i,n:this.qs.length,cat:q.cat,q:q.q,opts:q.opts,author:q.author,t0:this.t0,deadline:this.deadline,answered:Object.keys(this.picks),rev:this.phase==='reveal'||this.phase==='final'?this.rev:null,scores:this.scores,rank:this.rank||null,
-      mode:this.mode,alive:this.alive,out:this.out,over:this.over(),repeat:this.repeat}}
+      mode:this.mode,alive:this.alive,out:this.out,over:this.over(),repeat:this.repeat,dalga:!!this.dalga}}
   privFor(pid){const pk=this.picks[pid],db=this.dbl[pid];return{pick:pk&&!pk.pas?pk.o:null,pas:!!(pk&&pk.pas),hide:this.hide[pid]||[],jok:this.jok[pid]||null,dbl:db?(db.w==null?-1:db.w):null}}
 }
 
 
 const ayar={key:'bq',sunucu:true,maxPlayers:16,minPlayers:1,
-  defaults:{mode:'klasik',count:10,time:20,cats:ALLC.filter(c=>c!=='cocuk'),level:'mix',auto:true},
-  sanitize(s,old){const o={...old};if([5,10,15,20].includes(+s.count))o.count=+s.count;if([10,20,30].includes(+s.time))o.time=+s.time;if(Array.isArray(s.cats)){const c=s.cats.filter(x=>Q_CATS[x]);if(c.length)o.cats=c}if(['mix','easy'].includes(s.level))o.level=s.level;if(typeof s.auto==='boolean')o.auto=s.auto;if(['klasik','turnuva'].includes(s.mode))o.mode=s.mode;return o}};
+  defaults:{mode:'klasik',count:10,time:20,cats:ALLC.filter(c=>c!=='cocuk'),level:'mix',auto:true,dalga:false},
+  sanitize(s,old){const o={...old};if([5,10,15,20].includes(+s.count))o.count=+s.count;if([10,20,30].includes(+s.time))o.time=+s.time;if(Array.isArray(s.cats)){const c=s.cats.filter(x=>Q_CATS[x]);if(c.length)o.cats=c}if(['mix','easy'].includes(s.level))o.level=s.level;if(typeof s.auto==='boolean')o.auto=s.auto;if(['klasik','turnuva'].includes(s.mode))o.mode=s.mode;if(typeof s.dalga==='boolean')o.dalga=s.dalga;return o}};
 return {Engine,ayar,hq,AY,JOK,ALLC};
 }
 if(typeof module==='object'&&module.exports)module.exports=(Oda)=>motor(Oda,require('./sorular.js'));

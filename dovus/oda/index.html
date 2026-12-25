@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ÖteKavli Kapışması · Online oda</title>
 <meta name="description" content="Davet linkiyle odaya gel, 1'e 1, 2'ye 2 ya da 4 kişi herkes tek dövüşelim!">
-<meta name="theme-color" content="#3b2a1d">
+<meta name="theme-color" content="#1c4a3e">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dörtyol Aile Oyun Salonu">
 <meta property="og:title" content="ÖteKavli Kapışması · Odaya gel, kapışalım!">
@@ -18,9 +18,9 @@
 <link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Fredoka:wght@500;600;700&family=Outfit:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../ortak/stil.css?v=4">
+<link rel="stylesheet" href="../../ortak/stil.css?v=5">
 <style>
-:root{--bg1:#5a3f28;--bg2:#3b2a1d;--bg3:#2a1d12;--acc:#c2652f;--accsh:#8a4420}
+
 *{-webkit-touch-callout:none}
 .chg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 @media (max-width:460px){.chg{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -56,7 +56,7 @@ body:not(.land) #pad.on #rot{display:block}
 .jb .ju{position:absolute;top:6px;left:0;right:0;text-align:center}.jb .jd{position:absolute;bottom:6px;left:0;right:0;text-align:center}
 .jb:before,.jb:after{content:'◀';position:absolute;top:50%;left:8px;transform:translateY(-50%);font-size:16px}.jb:after{content:'▶';left:auto;right:8px}
 .jk{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;background:#fff3dc;border:3px solid #2a1d16;box-shadow:0 4px 0 #2a1d16;pointer-events:none}
-.acts{position:relative;width:min(220px,52vw);height:min(170px,40vw);flex:none}
+#pad .acts{position:relative;width:min(220px,52vw);height:min(170px,40vw);flex:none}
 .b{position:absolute;border-radius:50%;border:3px solid #2a1d16;background:#fff3dc;color:#2a1d16;font:700 28px Fredoka,Outfit;display:grid;place-items:center;align-content:center;box-shadow:0 4px 0 #2a1d16;touch-action:none;text-align:center;line-height:1}
 .b small{font-size:11px;display:block;margin-top:2px}
 .b.dn{transform:translateY(3px);box-shadow:0 1px 0 #2a1d16;filter:brightness(.92)}
@@ -67,14 +67,16 @@ body:not(.land) #pad.on #rot{display:block}
 .b.sp.used{opacity:.35}
 @keyframes pul{to{transform:scale(1.1);box-shadow:0 4px 0 #2a1d16,0 0 26px #ffcf3a}}
 body.land #pad{position:fixed;left:0;right:0;bottom:0;max-width:none;pointer-events:none;flex:none;padding:0 max(18px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));min-height:0;z-index:4}
-body.land .joy,body.land .acts{pointer-events:auto;opacity:.85}
-body.land .joy{width:130px;height:130px}body.land .acts{width:190px;height:150px}
+body.land .joy,body.land #pad .acts{pointer-events:auto;opacity:.85}
+body.land .joy{width:130px;height:130px}body.land #pad .acts{width:190px;height:150px}
 
 </style>
 </head>
 <body>
+<div class="wrap">
 <section class="scr on" id="s-enter"></section>
 <section class="scr" id="s-lobby"></section>
+</div>
 <section class="scr" id="s-game">
   <div id="fight">
     <div id="stage"><canvas id="cv" width="960" height="540"></canvas><div id="wait">Görüntü bekleniyor…</div></div>
@@ -88,9 +90,6 @@ body.land .joy{width:130px;height:130px}body.land .acts{width:190px;height:150px
 
     </div>
   </div>
-  <div id="res"><div class="card"><h2 id="res-t">Kazandın!</h2><p id="res-s" style="font-weight:700"></p><div class="rk" id="res-rk"></div>
-    <button class="btn wide" id="res-again">Aynı odada yeni dövüş</button><p class="mut" id="res-wait" style="font-weight:700">Oda sahibi yeni dövüşü başlatabilir.</p>
-    <button class="btn ghost wide" id="res-watch" style="margin-top:8px">Sahneye bak</button></div></div>
 </section>
 <script>window.SESDIR='../ses/'</script>
 <script src="../oyun.js?v=5"></script>
@@ -98,12 +97,13 @@ body.land .joy{width:130px;height:130px}body.land .acts{width:190px;height:150px
 <script src="../../ortak/sohbet.js?v=2"></script>
 <script src="../motor.js?v=1"></script>
 <script src="../../ortak/sunucu.js?v=1"></script>
-<script src="../../ortak/oda.js?v=13"></script>
+<script src="../../ortak/ekran.js?v=1"></script>
+<script src="../../ortak/oda.js?v=14"></script>
 <script>
 'use strict';
 const{Engine,ayar,MODES,siralama}=MOTOR.dovus(Oda,{CH,IDS});
 const sunucuda=()=>app.mode()==='ws';
-const app=Oda.start({...ayar,title:'ÖteKavli Kapışması',icon:'🥊',prefix:'aile-dovus/v1/',tagline:"Davet linkini gönder, odaya gelen herkesle kapış! 1'e 1, 2'ye 2 ya da 4 kişi herkes tek.",
+const app=Oda.start({...ayar,title:'ÖteKavli Kapışması',final:a=>finalInfo(a),icon:'<span style="font-size:88px;line-height:1">🥊</span>',prefix:'aile-dovus/v1/',tagline:"Davet linkini gönder, odaya gelen herkesle kapış! 1'e 1, 2'ye 2 ya da 4 kişi herkes tek.",
   how:['Oda kur, linki aileye gönder','Herkes dövüşçüsünü seçsin','Oda sahibi dövüşü başlatsın'],Engine,
   playerNote:S=>{const m=S.settings.mode||'1v1';const n=S.players.length;if(m==='1v1')return n===2?'İki dövüşçü hazır.':n<2?'Bir kişi daha gelmeli (ya da bilgisayar ekle).':"1'e 1 için fazla kişi var, 2'ye 2 ya da 4 kişiyi seç.";return n<4?`Eksik yerlere bilgisayar girecek (${4-n} bilgisayar).`:'Dört dövüşçü hazır.'},
   settingsHTML:`<label class="f">Dövüş türü</label><div class="seg" id="s-mode"><button data-v="1v1">1'e 1</button><button data-v="2v2">2'ye 2</button><button data-v="ffa">4 kişi tek</button></div>`,
@@ -117,7 +117,7 @@ function portrait(id,cnv){const c=cnv.getContext('2d');cnv.width=160;cnv.height=
   b.insertAdjacentHTML('beforeend',`<b>${CH[id].name}</b><i></i>`);b.onclick=()=>{ac();app.act('pick',{c:id});LS_set('dv_pick',id)};G.appendChild(b)}})();
 function LS_set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 let autoPicked=false;
-function leaveFight(){const was=document.body.classList.contains('fight');document.body.classList.remove('fight','land');$('#pad').classList.remove('on');$('#res').classList.remove('on');curId=null;if(game&&!game.view)game.running=false;game=null;
+function leaveFight(){const was=document.body.classList.contains('fight');document.body.classList.remove('fight','land');$('#pad').classList.remove('on');curId=null;if(game&&!game.view)game.running=false;game=null;
   if(was)setTimeout(()=>{const el=$('#l-pick');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},250)}
 function renderLobbyX(api){leaveFight();const S=api.S,g=S.g||{},picks=g.picks||{};const mine=picks[api.pid];
   if(!mine&&!autoPicked){autoPicked=true;let v=null;try{v=localStorage.getItem('dv_pick')}catch(e){}if(v&&CH[v])setTimeout(()=>app.act('pick',{c:v}),300)}
@@ -134,16 +134,15 @@ function draw(api){const S=api.S,g=S.g;if(S.phase!=='game'||!g||!g.match){leaveF
   if(g.done&&g.result)showRes(S,M,g.result)}
 function hostEnd(M,team){const rank=siralama(M,team);
   setTimeout(()=>app.act('done',{id:M.id,champ:team,rank}),1500)}
-function showRes(S,M,R){if(resShown===M.id)return;resShown=M.id;const champ=R.champ;const winners=M.slots.filter(s=>s.team===champ);const me=M.slots[mySlot];
-  $('#res-t').textContent=me?(me.team===champ?'Kazandın!':'Kaybettin!'):'Dövüş bitti';
-  const wn=winners.map(s=>s.label).join(' & ');const c0=CH[winners[0].id];
-  $('#res-s').innerHTML=`<b>${c0.name}:</b> “${c0.quote}”<br>ÖteKavli bu sefer ${wn}${ekS(wn)}!`;
-  $('#res-rk').innerHTML=M.slots.slice().sort((a,b)=>(b.team===champ)-(a.team===champ)).map(s=>`<div class="${s.team===champ?'w':''}"><span>${s.team===champ?'🏆 ':''}${esc(s.label)}</span><span>${CH[s.id].name}</span></div>`).join('');
-  const h=app.isHost();$('#res-again').style.display=h?'':'none';$('#res-wait').style.display=h?'none':'';setTimeout(()=>$('#res').classList.add('on'),1800);if(game)game.over=true}
+function showRes(S,M,R){if(game)game.over=true}
+/* dövüş sonu: ortak kutlama ekranı */
+function finalInfo(api){const g=api.S.g;if(!g||!g.match||!g.result)return{};const M=g.match,champ=g.result.champ,winners=M.slots.filter(s=>s.team===champ);if(!winners.length)return{};
+  const wn=winners.map(s=>s.label).join(' & '),c0=CH[winners[0].id];
+  return{gecikme:2000,fmt:p=>p.score?'🏆 kazandı':'yenildi',birim:'dövüş',
+    alt:`${c0.name}: “${c0.quote}”`,
+    ekHTML:`<h3>Dövüşçüler</h3><ul class="ek-sira">${M.slots.slice().sort((a,b)=>(b.team===champ)-(a.team===champ)).map(s=>`<li><span class="no">${s.team===champ?'🏆':''}</span><span class="nm">${esc(s.label)}</span><span class="ek-k">${esc(CH[s.id].name)}</span></li>`).join('')}</ul><p class="ek-not">ÖteKavli bu sefer ${esc(wn)}${ekS(wn)}!</p>`}}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function ekS(n){const dg={1:"'in",2:"'nin",3:"'ün",4:"'ün"};if(/\d$/.test(n))return dg[n.slice(-1)]||"'in";const v=n.toLocaleLowerCase('tr').match(/[aeıioöuü](?=[^aeıioöuü]*$)/);const last=n.slice(-1).toLocaleLowerCase('tr');const vow='aeıioöuü'.includes(last);const m={a:'ın',ı:'ın',e:'in',i:'in',o:'un',u:'un',ö:'ün',ü:'ün'};return"'"+(vow?'n':'')+(v?m[v[0]]:'in')}
-$('#res-again').onclick=()=>{$('#res').classList.remove('on');app.send('lobby')};
-$('#res-watch').onclick=()=>$('#res').classList.remove('on');
 /* misafir: anlık görüntü gelir */
 function onFast(m){if(!m||m.id!==curId||!game||!game.view)return;applySnap(m.s)}
 /* oda sahibi: uzaktaki oyuncunun tuşları */
@@ -162,9 +161,9 @@ function fit(){const land=innerWidth>innerHeight;document.body.classList.toggle(
   const vh=(window.visualViewport?visualViewport.height:innerHeight)||innerHeight;const maxH=Math.max(200,vh-padH);st.style.width=Math.min(innerWidth,maxH*16/9,1100)+'px'}
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>{if(document.body.classList.contains('fight'))e.preventDefault()},{passive:false}));
-document.addEventListener('touchmove',e=>{if(document.body.classList.contains('fight')&&!e.target.closest('#res'))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(document.body.classList.contains('fight')&&!e.target.closest('#res,#ek-kutla,#sb-pan'))e.preventDefault()},{passive:false});
 document.addEventListener('touchstart',e=>{if(document.body.classList.contains('fight')&&(e.touches.length>1||e.target.closest('#pad')))e.preventDefault()},{passive:false});
-let lastTE=0;document.addEventListener('touchend',e=>{if(!document.body.classList.contains('fight'))return;const n=Date.now();if(n-lastTE<350&&!e.target.closest('#res button'))e.preventDefault();lastTE=n},{passive:false});
+let lastTE=0;document.addEventListener('touchend',e=>{if(!document.body.classList.contains('fight'))return;const n=Date.now();if(n-lastTE<350&&!e.target.closest('#res button,#ek-kutla,#sb-pan'))e.preventDefault();lastTE=n},{passive:false});
 if(DBG){window.__G=()=>game;window.__app=app}
 </script>
 <script src="../../ortak/tamekran.js?v=1"></script>

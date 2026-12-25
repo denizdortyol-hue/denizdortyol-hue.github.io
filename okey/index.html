@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Okey · Aile Oyun Salonu</title>
 <meta name="description" content="Ailece canlı Okey. 4 kişi; eksik kalırsa bilgisayar oyuncusu.">
-<meta name="theme-color" content="#2a3f36">
+<meta name="theme-color" content="#1c4a3e">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dörtyol Aile Oyun Salonu">
 <meta property="og:title" content="Okey · Aile Oyun Salonu">
@@ -20,9 +20,9 @@
 <script src="../img/gorsel.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Outfit:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../ortak/stil.css?v=4">
+<link rel="stylesheet" href="../ortak/stil.css?v=5">
 <style>
-:root{--bg1:#2c5a4c;--bg2:#234a3f;--bg3:#1b3a32;--acc:#7a5333;--accsh:#4e341f}
+
 .gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-right:108px;flex-wrap:wrap}
 .otable{position:relative;margin:6px 0 0;border:14px solid transparent;border-radius:30px;background-image:var(--noise),radial-gradient(ellipse at 50% 45%,#3f936f,#2a6d53 55%,#1a4838 100%),var(--wood);background-origin:padding-box,padding-box,border-box;background-clip:padding-box,padding-box,border-box;background-blend-mode:soft-light,normal,normal;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 0 70px rgba(0,0,0,.45),0 0 0 2px #3e2a18,0 16px 30px rgba(0,0,0,.42);display:grid;grid-template-columns:70px 1fr 70px;grid-template-rows:auto minmax(150px,1fr) auto;grid-template-areas:"tl top tr" "left mid right" "bl bot br";padding:8px 6px 26px;gap:6px;color:#fff}
 .seat{display:grid;justify-items:center;align-content:center;gap:5px;min-width:0;width:100%;justify-self:stretch}
@@ -121,15 +121,14 @@
   <p class="mut" style="color:#fff;opacity:.85;font-weight:700;font-size:14px;text-align:center;margin:8px 0 0">Taşları sürükleyerek dizebilirsin. Bir taşa iki kez dokunursan ters çevrilir (okeyi saklamak için). Taşı masaya sürükleyip bırakınca atarsın, elin hazırsa bitiren taşı ortaya bırakınca el biter; ortadaki desteden ya da soldaki taştan ıstakana sürükleyerek çekersin. Ya da taşa dokunup seç, sonra boş yere veya başka bir taşa dokun.</p>
   <div class="row" id="g-host" style="margin-top:10px;display:none"><button class="btn ghost sm" id="b-endnow">Oyunu bitir</button></div>
   <div class="fx"><button>😂</button><button>👏</button><button>😱</button><button>🔥</button><button>🤔</button><button>❤️</button></div>
-  <div class="ov" id="ov-sum"><div class="card" style="text-align:center"><h2 id="s-title" style="font-size:30px;color:var(--acc)"></h2><div id="s-body"></div>
-    <div class="acts" style="margin-top:8px"><button class="btn wide" id="b-nexthand">Sonraki el</button><button class="btn ghost wide" id="b-final">Oyunu bitir</button><button class="btn wide" id="b-again" style="display:none">Yeni oyun</button><a class="btn ghost wide" id="b-home" href="../" style="display:none">Oyun Salonuna dön</a></div><p class="mut" id="s-wait" style="font-weight:800"></p></div></div>
 </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
 <script src="../ortak/ikon.js?v=1"></script>
 <script src="../ortak/sohbet.js?v=2"></script>
 <script src="../ortak/sunucu.js?v=1"></script>
-<script src="../ortak/oda.js?v=13"></script>
+<script src="../ortak/ekran.js?v=1"></script>
+<script src="../ortak/oda.js?v=14"></script>
 <script src="kural.js?v=1"></script>
 <script src="motor.js?v=1"></script>
 <script>
@@ -138,7 +137,7 @@ function tileHTML(id,ok,cls=''){if(!id)return'';const w=ok&&isWild(id,ok);if(isF
   return`<span class="tile ${tc(id)} ${cls}" data-t="${id}" aria-label="${OK_CNAME[tc(id)]} ${tn(id)}">${tn(id)}${w?'<span class="ok">OKEY</span>':''}</span>`}
 
 const M=MOTOR.okey(Oda),{Engine}=M;
-const app=Oda.start({...M.ayar,title:'Okey',icon:IKON.okey,prefix:'aile-okey/v1/',tagline:'Klasik Okey, 4 kişi. Eksik kalan yerlere bilgisayar oyuncusu ekle.',
+const app=Oda.start({...M.ayar,title:'Okey',final:a=>finalInfo(a),icon:IKON.okey,prefix:'aile-okey/v1/',tagline:'Klasik Okey, 4 kişi. Eksik kalan yerlere bilgisayar oyuncusu ekle.',
   how:['Oda kur, linki gönder','4 kişiye bilgisayarla tamamla','Perlerini diz, eli bitir!'],Engine,
   playerNote:S=>S.players.length<4?`Okey 4 kişiyle oynanır. ${4-S.players.length} kişi eksik; aile gelmezse bilgisayar ekleyebilirsin.`:'Masa tamam!',
   settingsHTML:`<label class="tog"><input type="checkbox" id="s-timer"> Hamle süresi (60 sn, dolunca otomatik oynanır)</label><p class="mut" style="margin:6px 0 0;font-weight:700;font-size:14px">Puanlama: normal bitiş 2 · çiftten bitiş 4 · okey atarak bitiş 4 · ikisi birden 8</p>`,
@@ -222,10 +221,7 @@ $('#g-pile').addEventListener('click',()=>{if(justDragged)return;const g=app.S.g
 $('#g-left').addEventListener('click',()=>{if(justDragged)return;const g=app.S.g;if(g.turn===app.pid&&g.phase==='draw'&&!g.result)app.act('draw',{src:'left'})});
 $('#b-throw').addEventListener('click',()=>{if(sel)app.act('disc',{id:sel})});
 $('#b-finish').addEventListener('click',()=>{if(sel&&confirm('Seçili taşı atıp eli bitiriyorsun. Emin misin?'))app.act('finish',{id:sel})});
-$('#b-nexthand').addEventListener('click',()=>app.act('next'));
-$('#b-final').addEventListener('click',()=>app.act('endnow'));
 $('#b-endnow').addEventListener('click',()=>{if(confirm('Oyun şimdi bitirilsin mi?'))app.act('endnow')});
-$('#b-again').addEventListener('click',()=>app.send('lobby'));
 
 let lastEv=-1,sumShown=null;
 const nick=pid=>{const p=app.S.players.find(x=>x.pid===pid);return p?p.nick:'?'};
@@ -258,15 +254,15 @@ function draw(){if(!drag)killGhost();const S=app.S,g=S&&S.g;if(!g)return;const p
   $('#g-timer').style.display=g.deadline&&!g.result?'':'none';$('#g-host').style.display=app.isHost()&&!g.done?'flex':'none';
   showSummary(g)}
 setInterval(()=>{const g=app.S&&app.S.g;if(!g||!g.deadline)return;const left=g.deadline-app.hnow(),t=$('#g-timer');t.firstChild.style.width=Math.max(0,100*left/60000)+'%';t.classList.toggle('low',left<10000)},300);
-function showSummary(g){const ov=$('#ov-sum');if(!g.result&&!g.done){ov.classList.remove('on');sumShown=null;return}const key=app.S.gameId+'-'+g.handNo+(g.done?'d':'');if(sumShown===key)return;sumShown=key;
-  const r=g.result||{},h=app.isHost();let body='';
-  if(r.pid){body=`<p style="font-weight:800;font-size:18px">${esc(nick(r.pid))} ${r.type==='cift'?'çiftten ':''}eli bitirdi${r.okeyThrown?', üstelik okey atarak':''}! <b>+${r.pts}</b></p><div class="wh">${(r.hand||[]).slice().sort((x,y)=>{const w=t=>isWild(t,g.ok)?1:0;if(w(x)!==w(y))return w(x)-w(y);const a=effVal(x,g.ok),c=effVal(y,g.ok);return OK_COLS.indexOf(a.c)-OK_COLS.indexOf(c.c)||a.n-c.n}).map(t=>tileHTML(t,g.ok)).join('')}</div>`;if(r.pid===app.pid){confetti();SND.win()}else SND.ok()}
-  else if(r.draw&&!r.ended)body='<p style="font-weight:800">Ortada taş kalmadı, el berabere bitti.</p>';
+function handHTML(g){const r=g.result||{};if(!r.pid)return'';return`<div class="wh">${(r.hand||[]).slice().sort((x,y)=>{const w=t=>isWild(t,g.ok)?1:0;if(w(x)!==w(y))return w(x)-w(y);const a=effVal(x,g.ok),c=effVal(y,g.ok);return OK_COLS.indexOf(a.c)-OK_COLS.indexOf(c.c)||a.n-c.n}).map(t=>tileHTML(t,g.ok)).join('')}</div>`}
+function handTxt(g){const r=g.result||{};return r.pid?`${r.pid===app.pid?'Sen':nick(r.pid)} ${r.type==='cift'?'çiftten ':''}eli bitirdi${r.okeyThrown?', üstelik okey atarak':''}! +${r.pts}`:r.draw&&!r.ended?'Ortada taş kalmadı, el berabere bitti.':''}
+function showSummary(g){if(!g.result||g.done){Ekran.turKapat();sumShown=null;return}const key=app.S.gameId+'-'+g.handNo;
+  const r=g.result||{},h=app.isHost();if(sumShown!==key){sumShown=key;if(r.pid===app.pid){confetti();SND.win()}else SND.ok()}
   const rank=app.S.players.filter(p=>g.order.includes(p.pid)).map(p=>({pid:p.pid,nick:p.nick,bot:p.bot,score:g.scores[p.pid]||0})).sort((a,b)=>b.score-a.score);
-  body+=standHTML(g.rank||rank,app.pid);
-  $('#s-title').textContent=g.done?'🏆 Oyun bitti!':`${g.handNo}. el bitti`;if(g.done){body=`<p style="font-weight:800;font-size:18px">Kazanan: ${esc((g.rank||rank)[0].nick)}</p>`+body;confetti();SND.win()}
-  $('#s-body').innerHTML=body;$('#b-nexthand').style.display=!g.done&&h?'':'none';$('#b-final').style.display=!g.done&&h?'':'none';$('#b-again').style.display=g.done&&h?'':'none';$('#b-home').style.display=g.done?'':'none';
-  $('#s-wait').textContent=!h&&!g.done?'Oda sahibi sonraki eli başlatacak…':'';setTimeout(()=>ov.classList.add('on'),800)}
+  Ekran.tur({key,ust:`${g.handNo}. el bitti`,baslik:r.pid?(r.pid===app.pid?'Eli sen bitirdin!':`${nick(r.pid)} eli bitirdi!`):'El berabere',alt:handTxt(g),ekHTML:r.pid?`<h3>Bitiren el</h3>${handHTML(g)}`:'',
+    rank,gains:r.pid?{[r.pid]:r.pts}:{},genelBaslik:'Toplam puan',mePid:app.pid,gecikme:800,
+    buton:h?[{text:'Sonraki el',onClick:()=>app.act('next')},{text:'Oyunu bitir',confirm:'Oyun şimdi bitirilsin mi?',onClick:()=>app.act('endnow')}]:null,bekleText:'Oda sahibi sonraki eli başlatacak…'})}
+function finalInfo(api){const g=api.S.g;if(!g)return{};const r=g.result||{};return{birim:'toplam puan',not:handTxt(g),ekHTML:r.pid?`<h3>Son bitiren el</h3>${handHTML(g)}`:''}}
 </script>
 <script src="../ortak/tamekran.js?v=1"></script>
 </body>

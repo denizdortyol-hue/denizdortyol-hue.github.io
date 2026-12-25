@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Aile Bilgi Yarışması · Aile Oyun Salonu</title>
 <meta name="description" content="Ailece canlı bilgi yarışması. Herkes kendi telefonundan cevaplar, hızlı olan kazanır.">
-<meta name="theme-color" content="#16213a">
+<meta name="theme-color" content="#1c4a3e">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dörtyol Aile Oyun Salonu">
 <meta property="og:title" content="Aile Bilgi Yarışması">
@@ -20,11 +20,9 @@
 <script src="../img/gorsel.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Outfit:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../ortak/stil.css?v=4">
+<link rel="stylesheet" href="../ortak/stil.css?v=5">
 <style>
-:root{--bg1:#1d2a45;--bg2:#16213a;--bg3:#0f172a;--acc:#8a3242;--accsh:#5c1f2b}
-body::before{background:var(--noise),radial-gradient(ellipse 70% 45% at 50% -5%,rgba(255,214,140,.30),transparent 70%),radial-gradient(ellipse 45% 60% at -5% 105%,rgba(138,50,66,.45),transparent 70%),radial-gradient(ellipse 45% 60% at 105% 105%,rgba(31,84,70,.55),transparent 70%),linear-gradient(#1b2740,#101828)!important;background-blend-mode:soft-light,normal,normal,normal,normal!important}
-.studio-lights{position:fixed;inset:0 0 auto 0;height:140px;pointer-events:none;z-index:-1;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,230,170,.05) 46px 48px)}
+
 #g-timer{height:12px;background:rgba(255,255,255,.12);box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}#g-timer i{background:linear-gradient(90deg,#c9a24a,#e9c96f);transition:width .25s linear}#g-timer.low i{background:linear-gradient(90deg,#b5434f,#d96a72)}
 .qtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;padding-right:108px}
 .qcard{position:relative;background:linear-gradient(#fffaf0,#f6ecd9);border-radius:24px;padding:22px 18px 20px;box-shadow:0 0 0 3px #c9a24a,0 0 0 6px rgba(201,162,74,.25),0 18px 40px rgba(0,0,0,.45),0 0 60px rgba(255,214,140,.18);text-align:center;margin:6px 0 14px}
@@ -70,10 +68,11 @@ body::before{background:var(--noise),radial-gradient(ellipse 70% 45% at 50% -5%,
 .mini li.out{opacity:.55}.mini li .tg{font-size:13px;color:#f3b0b8}
 .watch{background:rgba(255,255,255,.12);color:#fff;border-radius:14px;padding:8px 12px;text-align:center;font-weight:800;margin:0 0 12px}
 .myq{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px;font-weight:700;font-size:14px}
+.dalga{display:none;margin:12px 0 0;text-align:center;font:800 22px/1.25 Fraunces,Georgia,serif;color:#fbf5e9;background:rgba(138,50,66,.55);border:2px solid rgba(251,245,233,.35);border-radius:18px;padding:12px 14px;animation:dlg .5s ease}
+.dalga.on{display:block}@keyframes dlg{0%{transform:scale(.7) rotate(-4deg);opacity:0}60%{transform:scale(1.06) rotate(1deg)}}
 </style>
 </head>
 <body>
-<div class="studio-lights"></div>
 <div class="wrap">
 <section class="scr on" id="s-enter"></section>
 <section class="scr" id="s-lobby"></section>
@@ -86,22 +85,18 @@ body::before{background:var(--noise),radial-gradient(ellipse 70% 45% at 50% -5%,
   <div class="opts" id="g-opts"></div>
   <div class="status" id="g-status"></div>
   <div class="resbox" id="g-res" style="display:none"></div>
+  <div class="dalga" id="g-dalga" aria-live="polite"></div>
   <ul class="mini" id="g-board"></ul>
-  <div class="row" id="g-host" style="margin-top:14px;display:none"><button class="btn" id="b-next">Sonraki soru</button><button class="btn ghost sm" id="b-end">Bitir</button></div>
+  <div class="row" id="g-host" style="margin-top:14px;display:none"><button class="btn" id="b-next">Sonraki soru</button><button class="btn ghost sm" id="b-dalga" style="display:none"></button><button class="btn ghost sm" id="b-end">Bitir</button></div>
   <div class="fx"><button>😂</button><button>👏</button><button>😱</button><button>🔥</button><button>🤔</button><button>❤️</button></div>
-  <div class="ov" id="ov-final"><div class="card" style="text-align:center">
-    <div class="kupa" style="width:72px;margin:0 auto"></div><h2 style="font-size:38px;color:var(--acc)">Şampiyon!</h2><p id="f-win" style="font-weight:800;font-size:18px;margin:6px 0"></p>
-    <div id="f-pod" style="background:linear-gradient(170deg,#3b7a83,#5a5f9c);border-radius:18px;padding:6px 0 0"></div>
-    <div id="f-stand"></div><div id="f-stats" class="mut" style="font-weight:700"></div>
-    <div class="acts" style="margin-top:10px"><button class="btn wide" id="b-again">Yeni oyun</button><a class="btn ghost wide" href="../">Oyun Salonuna dön</a></div>
-  </div></div>
 </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
 <script src="../ortak/ikon.js?v=1"></script>
 <script src="../ortak/sohbet.js?v=2"></script>
 <script src="../ortak/sunucu.js?v=1"></script>
-<script src="../ortak/oda.js?v=13"></script>
+<script src="../ortak/ekran.js?v=1"></script>
+<script src="../ortak/oda.js?v=14"></script>
 <script>document.write('<script src="sorular.js?d='+Math.floor(Date.now()/864e5)+'"><\/script><script src="motor.js?d='+Math.floor(Date.now()/864e5)+'"><\/script>')</script>
 <script>
 const {$,esc,av,clean,LS,shuffle,SND,toast,confetti,podiumHTML,standHTML}=Oda;
@@ -114,10 +109,11 @@ function seenMap(){let m=LS.get('bq_seen',null),mig=false;if(!m||typeof m!=='obj
   const lim=Date.now()-AY;for(const k in m)if(!(m[k]>lim))delete m[k];if(mig)LS.set('bq_seen',m);return m}
 function markSeen(q){const m=seenMap();m[hq(q)]=Date.now();LS.set('bq_seen',m)}
 
-const app=Oda.start({...M.ayar,title:'Aile Bilgi Yarışması',icon:IKON.bilgi,prefix:'aile-bilgi/v1/',tagline:'Herkes kendi telefonundan cevaplar. Doğru ve hızlı olan kazanır!',
+const app=Oda.start({...M.ayar,title:'Aile Bilgi Yarışması',final:finalInfo,icon:IKON.bilgi,prefix:'aile-bilgi/v1/',tagline:'Herkes kendi telefonundan cevaplar. Doğru ve hızlı olan kazanır!',
   how:['Oda kur, linki aileye gönder','Aileye özel soru da yaz','Hızlı ve doğru cevapla'],Engine,
   settingsHTML:`<label class="f">Oyun türü</label><div class="seg" id="s-mode"><button data-v="klasik">🏅 Klasik</button><button data-v="turnuva">⚔️ Turnuva</button></div>
    <p class="mut" id="s-modeinfo" style="margin:6px 0 0;font-weight:700"></p>
+   <div id="w-dalga"><label class="tog"><input type="checkbox" id="s-dalga"> 😜 Elenenle dalga geç: “Deniz malı elendi!” diye sesli söyler</label></div>
    <div id="w-count"><label class="f">Soru sayısı</label><div class="seg" id="s-count"><button data-v="5">5</button><button data-v="10">10</button><button data-v="15">15</button><button data-v="20">20</button></div></div>
    <label class="f">Cevap süresi</label><div class="seg" id="s-time"><button data-v="10">10 sn</button><button data-v="20">20 sn</button><button data-v="30">30 sn</button></div>
    <label class="f">Konular</label><div class="seg" id="s-cats" style="flex-wrap:wrap">${ALLC.map(c=>`<button data-c="${c}" style="flex:0 1 auto">${Q_CATS[c]}</button>`).join('')}</div>
@@ -125,7 +121,7 @@ const app=Oda.start({...M.ayar,title:'Aile Bilgi Yarışması',icon:IKON.bilgi,p
    <label class="tog"><input type="checkbox" id="s-auto"> Cevap gösterildikten sonra otomatik geç</label>`,
   showSettings(s){const md=s.mode||'klasik';document.querySelectorAll('#s-mode button').forEach(b=>b.classList.toggle('on',b.dataset.v===md));$('#w-count').style.display=md==='turnuva'?'none':'';
     $('#s-modeinfo').textContent=md==='turnuva'?'Yanlış cevap veren ya da süreyi kaçıran elenir ve izler. Son kalan kazanır. Herkesin birer kez kullanabileceği 3 jokeri var: Yarı yarıya, Çift cevap, Pas.':'Herkes tüm soruları cevaplar; doğru ve hızlı olan çok puan alır.';document.querySelectorAll('#s-count button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.count));document.querySelectorAll('#s-time button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.time));
-    document.querySelectorAll('#s-cats button').forEach(b=>b.classList.toggle('on',s.cats.includes(b.dataset.c)));document.querySelectorAll('#s-level button').forEach(b=>b.classList.toggle('on',b.dataset.v===s.level));$('#s-auto').checked=s.auto},
+    document.querySelectorAll('#s-cats button').forEach(b=>b.classList.toggle('on',s.cats.includes(b.dataset.c)));document.querySelectorAll('#s-level button').forEach(b=>b.classList.toggle('on',b.dataset.v===s.level));$('#s-auto').checked=s.auto;$('#s-dalga').checked=!!s.dalga;$('#w-dalga').style.display=(s.mode||'klasik')==='turnuva'?'':'none'},
   lobbyExtraHTML:`<div class="card"><h3 class="h">✍️ Aileye özel soru yaz</h3><p class="mut" style="margin:0 0 6px">"Dedemin köyü neresi?" gibi. Senin sorunda sen cevap vermezsin, diğerleri yarışır. Soruların bu telefonda saklanır, bir dahaki sefere yeniden yazmazsın.</p>
     <label class="f" for="cq">Soru</label><input class="t" id="cq" maxlength="140" placeholder="ör. Annemizin en sevdiği yemek hangisi?">
     <label class="f" for="ca">Doğru cevap</label><input class="t" id="ca" maxlength="50">
@@ -138,10 +134,12 @@ const app=Oda.start({...M.ayar,title:'Aile Bilgi Yarışması',icon:IKON.bilgi,p
 let seenKey='';function sendSeen(){const S=app.S;if(!S||S.phase!=='lobby')return;const k=S.code+'|'+(S.gameId||'')+'|'+app.pid;if(k===seenKey)return;seenKey=k;
   const m=seenMap(),now=Date.now(),h={};for(const x in m)h[x]=Math.max(0,Math.floor((now-m[x])/36e5));app.act('seen',{h})}
 function setFrom(id,attr){const v=[...document.querySelectorAll(id+' button.on')].map(b=>b.dataset[attr]);return v}
-function readSet(){return{mode:setFrom('#s-mode','v')[0]||'klasik',count:+(setFrom('#s-count','v')[0]||10),time:+(setFrom('#s-time','v')[0]||20),cats:setFrom('#s-cats','c'),level:setFrom('#s-level','v')[0]||'mix',auto:$('#s-auto').checked}}
+function readSet(){return{mode:setFrom('#s-mode','v')[0]||'klasik',count:+(setFrom('#s-count','v')[0]||10),time:+(setFrom('#s-time','v')[0]||20),cats:setFrom('#s-cats','c'),level:setFrom('#s-level','v')[0]||'mix',auto:$('#s-auto').checked,dalga:$('#s-dalga').checked}}
 ['#s-mode','#s-count','#s-time','#s-level'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));app.sendSettings(readSet())}));
 $('#s-cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.classList.toggle('on');if(!$('#s-cats .on'))b.classList.add('on');app.sendSettings(readSet())});
 $('#s-auto').addEventListener('change',()=>app.sendSettings(readSet()));
+$('#s-dalga').addEventListener('change',()=>{if($('#s-dalga').checked)konus('Dalga modu açık');app.sendSettings(readSet())});
+$('#b-dalga').addEventListener('click',()=>{const g=app.S&&app.S.g;if(g&&!g.dalga)konus('Dalga modu açık');app.act('dalga')});
 /* yazılan aile soruları bu cihazda saklanır; yeni odada tek dokunuşla eklenir */
 const savedQ=()=>{const a=LS.get('bq_mine',[]);return Array.isArray(a)?a:[]};let addedQ=new Set(),addedRoom=null;
 function drawSaved(){const S=app.S;if(S&&S.code!==addedRoom){addedRoom=S.code;addedQ=new Set()}const left=savedQ().filter(x=>!addedQ.has(x.q)),b=$('#b-savedq');b.style.display=left.length?'':'none';b.textContent=`Kayıtlı sorularımı ekle (${Math.min(15,left.length)})`}
@@ -152,16 +150,15 @@ $('#b-addq').addEventListener('click',()=>{const x={q:clean($('#cq').value,140),
 $('#b-clrq').addEventListener('click',()=>{addedQ=new Set();app.act('clrq');drawSaved()});
 $('#b-next').addEventListener('click',()=>{const g=app.S.g;app.act(g&&g.phase==='q'?'skip':'next')});
 $('#b-end').addEventListener('click',()=>{if(confirm('Yarışma şimdi bitirilsin mi?'))app.act('end')});
-$('#b-again').addEventListener('click',()=>app.send('lobby'));
 $('#g-opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const g=app.S.g;if(!g||g.phase!=='q'||(app.P&&(app.P.pick!=null||app.P.pas))||!amAlive(g))return;SND.tap();localPick=+b.dataset.o;app.act('pick',{o:localPick});draw()});
 
 $('#g-jok').addEventListener('click',e=>{const b=e.target.closest('.jk');if(!b||b.disabled)return;const g=app.S.g;if(!g||g.phase!=='q')return;
   const j=b.dataset.j;if(j==='pas'&&!confirm('Pas jokerini kullanırsan bu soruyu cevaplamadan geçersin ve elenmezsin. Kullanılsın mı?'))return;SND.tap();app.act('joker',{j})});
 const amAlive=g=>!g||g.mode!=='turnuva'||(g.alive||[]).includes(app.pid);
-let localPick=null,lastKey='',finalShown=null,repeatToast=null;
+let localPick=null,lastKey='',repeatToast=null;
 function render(){draw()}
 function draw(){const S=app.S,g=S&&S.g;if(!g)return;const me=app.me||{},pid=app.pid,key=g.i+'-'+g.phase,tur=g.mode==='turnuva',P=app.P||{};
-  if(g.phase==='final'){showFinal(S);return}$('#ov-final').classList.remove('on');finalShown=null;
+  if(g.phase==='final'){saveFinal(S);return}
   if(key!==lastKey){if(g.phase==='q'){localPick=null;if(lastKey)SND.turn();if(g.q&&g.cat!=='Aileden')markSeen(g.q)}if(g.phase==='reveal'&&g.rev){const r=g.rev.res[pid];if(r&&r.ok)SND.ok();else if(r&&!r.author&&!r.watch&&!r.pas)SND.bad()}lastKey=key}
   if(g.repeat&&repeatToast!==S.gameId&&g.phase==='q'){repeatToast=S.gameId;toast('Son 30 günde sorulmamış soru kalmadı; en uzun süredir sorulmayanlar geliyor.')}
   if(P.dbl!=null&&P.dbl>=0&&localPick===P.dbl)localPick=null;
@@ -190,16 +187,39 @@ function draw(){const S=app.S,g=S&&S.g;if(!g)return;const me=app.me||{},pid=app.
   const al=p=>tur&&(g.alive||[]).includes(p.pid)?1:0,outQ=p=>(g.out||{})[p.pid]||0;
   const rank=S.players.slice().sort((a,b)=>tur?(al(b)-al(a))||(outQ(b)-outQ(a))||((g.scores[b.pid]||0)-(g.scores[a.pid]||0)):(g.scores[b.pid]||0)-(g.scores[a.pid]||0));
   $('#g-board').innerHTML=rank.map((p,i)=>{const r=rev?g.rev.res[p.pid]:null,o=tur&&!al(p);return`<li class="${p.pid===pid?'me':''}${o?' out':''}"><span>${tur?(o?'👀':'❤️'):i+1+'.'}</span>${av(p.nick)}<span class="nm">${esc(p.nick)}${!p.on?' 💤':''}</span>${o&&outQ(p)?`<span class="tg">${outQ(p)}. soruda elendi</span>`:''}${r&&r.pts?`<span class="gn">+${r.pts}</span>`:''}${!rev&&g.answered.includes(p.pid)?'✅':''}<b>${g.scores[p.pid]||0}</b></li>`}).join('');
+  const bd=$('#b-dalga');bd.style.display=tur?'':'none';bd.textContent=g.dalga?'😜 Dalga: açık':'😐 Dalga: kapalı';bd.classList.toggle('on',!!g.dalga);
+  dalgaGec(S,g,rev,nm);
   const h=app.isHost();$('#g-host').style.display=h?'flex':'none';$('#b-next').textContent=g.phase==='q'?'Cevabı göster':g.i+1>=g.n||g.over?'Sonuçlar':'Sonraki soru';}
+/* turnuvada elenenle dalga geçme: oda sahibi açar, herkesin telefonu sesli söyler.
+   Sözler her oyunda karışık sırayla gelir; her telefonda aynı söz çıkar. */
+const DALGA=[n=>`${n} malı elendi`,n=>`${n} aptalı elendi`,n=>`${n} salağı elendi`,n=>`${n} öküzü elendi`,n=>`saf ${n} elendi`,n=>`${n} saftiriği elendi`,n=>`${n} cahili elendi`,
+  n=>`${n} sersemi elendi`,n=>`${n} budalası elendi`,n=>`${n} ahmağı elendi`,n=>`${n} şaşkını elendi`];
+function dalgaSira(seed){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}const a=DALGA.map((_,i)=>i);for(let i=a.length-1;i>0;i--){h=Math.imul(h^(h>>>15),2246822507)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+let dalgaKey=null;
+function dalgaGec(S,g,rev,nm){const box=$('#g-dalga');const L=rev&&g.mode==='turnuva'&&g.dalga&&g.rev.outNow&&g.rev.outNow.length?g.rev.outNow:null;
+  if(!L){box.classList.remove('on');if(!rev)dalgaKey=null;return}
+  const sira=dalgaSira(S.gameId),once=Object.values(g.out||{}).filter(q=>q<g.i+1).length;
+  const cumle=L.map((pid,j)=>{const n=(S.players.find(p=>p.pid===pid)||{}).nick||'?';return DALGA[sira[(once+j)%sira.length]](n)});
+  box.innerHTML=cumle.map(c=>`😜 ${esc(c)}!`).join('<br>');box.classList.add('on');
+  const key=S.gameId+'-'+g.i;if(dalgaKey===key)return;dalgaKey=key;setTimeout(()=>cumle.forEach(konus),700)}
+/* sesli söyleme (telefonun Türkçe sesiyle) */
+let trSes=null;
+function sesSec(){try{const v=speechSynthesis.getVoices();trSes=v.find(x=>/^tr(-|_|$)/i.test(x.lang))||null}catch(e){}}
+try{sesSec();speechSynthesis.onvoiceschanged=sesSec}catch(e){}
+function konus(t){if(!('speechSynthesis'in window))return;try{if(localStorage.getItem('aos_mute')==='1')return}catch(e){}
+  try{const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';if(trSes)u.voice=trSes;u.rate=1;u.pitch=1.15;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
+/* iPhone'da ses ancak bir dokunuştan sonra açılır */
+document.addEventListener('pointerdown',()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},{once:true});
 const hnowLeft=()=>{const g=app.S&&app.S.g;return g?g.deadline-app.hnow():0};
 setInterval(()=>{const g=app.S&&app.S.g,t=$('#g-timer');if(!g)return;if(g.phase!=='q'){t.firstChild.style.width='0%';return}const T=g.deadline-g.t0,left=g.deadline-app.hnow();t.firstChild.style.width=Math.max(0,Math.min(100,100*left/T))+'%';t.classList.toggle('low',left<5000);
   if(left<0&&!$('#g-status').textContent.startsWith('Süre'))draw()},250);
-function showFinal(S){const g=S.g,rank=(g.rank||[]).map(r=>({...r,bot:false}));if(finalShown===S.gameId)return;finalShown=S.gameId;
-  const tur=g.mode==='turnuva',al=rank.filter(r=>r.alive);
-  $('#f-win').textContent=!rank[0]?'':tur?(al.length===1?`⚔️ ${rank[0].nick} son ayakta kalan oldu, turnuvayı kazandı!`:al.length>1?`Sorular bitti! Ayakta kalanlardan ${rank[0].nick} ${rank[0].score} puanla kazandı.`:`${rank[0].nick} turnuvada en uzun dayanan oldu!`):`${rank[0].nick} ${rank[0].score} puanla kazandı!`;$('#f-pod').innerHTML=podiumHTML(rank);$('#f-stand').innerHTML=standHTML(rank,app.pid);
-  $('#f-stats').innerHTML=rank.map(r=>`${esc(r.nick)}: ${r.ok} doğru${tur?(r.outQ?`, ${r.outQ}. soruda elendi`:', ayakta kaldı'):''}${r.fast?`, ${r.fast} kez en hızlı`:''}`).join(' · ');
-  $('#b-again').style.display=app.isHost()?'':'none';document.querySelector('#ov-final .kupa').innerHTML=IKON.kupa;$('#ov-final').classList.add('on');SND.win();confetti();
-  const gm=LS.get('bq_games',[]);if(!gm.some(x=>x.id===S.gameId)){gm.unshift({id:S.gameId,at:Date.now(),r:rank.map(x=>[x.nick,x.score])});LS.set('bq_games',gm.slice(0,50))}}
+function saveFinal(S){const g=S.g,rank=g.rank||[];if(!rank.length)return;const gm=LS.get('bq_games',[]);if(!gm.some(x=>x.id===S.gameId)){gm.unshift({id:S.gameId,at:Date.now(),r:rank.map(x=>[x.nick,x.score])});LS.set('bq_games',gm.slice(0,50))}}
+/* oyun sonu: ortak kutlama ekranına yarışmaya özel bilgiler */
+function finalInfo(api){const S=api.S,g=S.g;if(!g||!g.rank)return{};const rank=g.rank.map(r=>({...r,bot:false})),tur=g.mode==='turnuva',al=rank.filter(r=>r.alive);
+  const x={rank,birim:'puan',ekHTML:`<h3>Yarışmanın özeti</h3><ul class="ek-sira">${rank.map(r=>`<li><span class="nm">${esc(r.nick)}</span><span class="ek-k">${r.ok} doğru${tur?(r.outQ?` · ${r.outQ}. soruda elendi`:' · ayakta kaldı'):''}${r.fast?` · ${r.fast} kez en hızlı`:''}</span></li>`).join('')}</ul>`};
+  if(tur&&rank[0]){x.kazanan=[rank[0].pid];x.alt=al.length===1?`⚔️ ${rank[0].nick} son ayakta kalan oldu!`:al.length>1?`Sorular bitti, ayakta kalanların en yüksek puanlısı kazandı.`:`${rank[0].nick} turnuvada en uzun dayanan oldu.`;
+    x.baslik=rank[0].pid===api.pid?'Turnuvayı kazandın!':`${rank[0].nick} turnuvayı kazandı!`;x.fmt=p=>p.alive?`❤️ ${p.score}`:`${p.score} puan`}
+  return x}
 </script>
 <script src="../ortak/tamekran.js?v=1"></script>
 </body>

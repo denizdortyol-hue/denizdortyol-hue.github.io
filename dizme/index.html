@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Taş Dizme · Aile Oyun Salonu</title>
 <meta name="description" content="İki kişilik okey taşı oyunu: kapalı taşlarını aç, her taşı kendi yerine koy, 24 taşı ilk açan kazanır.">
-<meta name="theme-color" content="#2a3f36">
+<meta name="theme-color" content="#1c4a3e">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dörtyol Aile Oyun Salonu">
 <meta property="og:title" content="Taş Dizme · Aile Oyun Salonu">
@@ -20,9 +20,9 @@
 <script src="../img/gorsel.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Outfit:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../ortak/stil.css?v=4">
+<link rel="stylesheet" href="../ortak/stil.css?v=5">
 <style>
-:root{--bg1:#2c5a4c;--bg2:#234a3f;--bg3:#1b3a32;--acc:#7a5333;--accsh:#4e341f;--cR:#b5373a;--cY:#c08410;--cB:#2f5ea8;--cK:#2a2622}
+:root{--cR:#b5373a;--cY:#c08410;--cB:#2f5ea8;--cK:#2a2622}
 #s-game{max-width:520px;margin:0 auto}
 .gtop{display:flex;align-items:center;gap:8px;margin-bottom:6px;padding-right:108px;flex-wrap:wrap}
 .gtop .sc{flex:1;min-width:0}.gtop .info{text-align:center;color:#fff;opacity:.8;font:700 12px Outfit,Nunito,sans-serif}
@@ -87,6 +87,7 @@
 .res p{font-weight:700;margin:4px 0}
 .res .stand,.res .stand *{color:var(--ink)}
 .tut{position:fixed;inset:0;z-index:120;background:rgba(15,35,28,.88);display:none;place-items:center;padding:18px}
+html.ek-acik .tut{display:none!important}
 .tut.on{display:grid}
 .tcard{width:min(400px,100%);background:var(--cream);color:var(--ink);border-radius:22px;padding:18px 18px 14px;box-shadow:0 20px 50px rgba(0,0,0,.45);text-align:center}
 .tcard h3{font:800 22px Fraunces,Georgia,serif;margin:0 0 8px;color:#1f5446}
@@ -128,7 +129,8 @@
 <script src="../ortak/ikon.js?v=1"></script>
 <script src="../ortak/sohbet.js?v=2"></script>
 <script src="../ortak/sunucu.js?v=1"></script>
-<script src="../ortak/oda.js?v=13"></script>
+<script src="../ortak/ekran.js?v=1"></script>
+<script src="../ortak/oda.js?v=14"></script>
 <script src="motor.js?v=1"></script>
 <script>
 const {$,esc,LS,shuffle,SND,toast,confetti,standHTML}=Oda;
@@ -137,7 +139,7 @@ const M=MOTOR['dizme'](Oda),{Engine,ROWC,tc,tn,isJ,deck,slotsFor}=M;
 function tname(id){return isJ(id)?'sahte okey':`${CNAME[tc(id)]} ${tn(id)}`}
 function whyNot(b,base,t){if(isJ(t))return'Kapalı yerin kalmadı';const n=tn(t);if(n<base||n>base+5)return`${n} senin sayın değil (${base}–${base+5})`;return`${tname(t)} yeri zaten dolu`}
 
-const app=Oda.start({...M.ayar,title:'Taş Dizme',icon:IKON.okey,prefix:'aile-dizme/v2/',tagline:'İki kişilik okey taşı oyunu. Taşını yerine koy, altından çıkan taşla devam et.',
+const app=Oda.start({...M.ayar,title:'Taş Dizme',final:a=>finalInfo(a),icon:IKON.okey,prefix:'aile-dizme/v2/',tagline:'İki kişilik okey taşı oyunu. Taşını yerine koy, altından çıkan taşla devam et.',
   how:['Oda kur, linki gönder','Rakip yoksa bilgisayar ekle','24 taşını ilk açan kazanır!'],Engine,
   playerNote:S=>S.players.length<2?'Rakip bekleniyor. Gelmezse bilgisayar ekleyebilirsin.':'Masa tamam!',
   settingsHTML:`<div class="row" style="align-items:center;gap:8px"><span style="font-weight:800">Kaç el alan kazanır?</span><div class="seg" id="s-target"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button></div></div>
@@ -203,14 +205,16 @@ function animate(e,before,my){const hb=before.hand,hf={left:hb.left+5,top:hb.top
     fly(hf,cell,tileHTML(e.tile),()=>{cell.classList.remove('hide');cell.classList.add('pop')});
     const ht=$('#g-hand .tile');if(ht&&e.t==='place'){ht.classList.add('hide');setTimeout(()=>{ht.classList.remove('hide');ht.classList.add('flipin')},320)}}
   else if(e.t==='toss'){const d=$('#g-disc .tile');if(!d)return;d.classList.add('hide');fly(hf,d,tileHTML(e.tile),()=>d.classList.remove('hide'))}}
-function showRes(g){const R=$('#g-res');if(!g.result&&!g.done){R.classList.remove('on');resShown=null;return}
-  const key=app.S.gameId+'-'+g.handNo+(g.done?'d':'');if(resShown===key)return;resShown=key;const r=g.result||{},h=app.isHost();
-  let body=r.pid?`<p>${esc(nick(r.pid))} 24 taşın hepsini açtı! Rakibin ${r.left} kapalı taşı kalmıştı.</p>`:r.draw&&!r.ended?'<p>Taşlar bitti, el berabere.</p>':'';
-  const rank=g.rank||app.S.players.filter(p=>g.order.includes(p.pid)).map(p=>({pid:p.pid,nick:p.nick,bot:p.bot,score:g.wins[p.pid]||0})).sort((a,b)=>b.score-a.score);
-  body+=standHTML(rank,app.pid);
-  const btn=g.done?(h?'<button class="btn wide" id="r-again" style="margin-top:10px">Yeni oyun</button>':'')+'<a class="btn ghost wide" href="../" style="margin-top:8px">Oyun Salonuna dön</a>':(h?'<button class="btn wide" id="r-next" style="margin-top:10px">Sonraki el</button>':'<p style="opacity:.85">Oda sahibi sonraki eli başlatacak…</p>');
-  R.innerHTML=`<div><h2>${g.done?'Oyun bitti!':g.handNo+'. el bitti'}</h2>${g.done?`<p style="font-size:18px">Kazanan: ${esc(rank[0].nick)}</p>`:''}${body}${btn}</div>`;
-  setTimeout(()=>R.classList.add('on'),1000);const n=$('#r-next');if(n)n.onclick=()=>app.act('next');const a=$('#r-again');if(a)a.onclick=()=>app.send('lobby');if(g.done)setTimeout(()=>{confetti();SND.win()},1000)}
+function showRes(g){const R=$('#g-res');R.classList.remove('on');if(g.done||!g.result){Ekran.turKapat();resShown=null;return}
+  const key=app.S.gameId+'-'+g.handNo;const r=g.result||{},h=app.isHost();
+  const rank=app.S.players.filter(p=>g.order.includes(p.pid)).map(p=>({pid:p.pid,nick:p.nick,bot:p.bot,score:g.wins[p.pid]||0})).sort((a,b)=>b.score-a.score);
+  Ekran.tur({key,ust:`${g.handNo}. el bitti`,baslik:r.pid?(r.pid===app.pid?'Eli sen kazandın!':`${nick(r.pid)} eli kazandı!`):'El berabere',
+    alt:r.pid?`24 taşın hepsini açtı. Rakibin ${r.left} kapalı taşı kalmıştı.`:'Taşlar bitti, kimse eli tamamlayamadı.',
+    rank,gains:r.pid?{[r.pid]:1}:{},fmt:p=>`${p.score} el`,genelBaslik:'Kazanılan eller',mePid:app.pid,gecikme:1000,
+    buton:h?{text:'Sonraki el',onClick:()=>app.act('next')}:null,bekleText:'Oda sahibi sonraki eli başlatacak…'})}
+/* oyun sonu: ortak kutlama */
+function finalInfo(api){const g=api.S.g;if(!g)return{};const r=g.result||{};return{fmt:p=>`${p.score} el`,birim:'kazanılan el',
+  not:r.pid?`Son eli ${nick(r.pid)} kazandı; rakibin ${r.left} kapalı taşı kalmıştı.`:''}}
 setInterval(()=>{const g=app.S&&app.S.g;if(!g||!g.deadline)return;const left=g.deadline-app.hnow(),t=$('#g-timer');t.firstChild.style.width=Math.max(0,100*left/45000)+'%';t.classList.toggle('low',left<10000)},250);
 
 /* ===== etkileşim: dokun ya da sürükle ===== */

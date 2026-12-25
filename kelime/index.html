@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kelime Avı · Aile Oyun Salonu</title>
 <meta name="description" content="Ailece canlı Kelime Avı. Harf tablosunda en çok kelimeyi bulan kazanır.">
-<meta name="theme-color" content="#4a2230">
+<meta name="theme-color" content="#1c4a3e">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dörtyol Aile Oyun Salonu">
 <meta property="og:title" content="Kelime Avı · Aile Oyun Salonu">
@@ -20,9 +20,9 @@
 <script src="../img/gorsel.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Outfit:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../ortak/stil.css?v=4">
+<link rel="stylesheet" href="../ortak/stil.css?v=5">
 <style>
-:root{--bg1:#5a2a3a;--bg2:#4a2230;--bg3:#361823;--acc:#8a3242;--accsh:#5c1f2b}
+
 .gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-right:108px;flex-wrap:wrap}
 .grid{position:relative;display:grid;gap:8px;margin:8px auto;width:min(92vw,400px);touch-action:none;user-select:none;background:var(--noise),var(--wood);background-blend-mode:soft-light,normal;padding:12px;border-radius:24px;box-shadow:0 2px 0 rgba(255,255,255,.2) inset,0 8px 0 #4e341f,0 18px 30px rgba(0,0,0,.35);transition:box-shadow .3s}
 .grid.good{box-shadow:0 2px 0 rgba(255,255,255,.2) inset,0 8px 0 #4e341f,0 0 0 4px #6fd3a0,0 0 36px rgba(111,211,160,.8)}
@@ -70,22 +70,21 @@
   <div class="found" id="g-found"></div>
   <div class="row" id="g-host" style="margin-top:14px;display:none"><button class="btn ghost sm" id="b-stop">Turu bitir</button></div>
   <div class="fx"><button>😂</button><button>👏</button><button>😱</button><button>🔥</button><button>🤔</button><button>❤️</button></div>
-  <div class="ov" id="ov-res"><div class="card" style="text-align:center"><h2 id="r-title" style="font-size:30px;color:var(--acc)"></h2><div id="r-body"></div>
-    <div class="acts" style="margin-top:10px"><button class="btn wide" id="b-next">Sonraki tur</button><button class="btn wide" id="b-again" style="display:none">Yeni oyun</button><a class="btn ghost wide" id="b-home" href="../" style="display:none">Oyun Salonuna dön</a></div><p class="mut" id="r-wait" style="font-weight:800"></p></div></div>
 </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
 <script src="../ortak/ikon.js?v=1"></script>
 <script src="../ortak/sohbet.js?v=2"></script>
 <script src="../ortak/sunucu.js?v=1"></script>
-<script src="../ortak/oda.js?v=13"></script>
+<script src="../ortak/ekran.js?v=1"></script>
+<script src="../ortak/oda.js?v=14"></script>
 <script src="motor.js?v=2"></script>
 <script>
 const {$,esc,av,LS,shuffle,SND,toast,confetti,standHTML}=Oda;
 const up=s=>String(s).toLocaleUpperCase('tr-TR'),low=s=>String(s).toLocaleLowerCase('tr-TR');
 const M=MOTOR['kelime'](Oda,{yukle:()=>Promise.all([fetch('sozluk.txt?v=1').then(r=>r.text()),fetch('ortak.txt?v=2').then(r=>r.text()).catch(()=>'')])}),{Engine,LENS,lensTxt,nbrs}=M;
 
-const app=Oda.start({...M.ayar,title:'Kelime Avı',icon:IKON.kelime,prefix:'aile-kelime/v1/',tagline:'Harf tablosunda komşu harfleri birleştir, en çok kelimeyi bul!',
+const app=Oda.start({...M.ayar,title:'Kelime Avı',final:a=>finalInfo(a),icon:IKON.kelime,prefix:'aile-kelime/v1/',tagline:'Harf tablosunda komşu harfleri birleştir, en çok kelimeyi bul!',
   how:['Oda kur, linki gönder','Harfleri birleştirip kelime bul','Kimsenin bulamadığı kelime çift puan'],Engine,
   settingsHTML:`<label class="f">Tablo</label><div class="seg" id="s-size"><button data-v="4">4 × 4</button><button data-v="5">5 × 5</button><button data-v="6">6 × 6</button><button data-v="7">7 × 7</button></div>
     <label class="f">Tur süresi</label><div class="seg" id="s-time"><button data-v="90">1,5 dk</button><button data-v="120">2 dk</button><button data-v="180">3 dk</button></div>
@@ -122,7 +121,7 @@ window.addEventListener('pointerup',()=>{if(dragging&&path.length>=3&&movedMulti
 let movedMulti=false;grid.addEventListener('pointermove',()=>{if(dragging&&path.length>1)movedMulti=true});
 $('#b-send').addEventListener('click',sendWord);$('#b-back').addEventListener('click',()=>{path.pop();setWord()});
 $('#b-stop').addEventListener('click',()=>{if(confirm('Tur şimdi bitirilsin mi?'))app.act('stop')});
-$('#b-next').addEventListener('click',()=>app.act('next'));$('#b-again').addEventListener('click',()=>app.send('lobby'));
+
 
 function draw(){const S=app.S,g=S&&S.g;if(!g)return;const pid=app.pid;
   $('#g-round').textContent=`Tur ${g.round}/${g.rounds} · puanın ${g.total[pid]||0}`+(g.lens&&g.lens.length<LENS.length?` · ${lensTxt(g.lens)}`:'');
@@ -134,16 +133,17 @@ function draw(){const S=app.S,g=S&&S.g;if(!g)return;const pid=app.pid;
 setInterval(()=>{const g=app.S&&app.S.g;if(!g||g.phase!=='play'){if(g&&g.phase!=='play')$('#g-time').textContent='';return}const now=app.hnow(),left=g.endsAt-now,T=g.endsAt-g.t0;
   if(now<g.t0){$('#g-time').textContent='Hazır ol: '+Math.ceil((g.t0-now)/1000);return}$('#g-time').textContent=left>0?`${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`:'Süre doldu';
   const t=$('#g-timer');t.firstChild.style.width=Math.max(0,100*left/T)+'%';t.classList.toggle('low',left<15000)},250);
-function showRes(g){const ov=$('#ov-res');if(g.phase!=='result'){ov.classList.remove('on');resShown=null;return}const key=app.S.gameId+'-'+g.round;if(resShown===key)return;resShown=key;const S=app.S,h=app.isHost();
-  const nick=pid=>(S.players.find(p=>p.pid===pid)||{}).nick||'?';
-  const rows=g.res.rows.slice().sort((a,b)=>b.pts-a.pts);
-  let body=`<ul class="res">${rows.map(r=>`<li><b>${esc(nick(r.pid))}</b> · ${r.list.length} kelime · <b>+${r.pts}</b><div class="wd">${r.list.map(x=>`<span class="${x.u?'u':''}">${up(x.w)} ${x.v}</span>`).join('')||'<span>—</span>'}</div></li>`).join('')}</ul>
-    <p class="mut" style="font-size:13px;font-weight:700;margin:6px 0">Yeşil kelimeleri yalnızca o kişi buldu (çift puan).</p>`;
-  if(g.missed&&g.missed.length)body+=`<h3 class="h" style="font-size:18px;margin-top:10px">Kimsenin bulamadığı kelimelerden bazıları</h3><div class="missed">${g.missed.map(w=>`<span>${up(w)}</span>`).join('')}</div>`;
-  const rank=S.players.map(p=>({pid:p.pid,nick:p.nick,score:g.total[p.pid]||0})).sort((a,b)=>b.score-a.score);body+=`<h3 class="h" style="font-size:18px;margin-top:12px">Toplam puan</h3>`+standHTML(g.rank||rank,app.pid);
-  $('#r-title').textContent=g.done?`🏆 Kazanan: ${(g.rank||rank)[0].nick}`:`${g.round}. tur bitti`;$('#r-body').innerHTML=body;
-  $('#b-next').style.display=!g.done&&h?'':'none';$('#b-again').style.display=g.done&&h?'':'none';$('#b-home').style.display=g.done?'':'none';$('#r-wait').textContent=!h&&!g.done?'Oda sahibi sonraki turu başlatacak…':'';
-  ov.classList.add('on');ov.scrollTop=0;if(g.done){confetti();SND.win()}else SND.ok()}
+function wordsHTML(g){const S=app.S,nick=pid=>(S.players.find(p=>p.pid===pid)||{}).nick||'?';const rows=g.res.rows.slice().sort((a,b)=>b.pts-a.pts);
+  let body=`<h3>${g.round}. turun kelimeleri</h3><ul class="res">${rows.map(r=>`<li><b>${esc(nick(r.pid))}</b> · ${r.list.length} kelime · <b>+${r.pts}</b><div class="wd">${r.list.map(x=>`<span class="${x.u?'u':''}">${up(x.w)} ${x.v}</span>`).join('')||'<span>—</span>'}</div></li>`).join('')}</ul>
+    <p class="ek-not">Yeşil kelimeleri yalnızca o kişi buldu (çift puan).</p>`;
+  if(g.missed&&g.missed.length)body+=`<h3 style="margin-top:14px">Kimsenin bulamadıklarından</h3><div class="missed">${g.missed.map(w=>`<span>${up(w)}</span>`).join('')}</div>`;return body}
+function showRes(g){if(g.phase!=='result'||g.done){Ekran.turKapat();resShown=null;return}const key=app.S.gameId+'-'+g.round;const S=app.S,h=app.isHost();
+  if(resShown!==key){resShown=key;SND.ok()}
+  const gains={};g.res.rows.forEach(r=>{if(r.pts)gains[r.pid]=r.pts});
+  const rank=S.players.map(p=>({pid:p.pid,nick:p.nick,bot:p.bot,score:g.total[p.pid]||0})).sort((a,b)=>b.score-a.score);
+  Ekran.tur({key,ust:`Tur ${g.round}/${g.rounds} bitti`,baslik:rank[0]?`Önde: ${rank[0].nick}`:'',ekHTML:wordsHTML(g),rank,gains,genelBaslik:'Toplam puan',mePid:app.pid,
+    buton:h?{text:'Sonraki tur',onClick:()=>app.act('next')}:null,bekleText:'Oda sahibi sonraki turu başlatacak…'})}
+function finalInfo(api){const g=api.S.g;if(!g||!g.res)return{};return{birim:'toplam puan',ekHTML:wordsHTML(g)}}
 </script>
 <script src="../ortak/tamekran.js?v=1"></script>
 </body>

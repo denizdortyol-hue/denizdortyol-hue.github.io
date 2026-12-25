@@ -20,9 +20,9 @@
 <script src="../img/gorsel.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Outfit:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../ortak/stil.css?v=4">
+<link rel="stylesheet" href="../ortak/stil.css?v=5">
 <style>
-:root{--acc:#1f5446;--accsh:#123a30}
+
 .gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-right:108px;flex-wrap:wrap}
 .opps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
 .opp{background:rgba(255,255,255,.14);color:#fff;border-radius:16px;padding:8px 10px;min-width:104px;text-align:center;border:3px solid transparent;position:relative}
@@ -83,15 +83,14 @@
   <div class="hand" id="g-hand"></div>
   <div class="row" id="g-host" style="margin-top:10px;display:none"><button class="btn ghost sm" id="b-endnow">Oyunu bitir</button></div>
   <div class="fx"><button>😂</button><button>👏</button><button>😱</button><button>🔥</button><button>🤔</button><button>❤️</button></div>
-  <div class="ov" id="ov-sum"><div class="card" style="text-align:center"><h2 id="s-title" style="font-size:32px;color:var(--acc)"></h2><div id="s-body"></div>
-    <div class="acts" style="margin-top:8px"><button class="btn wide" id="b-nexthand">Sonraki el</button><button class="btn wide" id="b-again" style="display:none">Yeni oyun</button><a class="btn ghost wide" id="b-home" href="../" style="display:none">Oyun Salonuna dön</a></div><p class="mut" id="s-wait" style="font-weight:800"></p></div></div>
 </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
 <script src="../ortak/ikon.js?v=1"></script>
 <script src="../ortak/sohbet.js?v=2"></script>
 <script src="../ortak/sunucu.js?v=1"></script>
-<script src="../ortak/oda.js?v=13"></script>
+<script src="../ortak/ekran.js?v=1"></script>
+<script src="../ortak/oda.js?v=14"></script>
 <script src="motor.js?v=1"></script>
 <script>
 const {$,esc,av,LS,shuffle,SND,toast,confetti,podiumHTML,standHTML}=Oda;
@@ -102,7 +101,7 @@ const ang=c=>{let h=0;for(const ch of String(c))h=(h*31+ch.charCodeAt(0))>>>0;re
 function cardHTML(c,cls='',st2=''){if(!c)return`<span class="c back ${cls}" style="${st2}"></span>`;const s=st(c),r=rk(c),red=s==='H'||s==='D';
   return`<span class="c ${red?'red':''} ${cls}" style="${st2}" data-c="${c}" role="img" aria-label="${r} ${s}"><span class="tl">${r}<small>${SUITS[s]}</small></span><span class="mid ${FACE[r]?'face':''}">${FACE[r]?r+SUITS[s]:SUITS[s]}</span><span class="br">${r}<small>${SUITS[s]}</small></span></span>`}
 
-const app=Oda.start({...M.ayar,title:'Pişti',icon:IKON.pisti,prefix:'aile-pisti/v1/',tagline:'Klasik Pişti. 2–4 kişi; kişi eksikse bilgisayar oyuncusu ekle.',
+const app=Oda.start({...M.ayar,title:'Pişti',final:a=>finalInfo(a),icon:IKON.pisti,prefix:'aile-pisti/v1/',tagline:'Klasik Pişti. 2–4 kişi; kişi eksikse bilgisayar oyuncusu ekle.',
   how:['Oda kur, linki gönder','Eksik varsa bilgisayar ekle','Kartını at, pişti yap!'],Engine,
   playerNote:S=>S.players.length<2?'Pişti 2, 3 ya da 4 kişiyle oynanır. Kişi eksikse "Bilgisayar ekle"ye bas.':S.players.length===4&&S.settings.teams?'Eşli oyun: 1. ve 3. oyuncu bir takım, 2. ve 4. oyuncu bir takım (oturma sırası oyun başında karışır).':'',
   settingsHTML:`<label class="f">Oyun kaç sayıda biter?</label><div class="seg" id="s-target"><button data-v="0">Tek el</button><button data-v="51">51</button><button data-v="101">101</button></div>
@@ -113,8 +112,6 @@ const readSet=()=>({target:+($('#s-target .on')?.dataset.v??51),teams:$('#s-team
 $('#s-target').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#s-target').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));app.sendSettings(readSet())});
 ['#s-teams','#s-timer'].forEach(i=>$(i).addEventListener('change',()=>app.sendSettings(readSet())));
 $('#g-hand').addEventListener('click',e=>{const c=e.target.closest('.c[data-c]');const g=app.S&&app.S.g;if(!c||!g||g.turn!==app.pid||g.summary)return;SND.tap();app.act('play',{c:c.dataset.c});c.style.visibility='hidden'});
-$('#b-nexthand').addEventListener('click',()=>app.act('next'));
-$('#b-again').addEventListener('click',()=>app.send('lobby'));
 $('#b-endnow').addEventListener('click',()=>{if(confirm('Oyun şimdi bitirilsin mi?'))app.act('endnow')});
 
 let lastEv=-1,sumShown=null;
@@ -146,16 +143,16 @@ function draw(){const S=app.S,g=S&&S.g;if(!g)return;const pid=app.pid,hand=(app.
   $('#g-host').style.display=app.isHost()&&!g.done?'flex':'none';
   showSummary(g)}
 setInterval(()=>{const g=app.S&&app.S.g;if(!g||!g.deadline)return;const left=g.deadline-app.hnow(),t=$('#g-timer');t.firstChild.style.width=Math.max(0,100*left/40000)+'%';t.classList.toggle('low',left<8000)},300);
-function showSummary(g){const ov=$('#ov-sum');if(!g.summary){ov.classList.remove('on');sumShown=null;return}const key=app.S.gameId+'-'+g.handNo+(g.done?'d':'');if(sumShown===key)return;sumShown=key;
-  const s=g.summary,h=app.isHost();
-  $('#s-title').textContent=g.done?'🏆 Oyun bitti!':`${s.handNo}. el bitti`;
-  let body=s.rows.length?`<div style="overflow-x:auto"><table class="sum"><tr><th></th><th>Kart</th><th>Puan</th><th>Pişti</th><th>Bu el</th><th>Toplam</th></tr>${s.rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${r.n}${r.cards?'<br><small>+3</small>':''}</td><td>${r.pts}</td><td>${r.pisti?'+'+r.pisti:'–'}</td><td><b>+${r.sum}</b></td><td><b>${r.total}</b></td></tr>`).join('')}</table></div>
-    <p class="mut" style="font-size:13px;font-weight:700;margin:0">En çok kart 3 · Sinek 2'si 2 · Karo 10'u 3 · her As ve Vale 1 · pişti 10, valeyle pişti 20</p>`:'';
-  if(g.done&&g.rank){const r=g.rank;body=`<p style="font-weight:800;font-size:18px">${esc(g.teams?r[0].nick+' takımı':r[0].nick)} kazandı!</p>`+body+standHTML(r,app.pid);confetti();SND.win()}
-  $('#s-body').innerHTML=body;
-  $('#b-nexthand').style.display=!g.done&&h?'':'none';$('#b-again').style.display=g.done&&h?'':'none';$('#b-home').style.display=g.done?'':'none';
-  $('#s-wait').textContent=!h&&!g.done?'Oda sahibi sonraki eli başlatacak…':g.target&&!g.done?`Hedef: ${g.target}`:'';
-  setTimeout(()=>ov.classList.add('on'),g.done?300:1200)}
+function sumHTML(s){return s.rows.length?`<h3>Elin hesabı</h3><div style="overflow-x:auto"><table class="sum"><tr><th></th><th>Kart</th><th>Puan</th><th>Pişti</th><th>Bu el</th><th>Toplam</th></tr>${s.rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${r.n}${r.cards?'<br><small>+3</small>':''}</td><td>${r.pts}</td><td>${r.pisti?'+'+r.pisti:'–'}</td><td><b>+${r.sum}</b></td><td><b>${r.total}</b></td></tr>`).join('')}</table></div>
+    <p class="ek-not">En çok kart 3 · Sinek 2'si 2 · Karo 10'u 3 · her As ve Vale 1 · pişti 10, valeyle pişti 20</p>`:''}
+function showSummary(g){if(!g.summary||g.done){Ekran.turKapat();sumShown=null;return}const s=g.summary,h=app.isHost(),key=app.S.gameId+'-'+s.handNo;
+  const me=app.me&&app.me.nick,rank=s.rows.map(r=>({pid:r.name===me?app.pid:'t:'+r.name,nick:r.name,score:r.total})).sort((a,b)=>b.score-a.score);
+  const gains={};rank.forEach(p=>{const r=s.rows.find(x=>x.name===p.nick);if(r&&r.sum)gains[p.pid]=r.sum});
+  Ekran.tur({key,ust:`${s.handNo}. el bitti`,baslik:rank[0]?`Önde: ${rank[0].nick}`:'',alt:g.target?`Hedef: ${g.target} puan`:'',ekHTML:sumHTML(s),rank,gains,genelBaslik:'Toplam puan',mePid:app.pid,gecikme:1200,
+    buton:h?{text:'Sonraki el',onClick:()=>app.act('next')}:null,bekleText:'Oda sahibi sonraki eli başlatacak…'})}
+function finalInfo(api){const g=api.S.g;if(!g)return{};const x={birim:'puan',ekHTML:g.summary?sumHTML(g.summary):''};
+  if(g.teams&&g.rank&&g.rank[0]){const t=g.rank.filter(p=>p.score===g.rank[0].score&&g.rank.some(q=>q.score!==p.score));if(t.length)x.alt=`${t.map(p=>p.nick).join(' ve ')} takımı kazandı.`}
+  return x}
 </script>
 <script src="../ortak/tamekran.js?v=1"></script>
 </body>
