@@ -1,5 +1,5 @@
 /* Çarkıfelek hazır bulmacaları: [kategori, metin] */
-const PUZ_CATS={atasozu:'Atasözü',deyim:'Deyim',yemek:'Yemek',yer:'Yer',film:'Türk filmi',cizgi:'Çizgi film',esya:'Eşya',hayvan:'Hayvan',meslek:'Meslek',spor:'Spor',meyve:'Meyve ve sebze',gelenek:'Gelenek ve bayram',turku:'Türkü sözü'};
+const PUZ_CATS={atasozu:'Atasözü',deyim:'Deyim',yemek:'Yemek',yer:'Yer',film:'Türk filmi',cizgi:'Çizgi film',esya:'Eşya',hayvan:'Hayvan',meslek:'Meslek',spor:'Spor',meyve:'Meyve ve sebze',gelenek:'Gelenek ve bayram',turku:'Türkü sözü',sarki:'Şarkı adı'};
 const PUZ=[
 ['atasozu','DAMLAYA DAMLAYA GÖL OLUR'],['atasozu','AĞAÇ YAŞKEN EĞİLİR'],['atasozu','ÜZÜM ÜZÜME BAKA BAKA KARARIR'],
 ['atasozu','SAKLA SAMANI GELİR ZAMANI'],['atasozu','BİR ELİN NESİ VAR İKİ ELİN SESİ VAR'],['atasozu','AYAĞINI YORGANINA GÖRE UZAT'],
@@ -132,6 +132,18 @@ const PUZ=[
 ['turku',"MAVİLİM MAVİŞELİM"],['turku',"BAHÇELERDE BÖRÜLCE"],['turku',"KARA ÜZÜM HABBESİ"],
 ['turku',"MENDİLİMDE KALEM İZİ"],['turku',"ŞU KARŞI YAYLADA GÖÇ KATAR KATAR"],['turku',"OLMAZ İLAÇ SİNE-İ SAD PAREME"],
 ['turku',"YİNE BİR GÜLNİHAL ALDI BU GÖNLÜMÜ"],['turku',"DRAMA KÖPRÜSÜ DARDIR GEÇİLMEZ"],['turku',"EVLERİNİN ÖNÜ YONCA"],
-['turku',"KIRMIZI GÜLÜN ALI VAR"],['turku',"BİR MUMDUR İKİ MUMDUR"]
+['turku',"KIRMIZI GÜLÜN ALI VAR"],['turku',"BİR MUMDUR İKİ MUMDUR"],
+/* Şarkı adı: Türk pop, rock, arabesk ve eski şarkıların adları (sözleri değil) */
+['sarki',"ŞIMARIK"],['sarki',"KUZU KUZU"],['sarki',"ÖLÜRÜM SANA"],['sarki',"HEPSİ SENİN Mİ"],
+['sarki',"SIKIDIM"],['sarki',"BİR DERDİM VAR"],['sarki',"CAMBAZ"],['sarki',"ARKADAŞIM EŞEK"],
+['sarki',"DOMATES BİBER PATLICAN"],['sarki',"GÜLPEMBE"],['sarki',"KOL DÜĞMELERİ"],['sarki',"DAĞLAR DAĞLAR"],
+['sarki',"NANE LİMON KABUĞU"],['sarki',"SARI ÇİZMELİ MEHMET AĞA"],['sarki',"DÖNENCE"],['sarki',"HAYAT BAYRAM OLSA"],
+['sarki',"BATSIN BU DÜNYA"],['sarki',"HATASIZ KUL OLMAZ"],['sarki',"BU KALP SENİ UNUTUR MU"],['sarki',"GÖNÜL DAĞI"],
+['sarki',"ZÜLÜF DÖKÜLMÜŞ YÜZE"],['sarki',"KARA TOPRAK"],['sarki',"FİKRİMİN İNCE GÜLÜ"],['sarki',"BİR TATLI HUZUR ALMAYA GELDİM"],
+['sarki',"HADİ BAKALIM"],['sarki',"ŞARKI SÖYLEMEK LAZIM"],['sarki',"ŞİNANAY"],['sarki',"BAMBAŞKA BİRİ"],
+['sarki',"PALAVRA PALAVRA"],['sarki',"ELE GÜNE KARŞI"],['sarki',"PARAMPARÇA"],['sarki',"İSTANBUL'DA SONBAHAR"],
+['sarki',"HER ŞEYİ YAK"],['sarki',"SENDEN DAHA GÜZEL"],['sarki',"TAMİRCİ ÇIRAĞI"],['sarki',"BU SON OLSUN"],
+['sarki',"LEYLİM LEY"],['sarki',"ESTERGON KALESİ"],['sarki',"YAZ GAZETECİ YAZ"],['sarki',"NERDEN BİLECEKSİNİZ"],
+['sarki',"AĞLADIKÇA"]
 ];
 if(typeof module==='object'&&module.exports)module.exports={PUZ,PUZ_CATS};
