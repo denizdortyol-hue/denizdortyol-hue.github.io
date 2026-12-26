@@ -49,6 +49,14 @@ label.f{display:block;font-weight:800;margin:12px 0 6px}
 input.t,select.t{width:100%;height:54px;border-radius:14px;border:2px solid var(--line);background:#faf9fc;padding:0 14px;font-size:18px;font-weight:700}
 input.t:focus,select.t:focus{border-color:var(--bg);background:#fff;outline:none}
 .mut{color:var(--mut)}
+.kayit{margin-top:12px;border-top:1px dashed var(--line,#ddd);padding-top:10px}
+.kayit summary{cursor:pointer;font-weight:800;padding:6px 0}
+.kayit ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:320px;overflow:auto}
+.kayit li{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.04);border-radius:12px;padding:6px 6px 6px 10px}
+.kayit li div{flex:1;min-width:0;font-weight:800;font-size:15px;line-height:1.25;word-break:break-word}
+.kayit li small{display:block;font-weight:600;opacity:.7;font-size:12.5px}
+.kayit li button{flex:none;width:40px;height:40px;border-radius:10px;border:0;background:#f3d6d2;color:#8e2c25;font-size:18px;cursor:pointer}
+.kayit li button:active{transform:scale(.94)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row>*{flex:1 1 auto}
 .err{color:var(--r);font-weight:800;min-height:1.4em;margin:8px 0 0}
@@ -234,9 +242,13 @@ h3.h{font-size:24px;margin-bottom:10px}
     <label class="f" for="pz-text">Bulmaca</label>
     <input class="t" id="pz-text" maxlength="60" placeholder="ör. BODRUMDA BALIK EKMEK">
     <p class="err" id="e-pz"></p>
-    <div class="row"><button class="btn sm grn" id="b-pz">Bulmacayı ekle</button><button class="btn sm ghost" id="b-pzclr">Benimkileri sil</button></div>
+    <div class="row"><button class="btn sm grn" id="b-pz">Bulmacayı ekle</button><button class="btn sm ghost" id="b-pzclr">Bu odadan geri çek</button></div>
     <button class="btn sm ghost wide" id="pz-mine" style="display:none;margin-top:10px"></button>
     <p class="mut" id="pz-info" style="margin:8px 0 0;font-weight:700"></p>
+    <details class="kayit" id="pz-kayit" style="display:none"><summary id="pz-ksum"></summary>
+      <p class="mut" style="margin:6px 0 8px;font-size:14px">Bu telefonda saklanan bulmacaların. Sildiğin bulmaca bir daha "Kayıtlı bulmacalarımı ekle" ile gelmez.</p>
+      <ul id="pz-list"></ul>
+      <button class="btn sm ghost wide" id="pz-delall" style="margin-top:8px">🗑 Kayıtlı bulmacalarımın hepsini sil</button></details>
   </div>
   <button class="btn wide" id="b-start">Oyunu başlat</button>
   <p style="text-align:center;margin-top:12px"><button class="btn ghost sm" id="b-leave">Odayı kapat</button></p>
@@ -276,7 +288,7 @@ h3.h{font-size:24px;margin-bottom:10px}
 <script src="../ortak/ekran.js?v=1"></script>
 <script src="../ortak/baglan.js?v=1"></script>
 <script src="motor.js?v=3"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 <script src="../ortak/tamekran.js?v=1"></script>
 </body>
 </html>

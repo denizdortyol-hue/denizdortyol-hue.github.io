@@ -237,10 +237,16 @@ document.addEventListener('click',e=>{const a=e.target.closest('a.home');if(!a||
 $('#b-pz').addEventListener('click',()=>{if(/[qwxQWX]/.test($('#pz-text').value)){$('#e-pz').textContent='Türkçede Q, W, X harfleri yok; bu harfleri kullanmadan yaz.';return}const txt=normPuzzle($('#pz-text').value);if(!txt||!wrapRows(txt)){$('#e-pz').textContent='Kelimeler en fazla 12 harf olmalı ve tahtaya (4 satır) sığmalı.';return}$('#e-pz').textContent='';const ct=clean($('#pz-cat').value,24);send('addpz',{text:txt,cat:ct});const L=mine().filter(x=>x.t!==txt);L.unshift({t:txt,c:ct});LS.set('cf_mine',L.slice(0,30));added.add(txt);$('#pz-text').value='';renderMine()});
 /* daha önce yazılan bulmacalar bu cihazda saklanır; yeni odada tek dokunuşla eklenir */
 const mine=()=>{const a=LS.get('cf_mine',[]);return Array.isArray(a)?a:[]};let added=new Set(),addedRoom=null;
-function renderMine(){const L=mine(),b=$('#pz-mine');if(S&&S.code!==addedRoom){addedRoom=S.code;added=new Set()}const left=L.filter(x=>!added.has(x.t));b.style.display=left.length?'':'none';b.textContent=`Kayıtlı bulmacalarımı ekle (${Math.min(10,left.length)})`}
+function renderMine(){const L=mine(),b=$('#pz-mine');if(S&&S.code!==addedRoom){addedRoom=S.code;added=new Set()}const left=L.filter(x=>!added.has(x.t));b.style.display=left.length?'':'none';b.textContent=`Kayıtlı bulmacalarımı ekle (${Math.min(10,left.length)})`;
+  /* kayıtlı bulmacaların listesi: tek tek ya da hepsi silinebilir */
+  const k=$('#pz-kayit');k.style.display=L.length?'':'none';$('#pz-ksum').textContent=`Kayıtlı bulmacalarım (${L.length})`;
+  $('#pz-list').innerHTML=L.map((x,i)=>`<li><div>${esc(x.t)}${x.c?`<small>${esc(x.c)}</small>`:''}</div><button data-i="${i}" aria-label="${esc(x.t)} bulmacasını sil" title="Sil">🗑</button></li>`).join('')}
+$('#pz-list').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const L=mine(),x=L[+b.dataset.i];if(!x)return;
+  if(!confirm(`"${x.t}" kayıtlı bulmacalarından silinsin mi?`))return;LS.set('cf_mine',L.filter(y=>y.t!==x.t));$('#pz-info').textContent='Bulmaca silindi.';renderMine()});
+$('#pz-delall').addEventListener('click',()=>{const n=mine().length;if(!n)return;if(!confirm(`Bu telefonda kayıtlı ${n} bulmacanın hepsi silinsin mi? Bu geri alınamaz.`))return;LS.set('cf_mine',[]);$('#pz-info').textContent='Kayıtlı bulmacaların silindi.';renderMine()});
 $('#pz-mine').addEventListener('click',()=>{const n=(S&&S.pz[sess.pid])||0;mine().filter(x=>!added.has(x.t)).slice(0,Math.max(0,10-n)).forEach(x=>{added.add(x.t);send('addpz',{text:x.t,cat:x.c})});renderMine()});
 $('#b-pzclr').addEventListener('click',()=>{added=new Set();send('clrpz');renderMine()});
-function pzInfo(m){if(!m.ok){$('#e-pz').textContent='Bu bulmaca tahtaya sığmıyor.';return}$('#pz-info').textContent=m.clr?'Bulmacaların silindi.':`Eklendi! Senin ${m.n} bulmacan sırada. Kimseye göstermedik 🤫`}
+function pzInfo(m){if(!m.ok){$('#e-pz').textContent='Bu bulmaca tahtaya sığmıyor.';return}$('#pz-info').textContent=m.clr?'Bulmacaların bu odadan geri çekildi.':`Eklendi! Senin ${m.n} bulmacan sırada. Kimseye göstermedik 🤫`}
 function renderLobby(){const host=isHost(),s=S.settings;renderMine();
   if(window.Ekran)Ekran.paylas($('#l-share'),{baslik:'Çarkıfelek',kod:S.code,url:link()});else $('#l-code').textContent=S.code;$('#l-me').innerHTML=esc(sess.nick)+(host?' · oda sahibi':'');
   const real=S.players.filter(p=>!p.pres);$('#l-count').textContent=`(${S.players.length})`;
