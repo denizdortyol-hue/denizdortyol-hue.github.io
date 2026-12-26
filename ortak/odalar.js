@@ -2,7 +2,7 @@
 (function(){
 const q=new URLSearchParams(location.search).get('sunucu'),yerel=q&&/^wss?:\/\/(localhost|127\.0\.0\.1)/.test(q);
 const S=(yerel?q:String(window.ODA_SUNUCU||'')).replace(/^ws/,'http').replace(/\/$/,'');if(!S)return;
-const OYUN={isim:['İsim Şehir','isim-sehir/'],cark:['Çarkıfelek','carkifelek/'],bq:['Bilgi Yarışması','bilgi/'],kelime:['Kelime Avı','kelime/'],zincir:['Kelime Zinciri','zincir/'],pisti:['Pişti','pisti/'],sonkart:['Son Kart','sonkart/'],okey:['Okey','okey/'],okey101:['101 Okey','okey101/'],dizme:['Taş Dizme','dizme/'],emlak:['Türkiye Emlak','emlak/'],dovus:['ÖteKavli Kapışması','dovus/oda/']};
+const OYUN={isim:['İsim Şehir','isim-sehir/'],cark:['Çarkıfelek','carkifelek/'],bq:['Bilgi Yarışması','bilgi/'],kelime:['Kelime Avı','kelime/'],zincir:['Kelime Zinciri','zincir/'],pisti:['Pişti','pisti/'],sonkart:['Son Kart','sonkart/'],blackjack:['Blackjack','blackjack/'],rulet:['Rulet','rulet/'],okey:['Okey','okey/'],okey101:['101 Okey','okey101/'],dizme:['Taş Dizme','dizme/'],emlak:['Türkiye Emlak','emlak/'],dovus:['ÖteKavli Kapışması','dovus/oda/']};
 const kutu=document.getElementById('odalar'),ul=document.getElementById('odl');let son='',t=null;
 const el=(n,x)=>{const e=document.createElement(n);if(x!=null)e.textContent=x;return e};
 function ciz(L){L=L.filter(o=>OYUN[o.oyun]);const j=JSON.stringify(L);if(j===son)return;son=j;kutu.hidden=!L.length;

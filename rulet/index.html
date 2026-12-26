@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rulet · Aile Oyun Salonu</title>
+<meta name="description" content="Ailece Rulet: sayına, rengine ya da düzinene fiş koy, kurpiyer çarkı çevirsin. Oyun fişiyle oynanır, gerçek para yoktur. 1-10 kişi.">
+<meta name="theme-color" content="#1c4a3e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dörtyol Aile Oyun Salonu">
+<meta property="og:title" content="Rulet · Aile Oyun Salonu">
+<meta property="og:description" content="Kumarhane masasında tek sıfırlı rulet. Oyun fişiyle, gerçek para yok. Linke tıkla, takma adını yaz, oyna.">
+<meta property="og:image" content="https://denizdortyol-hue.github.io/img/og-salon.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://denizdortyol-hue.github.io/rulet/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<script src="../img/gorsel.js?v=2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Outfit:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ortak/stil.css?v=5">
+<style>
+:root{--rk:#c0272d;--rs:#1d1b19;--ry:#13804a}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;padding-right:108px;flex-wrap:wrap}
+.ust{position:relative;border:12px solid transparent;border-radius:26px;padding:6px 8px 12px;
+  background-image:var(--noise),radial-gradient(ellipse at 50% 30%,#2f8a62 0,#1f6a4a 55%,#134531 100%),var(--wood);background-origin:padding-box,padding-box,border-box;background-clip:padding-box,padding-box,border-box;background-blend-mode:soft-light,normal,normal;
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.3),inset 0 0 60px rgba(0,0,0,.45),0 0 0 2px #4e341f,0 18px 34px rgba(0,0,0,.45)}
+.kasa{height:118px;margin:0}.kasa .kurp{width:128px;height:120px}
+.wheelwrap{position:relative;z-index:3;width:min(78vw,300px);aspect-ratio:1;margin:-26px auto 0}
+.wheelwrap svg{width:100%;height:100%;display:block}
+#whl{transform-origin:150px 150px;transition:transform 6.4s cubic-bezier(.12,.6,.18,1)}
+#bal{transform-origin:150px 150px;transition:transform 6.4s cubic-bezier(.15,.55,.25,1)}
+#balr{transition:transform 1.6s cubic-bezier(.5,0,.6,1.4) 4.6s}
+.pointer{position:absolute;left:50%;top:-4px;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:16px solid #f2c66d;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.big{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.big span{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font:800 34px Fraunces,serif;color:#fff;border:4px solid #f2c66d;box-shadow:0 0 0 4px rgba(0,0,0,.25),0 0 30px rgba(242,198,109,.8);animation:bg .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes bg{from{transform:scale(.2);opacity:0}}
+.hist{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:8px;min-height:24px}
+.hist i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 11px Outfit,sans-serif;font-style:normal;color:#fff;border:2px solid rgba(255,250,242,.7)}
+.hist i:first-child{width:30px;height:30px;font-size:13px;border-color:#f2c66d}
+.oyuncular{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}
+.oyuncular span{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:4px 10px;font:800 12px Outfit,sans-serif;white-space:nowrap}
+.oyuncular span.me{background:#fffaf2;color:#2a2622}
+.oyuncular span.hz{box-shadow:0 0 0 2px #f2c66d}
+.oyuncular b.p{color:#7fe0a3}.oyuncular b.n{color:#ff9a8f}.oyuncular span.me b.p{color:#1f7a45}.oyuncular span.me b.n{color:#b5373a}
+/* bahis masası: telefonda dikey yerleşim */
+.layout{display:grid;grid-template-columns:44px 40px repeat(3,1fr);grid-template-rows:repeat(14,minmax(30px,1fr));gap:3px;margin-top:10px;padding:8px;border-radius:18px;user-select:none;
+  background-image:var(--noise),radial-gradient(ellipse at 50% 20%,#2f8a62 0,#1f6a4a 60%,#134531 100%);background-blend-mode:soft-light,normal;box-shadow:inset 0 0 0 2px rgba(255,250,242,.25),0 8px 18px rgba(0,0,0,.3)}
+.cell{position:relative;border:1.5px solid rgba(255,250,242,.75);border-radius:6px;display:grid;place-items:center;color:#fff;font:800 15px Outfit,sans-serif;cursor:pointer;transition:transform .1s,box-shadow .2s;min-height:30px}
+.cell:active{transform:scale(.95)}
+.cell.k{background:var(--rk)}.cell.s{background:var(--rs)}.cell.y{background:var(--ry)}
+.cell.o{background:rgba(0,0,0,.12);font-size:12px;text-align:center;line-height:1.1}
+.cell.o.v{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;letter-spacing:.5px}.cell.o.v:active{transform:rotate(180deg) scale(.95)}
+.cell .dm{width:16px;height:16px;transform:rotate(45deg);border-radius:2px;border:1.5px solid #fff}
+.cell.won{box-shadow:0 0 0 3px #f2c66d,0 0 16px rgba(242,198,109,.9);z-index:2}
+.cell.dim{opacity:.45}
+.cell .on{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none}
+.cell.o.v .on{transform:translate(-50%,-50%) rotate(180deg)}
+.cell .on .fis{width:26px;height:26px;font-size:9px}.cell .on .fis::after{inset:5px}
+.cell .on .fis.mine{box-shadow:0 0 0 2px var(--fk),0 0 0 4px #fffaf2,0 3px 6px rgba(0,0,0,.4)}
+.cell .ot{position:absolute;left:2px;bottom:1px;font-size:9px;opacity:.85}
+.panel{background:var(--cream);border-radius:20px;padding:12px;margin-top:10px;box-shadow:0 5px 0 rgba(30,35,70,.16);text-align:center}
+.panel h4{margin:0 0 8px;font:800 16px Outfit,sans-serif}
+.fisler button.sec .fis{box-shadow:0 0 0 2px var(--fk),0 0 0 5px #f2c66d,0 4px 10px rgba(0,0,0,.4);transform:translateY(-4px)}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}.acts .btn{margin:0;padding-left:6px;padding-right:6px}
+.ozet{font:800 15px Outfit,sans-serif;margin-top:6px}
+.ek-not{font-size:12.5px;opacity:.75;margin:8px 0 0}
+.sticky{position:sticky;bottom:6px;z-index:20}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="scr on" id="s-enter"></section>
+<section class="scr" id="s-lobby"></section>
+<section class="scr" id="s-game">
+  <div class="gtop"><span class="chip" id="g-info"></span><span class="chip" id="g-score"></span></div>
+  <div class="ust">
+    <div class="kasa"><div id="g-kurp"></div><div class="balon" id="g-say"></div></div>
+    <div class="wheelwrap"><div class="pointer"></div><svg viewBox="0 0 300 300" id="g-wheel"></svg><div class="big" id="g-big"></div></div>
+    <div class="hist" id="g-hist"></div>
+  </div>
+  <div class="oyuncular" id="g-pl"></div>
+  <div class="timer" id="g-timer" style="display:none"><i></i></div>
+  <div class="layout" id="g-lay"></div>
+  <div class="panel sticky" id="g-panel"></div>
+  <div class="row" id="g-host" style="margin-top:10px;display:none"><button class="btn ghost sm" id="b-endnow">Oyunu bitir</button></div>
+  <div class="fx"><button>😂</button><button>👏</button><button>😱</button><button>🔥</button><button>🤔</button><button>❤️</button></div>
+</section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
+<script src="../ortak/ikon.js?v=3"></script>
+<script src="../ortak/sohbet.js?v=2"></script>
+<script src="../ortak/sunucu.js?v=1"></script>
+<script src="../ortak/ekran.js?v=1"></script>
+<script src="../ortak/oda.js?v=14"></script>
+<script src="../ortak/kumarhane.js?v=1"></script>
+<script src="motor.js?v=1"></script>
+<script>
+const {$,esc,SND,toast,confetti}=Oda;
+const M=MOTOR['rulet'](Oda),{Engine,WHEEL,color,wins,BET_MS}=M;
+const CC={k:'var(--rk)',s:'var(--rs)',y:'var(--ry)'};
+$('#g-kurp').innerHTML=KUMAR.kurpiyer;
+
+/* çark: 37 cep, gerçek sıralamayla */
+(function(){const N=37,R1=140,R2=104,R3=78,a=i=>(i/N*360-90-360/N/2)*Math.PI/180;let s=`<defs><radialGradient id="ah" cx="50%" cy="40%"><stop offset="0" stop-color="#8a5a33"/><stop offset="1" stop-color="#4a2c16"/></radialGradient><radialGradient id="mg" cx="45%" cy="35%"><stop offset="0" stop-color="#f6e2a6"/><stop offset="1" stop-color="#a5822f"/></radialGradient></defs>
+  <circle cx="150" cy="150" r="149" fill="url(#ah)"/><circle cx="150" cy="150" r="142" fill="#2b1a0e"/><g id="whl">`;
+  WHEEL.forEach((n,i)=>{const x1=150+R1*Math.cos(a(i)),y1=150+R1*Math.sin(a(i)),x2=150+R1*Math.cos(a(i+1)),y2=150+R1*Math.sin(a(i+1)),x3=150+R2*Math.cos(a(i+1)),y3=150+R2*Math.sin(a(i+1)),x4=150+R2*Math.cos(a(i)),y4=150+R2*Math.sin(a(i));
+    const c={k:'#c0272d',s:'#1d1b19',y:'#13804a'}[color(n)],m=(i+.5)/N*360-90-360/N/2,tx=150+122*Math.cos(m*Math.PI/180),ty=150+122*Math.sin(m*Math.PI/180);
+    s+=`<path d="M${x1} ${y1}A${R1} ${R1} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${R2} ${R2} 0 0 0 ${x4} ${y4}Z" fill="${c}" stroke="#d9c38a" stroke-width=".8"/><text x="${tx}" y="${ty}" transform="rotate(${m+90} ${tx} ${ty})" text-anchor="middle" dominant-baseline="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="11" fill="#fff">${n}</text>`});
+  s+=`<circle cx="150" cy="150" r="${R2}" fill="none" stroke="#d9c38a" stroke-width="2"/><circle cx="150" cy="150" r="${R2-2}" fill="#5a3a20"/><circle cx="150" cy="150" r="${R3}" fill="#6e4628" stroke="#3a2414" stroke-width="2"/>
+  ${[0,1,2,3].map(k=>`<rect x="146" y="${150-62}" width="8" height="124" rx="4" fill="url(#mg)" transform="rotate(${k*45} 150 150)"/>`).join('')}<circle cx="150" cy="150" r="16" fill="url(#mg)" stroke="#7a5a1f"/></g>
+  <g id="bal"><g id="balr" style="transform:translateY(-133px)"><circle cx="150" cy="150" r="6.5" fill="#fffef8" stroke="#bbb" stroke-width=".8"/><circle cx="148" cy="148" r="2" fill="#fff"/></g></g>`;
+  $('#g-wheel').innerHTML=s})();
+let wA=0,bA=0;
+function pocketAngle(n){const i=WHEEL.indexOf(n);return i*360/37}
+/* top, sonucun cebine düşecek şekilde çarkın tersine döner */
+function spinTo(n,animate,turns){const wh=$('#whl'),bl=$('#bal'),br=$('#balr');
+  const W=wA+360*3+((turns||3.3)%1)*360,base=W+pocketAngle(n);let B=base-360*Math.ceil((base-bA)/360)-360*5;
+  wA=W;bA=B;[wh,bl,br].forEach(e=>e.style.transition=animate?'':'none');
+  wh.style.transform=`rotate(${wA}deg)`;bl.style.transform=`rotate(${bA}deg)`;br.style.transform='translateY(-122px)';
+  if(!animate){void wh.getBoundingClientRect();[wh,bl,br].forEach(e=>e.style.transition='')}}
+function resetBall(){const br=$('#balr');br.style.transition='none';br.style.transform='translateY(-133px)';void br.getBoundingClientRect();br.style.transition=''}
+
+/* bahis masası (dikey): sütunlar: dış bahis | düzine | 3 sayı sütunu */
+(function(){let h=`<div class="cell y" data-k="n0" style="grid-column:3/6;grid-row:1">0</div>`;
+  for(let r=0;r<12;r++)for(let c=0;c<3;c++){const n=r*3+c+1;h+=`<div class="cell ${color(n)}" data-k="n${n}" style="grid-column:${3+c};grid-row:${2+r}">${n}</div>`}
+  ['s1','s2','s3'].forEach((k,c)=>h+=`<div class="cell o" data-k="${k}" style="grid-column:${3+c};grid-row:14">2'ye 1</div>`);
+  [['d1','1-12'],['d2','13-24'],['d3','25-36']].forEach(([k,t],i)=>h+=`<div class="cell o v" data-k="${k}" style="grid-column:2;grid-row:${2+i*4}/span 4">${t}</div>`);
+  [['dusuk','1-18'],['cift','ÇİFT'],['kirmizi','<span class="dm" style="background:var(--rk)"></span>'],['siyah','<span class="dm" style="background:var(--rs)"></span>'],['tek','TEK'],['yuksek','19-36']].forEach(([k,t],i)=>h+=`<div class="cell o${k==='kirmizi'||k==='siyah'?'':' v'}" data-k="${k}" style="grid-column:1;grid-row:${2+i*2}/span 2" aria-label="${k}">${t}</div>`);
+  $('#g-lay').innerHTML=h})();
+
+const app=Oda.start({...M.ayar,title:'Rulet',final:a=>({birim:'fiş'}),icon:IKON.rulet,prefix:'aile-rulet/v1/',tagline:'Sayına, rengine ya da düzinene fiş koy; kurpiyer çarkı çevirsin. Oyun fişiyle oynanır, gerçek para yok. 1–10 kişi.',
+  how:['Oda kur, linki gönder','Fişini masaya koy','Top nerede duracak?'],Engine,
+  playerNote:S=>'Herkes aynı çarka oynar. Tek başına da oynayabilirsin; masayı canlandırmak için bilgisayar ekleyebilirsin.',
+  settingsHTML:`<label class="f">Kaç tur oynansın?</label><div class="seg" id="s-rounds"><button data-v="5">5</button><button data-v="10">10</button><button data-v="20">20</button><button data-v="0">Sınırsız</button></div>
+    <label class="f">Başlangıç fişi</label><div class="seg" id="s-chips"><button data-v="500">500</button><button data-v="1000">1000</button><button data-v="5000">5000</button></div>
+    <details class="rules"><summary><b>Kurallar ve ödemeler</b></summary><p>Fiş değerini seç, masada bir alana dokun. Aynı alana tekrar dokunursan fiş eklenir.<br>
+    Tek sayı 35 katı · Düzine (1-12, 13-24, 25-36) ve sütun (2'ye 1) 2 katı · Kırmızı/siyah, tek/çift, 1-18/19-36 1 katı kazandırır (bahsin de geri gelir). Top 0'a düşerse yalnızca 0'a oynayanlar kazanır.<br>
+    Oyun sonunda en çok fişi olan kazanır. Fişler oyun içindir, gerçek para yoktur.</p></details>`,
+  showSettings(s){document.querySelectorAll('#s-rounds button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.rounds));document.querySelectorAll('#s-chips button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.chips))},
+  render:draw});
+const readSet=()=>({rounds:+($('#s-rounds .on')?.dataset.v??10),chips:+($('#s-chips .on')?.dataset.v??1000)});
+['#s-rounds','#s-chips'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));app.sendSettings(readSet())}));
+$('#b-endnow').addEventListener('click',()=>{if(confirm('Oyun şimdi bitirilsin mi?'))app.act('endnow')});
+
+let sel=10,lastEv=-1,spunFor=-1;
+$('#g-lay').addEventListener('click',e=>{const c=e.target.closest('.cell');const g=app.S&&app.S.g;if(!c||!g)return;if(g.phase!=='bet'){toast('Bahisler kapandı, sonraki turu bekle.');return}
+  const ch=g.chips[app.pid]||0;if(sel>ch){toast(ch<10?'Fişin kalmadı.':`Yeterli fişin yok (${ch}).`);return}SND.tap();app.act('put',{k:c.dataset.k,amt:sel})});
+$('#g-panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f){sel=+b.dataset.f;SND.tap();draw();return}if(b.dataset.a){SND.tap();app.act(b.dataset.a)}});
+const nick=pid=>{const p=app.S.players.find(x=>x.pid===pid);return p?p.nick:'?'};
+function draw(){const S=app.S,g=S&&S.g;if(!g)return;const me=app.pid,my=g.bets[me]||{},myT=Object.values(my).reduce((a,b)=>a+b,0),ch=g.chips[me]??0;
+  $('#g-info').textContent=`${g.round}. tur${g.rounds?' / '+g.rounds:''}`;$('#g-score').textContent=`Fişin: ${ch}`;
+  KUMAR.konus($('#g-say'),g.say);
+  const fresh=g.ev&&g.ev.id!==lastEv;
+  /* çark */
+  if(g.phase==='spin'&&spunFor!==g.ev.id){spunFor=g.ev.id;resetBall();$('#g-big').innerHTML='';const live=g.spinLeft>M.SPIN_MS-1500;requestAnimationFrame(()=>spinTo(g.result,live,g.ev.turn));if(live){$('.ust').scrollIntoView({behavior:'smooth',block:'start'});KUMAR.dagit();SND.swish();let k=0;const tk=setInterval(()=>{if(++k>14)clearInterval(tk);else SND.tap()},380)}}
+  if(g.phase==='show'||g.phase==='end'){if(spunFor!==g.ev.id&&g.result!=null){spunFor=g.ev.id;spinTo(g.result,false)}if(g.result!=null)$('#g-big').innerHTML=`<span style="background:${CC[color(g.result)]}">${g.result}</span>`}
+  if(g.phase==='bet'&&fresh){$('#g-big').innerHTML=''}
+  $('#g-hist').innerHTML=(g.phase==='spin'?g.hist:g.hist).map(n=>`<i style="background:${CC[color(n)]}">${n}</i>`).join('');
+  /* oyuncular */
+  $('#g-pl').innerHTML=g.order.map(p=>{const P=S.players.find(x=>x.pid===p)||{nick:'?'},r=g.res&&g.res[p],st=Object.values(g.bets[p]||{}).reduce((a,b)=>a+b,0);
+    return`<span class="${p===me?'me':''}${g.ready.includes(p)&&g.phase==='bet'?' hz':''}">${p===me?'Sen':(P.bot?'🤖 ':'')+esc(P.nick.replace(/^Bilgisayar\s*/,'')||P.nick)}: ${g.chips[p]}${st&&g.phase!=='show'?` · masada ${st}`:''}${r&&g.phase==='show'?` <b class="${r.net>0?'p':r.net<0?'n':''}">${r.net>0?'+':''}${r.net}</b>`:''}</span>`}).join('');
+  /* masadaki fişler */
+  const all={};for(const p of g.order)for(const[k,v]of Object.entries(g.bets[p]||{}))(all[k]=all[k]||{t:0,m:0}),all[k].t+=v,p===me&&(all[k].m+=v);
+  document.querySelectorAll('#g-lay .cell').forEach(c=>{const k=c.dataset.k,a=all[k];let o=c.querySelector('.on');if(o)o.remove();
+    if(a){const d=document.createElement('span');d.className='on';const v=a.m||a.t,dg=KUMAR.DEG.find(x=>v>=x)||10;d.innerHTML=`<span class="fis f${dg}${a.m?' mine':''}" title="${a.t}"><b>${a.m||a.t}</b></span>`;c.appendChild(d)}
+    const showR=g.phase==='show'&&g.result!=null;c.classList.toggle('won',showR&&wins(k,g.result));c.classList.toggle('dim',showR&&!wins(k,g.result))});
+  /* panel */
+  let h='';
+  if(g.phase==='bet'){if(ch<10&&!myT)h=`<h4>Fişin bitti</h4><p>Bu oyunda masadan kalktın; çarkı izleyebilirsin.</p>`;
+    else{h=`<div class="fisler">${[10,25,50,100,500].map(v=>`<button data-f="${v}" class="${sel===v?'sec':''}" ${v>ch?'disabled':''} aria-label="${v} fiş">${KUMAR.fisHTML(v)}</button>`).join('')}</div>
+      <div class="ozet">Masada: ${myT} fiş · Kalan: ${ch}</div>
+      <div class="acts"><button class="btn ghost sm" data-a="clear" ${myT?'':'disabled'}>Geri al</button><button class="btn ghost sm" data-a="repeat" ${!myT&&g.hasLast[me]?'':'disabled'}>Tekrarla</button><button class="btn sm" data-a="ready" ${myT&&!g.ready.includes(me)?'':'disabled'}>${g.ready.includes(me)?'Hazırsın ✓':'Tamam'}</button></div>`}}
+  else if(g.phase==='spin')h=`<h4>Top dönüyor…</h4><div class="ozet">Masada: ${myT} fiş</div>`;
+  else if(g.phase==='show'){const r=g.res&&g.res[me];h=`<h4>${r?(r.net>0?`Kazandın: +${r.net} fiş 🎉`:r.net<0?`Kaybettin: ${r.net} fiş`:'Ne kazandın ne kaybettin'):'Bu turda bahsin yoktu'}</h4><p class="ek-not">Yeni tur birazdan başlıyor…</p>`}
+  $('#g-panel').innerHTML=h;
+  if(fresh&&g.ev.t==='result'){const r=g.res&&g.res[me];if(r&&r.net>0){SND.win();if(r.won.some(k=>k[0]==='n'))confetti()}else if(r&&r.net<0)SND.bad&&SND.bad();else SND.ok()}
+  if(fresh&&g.ev.t==='bet'&&lastEv>=0)SND.turn();
+  $('#g-timer').style.display=g.phase==='bet'&&g.deadline?'':'none';
+  $('#g-host').style.display=app.isHost()&&!g.done?'flex':'none';
+  if(fresh)lastEv=g.ev.id}
+setInterval(()=>{const g=app.S&&app.S.g;if(!g||!g.deadline||g.phase!=='bet')return;const left=g.deadline-app.hnow(),t=$('#g-timer');t.firstChild.style.width=Math.max(0,Math.min(100,100*left/BET_MS))+'%';t.classList.toggle('low',left<6000)},300);
+</script>
+<script src="../ortak/tamekran.js?v=1"></script>
+</body>
+</html>

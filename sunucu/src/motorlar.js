@@ -8,6 +8,8 @@ import bilgi from '../../bilgi/motor.js';
 import dizme from '../../dizme/motor.js';
 import pisti from '../../pisti/motor.js';
 import sonkart from '../../sonkart/motor.js';
+import blackjack from '../../blackjack/motor.js';
+import rulet from '../../rulet/motor.js';
 import okey from '../../okey/motor.js';
 import okey101 from '../../okey101/motor.js';
 import kelime from '../../kelime/motor.js';
@@ -25,7 +27,7 @@ import zKelimeler from '../../zincir/kelimeler.txt';
 import zBot from '../../zincir/bot.txt';
 
 const KUR = {
-  bq: () => bilgi(ODA), dizme: () => dizme(ODA), pisti: () => pisti(ODA), sonkart: () => sonkart(ODA), okey: () => okey(ODA), okey101: () => okey101(ODA),
+  bq: () => bilgi(ODA), dizme: () => dizme(ODA), pisti: () => pisti(ODA), sonkart: () => sonkart(ODA), blackjack: () => blackjack(ODA), rulet: () => rulet(ODA), okey: () => okey(ODA), okey101: () => okey101(ODA),
   kelime: () => kelime(ODA, { metin: [sozluk, kelimeOrtak] }), zincir: () => zincir(ODA, { metin: [zKelimeler, zBot] }),
   /* kendi oda düzeni olan oyunlar: motor bütün odayı yönetir (oda.js → HamHost) */
   cark: () => ({ Ham: cark(bulmaca.PUZ, bulmaca.PUZ_CATS).Host }), isim: () => { const M = isim(async () => isimSozluk); return { Ham: M.Host } },

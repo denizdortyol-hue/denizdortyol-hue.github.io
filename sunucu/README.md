@@ -1,6 +1,6 @@
 # Aile Oyun Salonu sunucusu
 
-Çok oyunculu oyunlar (Bilgi Yarışması, Okey, 101 Okey, Pişti, Son Kart, Taş Dizme, Türkiye Emlak, Kelime Avı, Kelime Zinciri, Çarkıfelek, İsim Şehir, ÖteKavli Kapışması) bu sunucuda çalışır.
+Çok oyunculu oyunlar (Bilgi Yarışması, Okey, 101 Okey, Pişti, Son Kart, Blackjack, Rulet, Taş Dizme, Türkiye Emlak, Kelime Avı, Kelime Zinciri, Çarkıfelek, İsim Şehir, ÖteKavli Kapışması) bu sunucuda çalışır.
 Her oda bir Cloudflare Durable Object'tir; oyun kuralları sayfaların kullandığı `<oyun>/motor.js` dosyalarının aynısıdır.
 
 - Yükleme: `main`'e her gönderimde GitHub Actions (`.github/workflows/sunucu.yml`) otomatik yükler ve adresi `ortak/sunucu.js`'e yazar.

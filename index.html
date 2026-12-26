@@ -6,7 +6,7 @@
 <meta name="darkreader-lock">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dörtyol Aile Oyun Salonu</title>
-<meta name="description" content="Ailece canlı oynanan oyunlar: İsim Şehir, Çarkıfelek, Bilgi Yarışması, Kelime Avı, Pişti, Son Kart, Okey ve İstanbul 2027. Ücretsiz, üyelik yok, reklam yok.">
+<meta name="description" content="Ailece canlı oynanan oyunlar: İsim Şehir, Çarkıfelek, Bilgi Yarışması, Kelime Avı, Pişti, Son Kart, Blackjack, Rulet, Okey ve İstanbul 2027. Ücretsiz, üyelik yok, reklam yok.">
 <meta name="theme-color" content="#1c4a3e">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dörtyol Aile Oyun Salonu">
@@ -86,6 +86,14 @@ a.game:hover .wheel{transform:rotate(200deg)}
 .sk i{position:absolute;inset:4px;border-radius:7px;display:grid;place-items:center;font:800 38px/1 Fraunces,Georgia,serif;font-style:normal;color:#fffaf2;text-shadow:0 3px 0 rgba(0,0,0,.3);box-shadow:inset 0 0 14px rgba(0,0,0,.25)}
 .sk.a{transform:translate(-52px,8px) rotate(-16deg)}.sk.b{transform:translate(0,-4px) rotate(-2deg)}.sk.c{transform:translate(52px,6px) rotate(13deg)}
 a.game:hover .sk.a{transform:translate(-64px,4px) rotate(-22deg)}a.game:hover .sk.c{transform:translate(64px,2px) rotate(19deg)}
+.s-bj{background:var(--noise),radial-gradient(ellipse at 50% 30%,#2f8a62,#1f6a4a 60%,#134531);background-blend-mode:soft-light,normal}
+.bjc{position:absolute;width:62px;height:88px;border-radius:8px;background:radial-gradient(ellipse at 30% 20%,#fffefa,#f5edde 70%);box-shadow:0 2px 0 #ded3bd,0 10px 18px rgba(0,0,0,.4);font:800 34px Fraunces,Georgia,serif;display:grid;place-items:center;color:#2a2622;transition:transform .3s}
+.bjc.a{transform:translate(-26px,-6px) rotate(-10deg)}.bjc.b{transform:translate(20px,0) rotate(8deg);color:#c0303c}
+a.game:hover .bjc.a{transform:translate(-34px,-10px) rotate(-15deg)}a.game:hover .bjc.b{transform:translate(28px,-4px) rotate(13deg)}
+.bjf{position:absolute;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#f7efe0 0 50%,transparent 51%),repeating-conic-gradient(#c8463d 0 15deg,#fffaf2 15deg 30deg);box-shadow:0 0 0 2px #c8463d,0 4px 8px rgba(0,0,0,.4);transform:translate(66px,40px)}
+.s-rl{background:var(--noise),radial-gradient(ellipse at 50% 40%,#2f8a62,#1f6a4a 60%,#134531);background-blend-mode:soft-light,normal}
+.rlw{width:128px;height:128px;border-radius:50%;background:radial-gradient(circle,#c9a24a 0 10%,#6e4628 11% 52%,transparent 53%),repeating-conic-gradient(#c0272d 0 9.73deg,#1d1b19 9.73deg 19.46deg);box-shadow:0 0 0 8px #5a3b22,0 0 0 10px #3a2414,0 12px 24px rgba(0,0,0,.45);animation:rlr 12s linear infinite}
+a.game:hover .rlw{animation-duration:2.5s}@keyframes rlr{to{transform:rotate(360deg)}}
 .pc{position:absolute;width:76px;height:108px;border-radius:9px;background:radial-gradient(ellipse at 30% 20%,#fffefa,#f5edde 70%);box-shadow:0 1px 0 #fff inset,0 3px 0 #ded3bd,0 12px 20px rgba(0,0,0,.4);color:#2a2622;font:800 18px/1 Outfit,sans-serif;transition:transform .3s}
 .pc::before{content:"";position:absolute;inset:4px;border:1px solid rgba(138,50,66,.15);border-radius:6px}
 .pc i{position:absolute;left:7px;top:6px;font-style:normal;text-align:center}.pc i small{display:block;font-size:15px}
@@ -207,6 +215,16 @@ footer i{font-style:normal;color:#e9cf8f}
       <div class="art s-sk"><div class="sk a"><i style="background:#2f6aa8">7</i></div><div class="sk b"><i style="background:#e0a72e">⇄</i></div><div class="sk c"><i style="background:#c8463d;font-size:30px">+2</i></div></div>
       <div class="body"><h2>Son Kart</h2><p>Renk ya da sayı eşle, +2 ve +4'lerle rakibine kart çektir. Elinde tek kart kalınca "Son kart!" demeyi unutma.</p>
         <div class="tags"><span>2–10 kişi</span><span>Bilgisayar oyuncusu</span><span>Renk kartları</span></div><div class="play">Oyna <span class="arr"></span></div></div>
+    </a>
+    <a class="game" href="blackjack/">
+      <div class="art s-bj"><div class="bjc a">A</div><div class="bjc b">K</div><div class="bjf"></div></div>
+      <div class="body"><h2>Blackjack</h2><p>Kumarhane masasında kurpiyere karşı 21. Kart al, dur, ikiye katla; 21'i geçmeden kurpiyeri yen. Oyun fişiyle, gerçek para yok.</p>
+        <div class="tags"><span>1–7 kişi</span><span>Kurpiyer</span><span>Oyun fişi</span></div><div class="play">Oyna <span class="arr"></span></div></div>
+    </a>
+    <a class="game" href="rulet/">
+      <div class="art s-rl"><div class="rlw"></div></div>
+      <div class="body"><h2>Rulet</h2><p>Sayına, rengine ya da düzinene fiş koy; kurpiyer çarkı çevirsin, top nerede duracak? Oyun fişiyle, gerçek para yok.</p>
+        <div class="tags"><span>1–10 kişi</span><span>Kurpiyer</span><span>Oyun fişi</span></div><div class="play">Oyna <span class="arr"></span></div></div>
     </a>
     <a class="game" href="okey/">
       <div class="art s-okey"><div class="rack"><div class="tl"><span style="color:#b5373a">7</span><span style="color:#b5373a">8</span><span style="color:#b5373a">9</span><span class="st" id="star"></span></div><div class="wd"></div></div></div>
