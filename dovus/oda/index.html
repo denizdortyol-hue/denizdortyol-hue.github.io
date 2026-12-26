@@ -6,12 +6,12 @@
 <meta name="darkreader-lock">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ÖteKavli Kapışması · Online oda</title>
-<meta name="description" content="Davet linkiyle odaya gel, 1'e 1, 2'ye 2 ya da 4 kişi herkes tek dövüşelim!">
+<meta name="description" content="Davet linkiyle odaya gel, 1'e 1, 2'ye 2, 3'e 3 ya da 6 kişi herkes tek dövüşelim!">
 <meta name="theme-color" content="#1c4a3e">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dörtyol Aile Oyun Salonu">
 <meta property="og:title" content="ÖteKavli Kapışması · Odaya gel, kapışalım!">
-<meta property="og:description" content="1'e 1, 2'ye 2 ya da 4 kişi herkes tek. Fındık saldırısı, horlama saldırısı, ergen saldırısı…">
+<meta property="og:description" content="1'e 1, 2'ye 2, 3'e 3 ya da 6 kişi herkes tek. Fındık saldırısı, horlama saldırısı, ergen saldırısı…">
 <meta property="og:image" content="https://denizdortyol-hue.github.io/img/og-dovus.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -92,10 +92,10 @@ body.land .joy{width:130px;height:130px}body.land #pad .acts{width:190px;height:
   </div>
 </section>
 <script>window.SESDIR='../ses/'</script>
-<script src="../oyun.js?v=5"></script>
+<script src="../oyun.js?v=6"></script>
 <script src="../../ortak/ikon.js?v=1"></script>
 <script src="../../ortak/sohbet.js?v=2"></script>
-<script src="../motor.js?v=1"></script>
+<script src="../motor.js?v=2"></script>
 <script src="../../ortak/sunucu.js?v=1"></script>
 <script src="../../ortak/ekran.js?v=1"></script>
 <script src="../../ortak/oda.js?v=14"></script>
@@ -103,10 +103,10 @@ body.land .joy{width:130px;height:130px}body.land #pad .acts{width:190px;height:
 'use strict';
 const{Engine,ayar,MODES,siralama}=MOTOR.dovus(Oda,{CH,IDS});
 const sunucuda=()=>app.mode()==='ws';
-const app=Oda.start({...ayar,title:'ÖteKavli Kapışması',final:a=>finalInfo(a),icon:'<span style="font-size:88px;line-height:1">🥊</span>',prefix:'aile-dovus/v1/',tagline:"Davet linkini gönder, odaya gelen herkesle kapış! 1'e 1, 2'ye 2 ya da 4 kişi herkes tek.",
+const app=Oda.start({...ayar,title:'ÖteKavli Kapışması',final:a=>finalInfo(a),icon:'<span style="font-size:88px;line-height:1">🥊</span>',prefix:'aile-dovus/v1/',tagline:"Davet linkini gönder, odaya gelen herkesle kapış! 1'e 1, 2'ye 2, 3'e 3 ya da 4–6 kişi herkes tek.",
   how:['Oda kur, linki aileye gönder','Herkes dövüşçüsünü seçsin','Oda sahibi dövüşü başlatsın'],Engine,
-  playerNote:S=>{const m=S.settings.mode||'1v1';const n=S.players.length;if(m==='1v1')return n===2?'İki dövüşçü hazır.':n<2?'Bir kişi daha gelmeli (ya da bilgisayar ekle).':"1'e 1 için fazla kişi var, 2'ye 2 ya da 4 kişiyi seç.";return n<4?`Eksik yerlere bilgisayar girecek (${4-n} bilgisayar).`:'Dört dövüşçü hazır.'},
-  settingsHTML:`<label class="f">Dövüş türü</label><div class="seg" id="s-mode"><button data-v="1v1">1'e 1</button><button data-v="2v2">2'ye 2</button><button data-v="ffa">4 kişi tek</button></div>`,
+  playerNote:S=>{const m=S.settings.mode||'1v1';const n=S.players.length;if(m==='1v1')return n===2?'İki dövüşçü hazır.':n<2?'Bir kişi daha gelmeli (ya da bilgisayar ekle).':"1'e 1 için fazla kişi var, başka bir dövüş türü seç.";const h=m==='3v3'||m==='ffa6'?6:4;if(n>h)return`Bu tür en fazla ${h} kişilik; 3'e 3 ya da 6 kişi tek'i seç.`;return n<h?`Eksik yerlere bilgisayar girecek (${h-n} bilgisayar).`:`${h===6?'Altı':'Dört'} dövüşçü hazır.`},
+  settingsHTML:`<label class="f">Dövüş türü</label><div class="seg" id="s-mode"><button data-v="1v1">1'e 1</button><button data-v="2v2">2'ye 2</button><button data-v="ffa">4 kişi tek</button><button data-v="3v3">3'e 3</button><button data-v="ffa6">6 kişi tek</button></div>`,
   showSettings(s){document.querySelectorAll('#s-mode button').forEach(b=>b.classList.toggle('on',b.dataset.v===(s.mode||'1v1')))},
   lobbyExtraHTML:`<div class="card" id="l-pick"><h3 class="h">Dövüşçünü seç</h3><div class="chg" id="chg"></div><div class="pickinfo" id="pickinfo"></div></div>`,
   renderLobby:renderLobbyX,render:draw,onFast,handoff:'lobby',onHostChange(){if(document.body.classList.contains('fight'))leaveFight()}});

@@ -76,6 +76,7 @@ p.s{margin:0 0 14px;font-weight:600;opacity:.92;font-size:clamp(13px,1.9vw,17px)
 .seg{display:inline-flex;border:3px solid #2a1d16;border-radius:14px;overflow:hidden;margin:4px}
 .seg button{border:0;background:#fff3dc;color:#2a1d16;font:700 15px Fredoka;padding:8px 14px;cursor:pointer}
 .seg button.on{background:#ffcf3a}
+#fmt{flex-wrap:wrap;justify-content:center;max-width:min(96vw,560px)}#fmt button{flex:1 1 auto}
 .tmap{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:2px 0 12px;max-width:640px}
 .tm{position:relative;width:58px;height:62px;border:3px solid #2a1d16;border-radius:14px;overflow:hidden;background:#f6e6c8}.tm canvas{width:100%;height:100%;display:block}
 .tm.ok canvas{filter:grayscale(1) brightness(.7)}.tm.ok:after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font:700 34px Fredoka;color:#8be05a;-webkit-text-stroke:2px #2a1d16;paint-order:stroke fill}
@@ -104,7 +105,7 @@ p.s{margin:0 0 14px;font-weight:600;opacity:.92;font-size:clamp(13px,1.9vw,17px)
       <h2 id="sel-t">Dövüşçünü seç</h2>
       <div class="grid" id="grid"></div>
       <div class="info" id="sel-info">&nbsp;</div>
-      <div class="row" id="sel-fmt"><span class="seg" id="fmt"><button data-v="1v1" class="on">1'e 1</button><button data-v="2v2">2'ye 2</button><button data-v="ffa">4 kişi, herkes tek</button></span></div>
+      <div class="row" id="sel-fmt"><span class="seg" id="fmt"><button data-v="1v1" class="on">1'e 1</button><button data-v="2v2">2'ye 2</button><button data-v="ffa">4 kişi, herkes tek</button><button data-v="3v3">3'e 3</button><button data-v="ffa6">6 kişi, herkes tek</button></span></div>
       <div class="row" id="sel-diff"><span class="seg" id="diff"><button data-v="0">Kolay</button><button data-v="1" class="on">Orta</button><button data-v="2">Zor</button></span></div>
       <div class="row"><button class="btn g" id="sel-back">◀ Geri</button><button class="btn" id="sel-go" disabled>Devam ▶</button></div>
     </div>
@@ -136,7 +137,7 @@ p.s{margin:0 0 14px;font-weight:600;opacity:.92;font-size:clamp(13px,1.9vw,17px)
     </div>
 </div>
 </div>
-<script src="oyun.js?v=5"></script>
+<script src="oyun.js?v=6"></script>
 <script src="../ortak/salon.js?v=1"></script>
 <script>
 'use strict';
@@ -145,8 +146,8 @@ if(isTouch){$('#keyhelp').style.display='none';$('#m-2p').style.display='none'}
 const state={mode:'1p',fmt:'1v1',p1:null,p2:null,diff:1,picking:0};
 function startFight(){const two=state.mode==='2p';let slots;
   if(state.fmt==='1v1'||two)slots=[{id:state.p1,team:0,ctl:'p0',label:CH[state.p1].name},{id:state.p2,team:1,ctl:two?'p1':'ai',label:CH[state.p2].name}];
-  else{const pool=IDS.filter(i=>i!==state.p1).sort(()=>Math.random()-0.5);const ids=[state.p1,...pool.slice(0,3)];
-    slots=ids.map((id,i)=>({id,team:state.fmt==='2v2'?(i<2?0:1):i,ctl:i===0?'p0':'ai',label:CH[id].name}))}
+  else{const pool=IDS.filter(i=>i!==state.p1).sort(()=>Math.random()-0.5);const n=state.fmt==='3v3'||state.fmt==='ffa6'?6:4,ids=[state.p1,...pool.slice(0,n-1)];
+    slots=ids.map((id,i)=>({id,team:state.fmt==='2v2'?(i<2?0:1):state.fmt==='3v3'?(i<3?0:1):i,ctl:i===0?'p0':'ai',label:CH[id].name}))}
   newMatch(slots,{mode:two?'1v1':state.fmt,diff:state.diff,me:0,onEnd:endMatchUI});game.twoP=two;show(null);$('#b-pause').style.display='grid';updPad()}
 /* turnuva: diğer bütün dövüşçüler sırayla, giderek zorlaşarak. 3 hak. Yarıda bırakılırsa kaldığı yerden sürer. */
 let tour=null;const T_KEY='dv_tur';
@@ -164,7 +165,7 @@ function tourEnd(team){const g=game,win=g.f[0].team===team,rv=CH[tour.r[tour.i]]
   setTimeout(()=>{if(game!==g||state.mode!=='tour')return;$('#b-pause').style.display='none';tourShow(win?`${rv.name} yenildi!`:`${rv.name} bu maçı aldı.`)},1600)}
 function endMatchUI(team){const g=game;const meWon=g.f[0].team===team;const W_=g.f.find(f=>f.team===team);
   $('#end-t').textContent=g.twoP?`${W_.label} kazandı!`:meWon?'Kazandın!':'Kaybettin!';
-  const who=g.mode==='2v2'?teamName(team):W_.label;
+  const who=TAKIM(g.mode)?teamName(team):W_.label;
   $('#end-s').innerHTML=`<b>${W_.C.name}:</b> “${W_.C.quote}” <br>ÖteKavli bu sefer ${who}'${ek(who)}!`;
   setTimeout(()=>{show('s-end');$('#b-pause').style.display='none'},1200)}
 function ek(n){const v=n.toLocaleLowerCase('tr').match(/[aeıioöuü](?=[^aeıioöuü]*$)/);const last=n.slice(-1).toLocaleLowerCase('tr');const vow='aeıioöuü'.includes(last);const m={a:'ın',ı:'ın',e:'in',i:'in',o:'un',u:'un',ö:'ün',ü:'ün'};const s=v?m[v[0]]:'in';return(vow?'n':'')+s}
@@ -188,7 +189,7 @@ function updSel(){const p=state.picking;const tr=state.mode==='tour';const two=s
   const showGrid=!(solo&&state.fmt!=='1v1');$('#grid').style.display=showGrid?'':'none';
   document.querySelectorAll('.ch').forEach(b=>{b.classList.toggle('sel',b.dataset.id===state.p1);b.classList.toggle('p2',b.dataset.id===state.p2)});
   const cur=p===0?state.p1:state.p2;
-  if(solo&&state.fmt!=='1v1')$('#sel-info').innerHTML=state.fmt==='2v2'?'Sen ve bir bilgisayar arkadaşın, iki bilgisayara karşı. Takım arkadaşlarının adı aynı renkte.':'Dört kişi, herkes tek başına. Son ayakta kalan raundu alır.';
+  if(solo&&state.fmt!=='1v1')$('#sel-info').innerHTML={'2v2':'Sen ve bir bilgisayar arkadaşın, iki bilgisayara karşı. Takım arkadaşlarının adı aynı renkte.','3v3':'Sen ve iki bilgisayar arkadaşın, üç bilgisayara karşı. Takım arkadaşlarının adı aynı renkte.','ffa':'Dört kişi, herkes tek başına. Son ayakta kalan raundu alır.','ffa6':'Altı kişi, herkes tek başına. Son ayakta kalan raundu alır.'}[state.fmt];
   else $('#sel-info').innerHTML=cur?`<b>${CH[cur].name}</b> · Özel saldırı: <i>${CH[cur].sp.name.replace(/!+$/,'')}</i> — ${CH[cur].sp.desc}`:(solo?'Rakibini seç ya da 🎲 rastgele':'Bir karaktere dokun');
   const ready=p===0?!!state.p1:(solo&&state.fmt!=='1v1')?true:!!state.p2;$('#sel-go').disabled=!ready;$('#sel-go').textContent=tr?'Turnuvaya başla 🏆':p===0?'Devam ▶':'Kapış! ⚔️';if(tr)$('#sel-t').textContent='Turnuvada kiminle dövüşeceksin?';
   if(solo&&state.fmt==='1v1'&&!$('#rnd')){const b=document.createElement('button');b.className='ch rnd';b.id='rnd';b.innerHTML='🎲<b>Rastgele</b>';b.onclick=()=>{const opts=IDS.filter(i=>i!==state.p1);pick(opts[Math.floor(Math.random()*opts.length)])};$('#grid').appendChild(b)}

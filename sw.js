@@ -1,7 +1,7 @@
 /* Aile Oyun Salonu · çevrimdışı destek
    Önce hep internetteki güncel dosya denenir; ulaşılamazsa son kaydedilen kopya açılır. Böylece güncellemeler gecikmez. */
 const CACHE='salon-v1';
-const CORE=['/','/manifest.webmanifest','/ortak/salon.js','/ortak/ikon.js','/ortak/mqtt.min.js','/dovus/','/dovus/oyun.js?v=4'];
+const CORE=['/','/manifest.webmanifest','/ortak/salon.js','/ortak/ikon.js','/ortak/mqtt.min.js','/dovus/','/dovus/oyun.js?v=6'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('salon-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);

@@ -11,8 +11,8 @@ class Engine{
   save(){return{picks:this.picks,match:this.match,done:this.done,result:this.result}}
   start(pids,s){this.dur();const mode=s.mode||'1v1';const P=pids.map(id=>this.api.P(id)).filter(Boolean);
     let list=P.map(p=>({pid:p.pid,label:p.nick,bot:!!p.bot,id:(this.picks[p.pid]&&CH[this.picks[p.pid]])?this.picks[p.pid]:rndChar()}));
-    if(mode!=='1v1'){let n=1;while(list.length<4)list.push({pid:'cpu'+(n),label:'Bilgisayar '+(n++),bot:true,id:rndChar()})}
-    if(mode==='2v2'){const hum=list.filter(x=>!x.bot),bots=list.filter(x=>x.bot);const A=[],B=[];hum.forEach((h,i)=>(i%2?B:A).push(h));bots.forEach(b=>(A.length<=B.length?A:B).push(b));
+    const hedef=mode==='3v3'||mode==='ffa6'?6:4;if(mode!=='1v1'){let n=1;while(list.length<hedef)list.push({pid:'cpu'+(n),label:'Bilgisayar '+(n++),bot:true,id:rndChar()})}
+    if(mode==='2v2'||mode==='3v3'){const hum=list.filter(x=>!x.bot),bots=list.filter(x=>x.bot);const A=[],B=[];hum.forEach((h,i)=>(i%2?B:A).push(h));bots.forEach(b=>(A.length<=B.length?A:B).push(b));
       A.forEach(x=>x.team=0);B.forEach(x=>x.team=1);list=[...A,...B]}
     else list.forEach((x,i)=>x.team=i);
     this.match={id:Date.now().toString(36),mode,slots:list};this.done=false;this.result=null;
@@ -44,9 +44,9 @@ class Engine{
   leave(){}
 }
 const siralama=(M,team)=>M.slots.filter(s=>!String(s.pid).startsWith('cpu')).map(s=>({pid:s.pid,nick:s.label,bot:s.bot,score:s.team===team?1:0})).sort((a,b)=>b.score-a.score);
-const MODES={'1v1':"1'e 1",'2v2':"2'ye 2",'ffa':'4 kişi, herkes tek'};
-const ayar={key:'dovus',sunucu:true,maxPlayers:4,minPlayers:1,bots:true,noLateJoin:true,defaults:{mode:'1v1'},
-  canStart:S=>{const n=S.players.length;const m=S.settings.mode||'1v1';if(m==='1v1'&&n!==2)return n<2?"1'e 1 için bir kişi daha gelmeli ya da bilgisayar ekle.":"1'e 1 için odada tam 2 kişi olmalı. 2'ye 2 ya da 4 kişi seç.";return null},
+const MODES={'1v1':"1'e 1",'2v2':"2'ye 2",'ffa':'4 kişi, herkes tek','3v3':"3'e 3",'ffa6':'6 kişi, herkes tek'};
+const ayar={key:'dovus',sunucu:true,maxPlayers:6,minPlayers:1,bots:true,noLateJoin:true,defaults:{mode:'1v1'},
+  canStart:S=>{const n=S.players.length;const m=S.settings.mode||'1v1';if(m==='1v1'&&n!==2)return n<2?"1'e 1 için bir kişi daha gelmeli ya da bilgisayar ekle.":"1'e 1 için odada tam 2 kişi olmalı. Başka bir dövüş türü seç.";if((m==='2v2'||m==='ffa')&&n>4)return`Odada ${n} kişi var; bu tür en fazla 4 kişilik. 3'e 3 ya da 6 kişi tek'i seç.`;return null},
   sanitize(s,o){const r={...o};if(MODES[s.mode])r.mode=s.mode;return r}};
 return{Engine,ayar,MODES,siralama};
 }
