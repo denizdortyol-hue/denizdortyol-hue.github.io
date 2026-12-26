@@ -92,10 +92,10 @@ body.land .joy{width:130px;height:130px}body.land #pad .acts{width:190px;height:
   </div>
 </section>
 <script>window.SESDIR='../ses/'</script>
-<script src="../oyun.js?v=6"></script>
+<script src="../oyun.js?v=7"></script>
 <script src="../../ortak/ikon.js?v=1"></script>
 <script src="../../ortak/sohbet.js?v=2"></script>
-<script src="../motor.js?v=2"></script>
+<script src="../motor.js?v=3"></script>
 <script src="../../ortak/sunucu.js?v=1"></script>
 <script src="../../ortak/ekran.js?v=1"></script>
 <script src="../../ortak/oda.js?v=14"></script>
@@ -133,7 +133,7 @@ function draw(api){const S=api.S,g=S.g;if(S.phase!=='game'||!g||!g.match){leaveF
     else makeView(M.slots.map(s=>({id:s.id,team:s.team,label:s.label})),M.mode,mySlot);if(game.view&&sunucuda())game.k=24}
   if(g.done&&g.result)showRes(S,M,g.result)}
 function hostEnd(M,team){const rank=siralama(M,team);
-  setTimeout(()=>app.act('done',{id:M.id,champ:team,rank}),1500)}
+  setTimeout(()=>app.act('done',{id:M.id,champ:team,rank}),9800)}
 function showRes(S,M,R){if(game)game.over=true}
 /* dövüş sonu: ortak kutlama ekranı */
 function finalInfo(api){const g=api.S.g;if(!g||!g.match||!g.result)return{};const M=g.match,champ=g.result.champ,winners=M.slots.filter(s=>s.team===champ);if(!winners.length)return{};

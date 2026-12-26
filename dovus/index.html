@@ -137,7 +137,7 @@ p.s{margin:0 0 14px;font-weight:600;opacity:.92;font-size:clamp(13px,1.9vw,17px)
     </div>
 </div>
 </div>
-<script src="oyun.js?v=6"></script>
+<script src="oyun.js?v=7"></script>
 <script src="../ortak/salon.js?v=1"></script>
 <script>
 'use strict';
@@ -162,12 +162,13 @@ function tourShow(msg){const t=tour,won=t.i>=t.r.length,out=t.can<=0;
   $('#t-go').style.display=won||out?'none':'';$('#t-new').style.display=won||out||t.i>0?'':'none';show('s-tour');if(won||out){try{localStorage.removeItem(T_KEY)}catch(e){}}}
 function tourFight(){const t=tour,id=t.r[t.i];newMatch([{id:t.me,team:0,ctl:'p0',label:CH[t.me].name},{id,team:1,ctl:'ai',label:CH[id].name}],{mode:'1v1',diff:tDiff(t.i),me:0,onEnd:tourEnd});game.twoP=false;show(null);$('#b-pause').style.display='grid';updPad()}
 function tourEnd(team){const g=game,win=g.f[0].team===team,rv=CH[tour.r[tour.i]];if(win)tour.i++;else tour.can--;if(tour.i<tour.r.length&&tour.can>0)tSave();
-  setTimeout(()=>{if(game!==g||state.mode!=='tour')return;$('#b-pause').style.display='none';tourShow(win?`${rv.name} yenildi!`:`${rv.name} bu maçı aldı.`)},1600)}
+  const son=win&&tour.i>=tour.r.length;if(!son)g.overAt=null;
+  setTimeout(()=>{if(game!==g||state.mode!=='tour')return;$('#b-pause').style.display='none';tourShow(win?`${rv.name} yenildi!`:`${rv.name} bu maçı aldı.`)},son?9500:1600)}
 function endMatchUI(team){const g=game;const meWon=g.f[0].team===team;const W_=g.f.find(f=>f.team===team);
   $('#end-t').textContent=g.twoP?`${W_.label} kazandı!`:meWon?'Kazandın!':'Kaybettin!';
   const who=TAKIM(g.mode)?teamName(team):W_.label;
   $('#end-s').innerHTML=`<b>${W_.C.name}:</b> “${W_.C.quote}” <br>ÖteKavli bu sefer ${who}'${ek(who)}!`;
-  setTimeout(()=>{show('s-end');$('#b-pause').style.display='none'},1200)}
+  setTimeout(()=>{if(game!==g)return;show('s-end');$('#b-pause').style.display='none'},9500)}
 function ek(n){const v=n.toLocaleLowerCase('tr').match(/[aeıioöuü](?=[^aeıioöuü]*$)/);const last=n.slice(-1).toLocaleLowerCase('tr');const vow='aeıioöuü'.includes(last);const m={a:'ın',ı:'ın',e:'in',i:'in',o:'un',u:'un',ö:'ün',ü:'ün'};const s=v?m[v[0]]:'in';return(vow?'n':'')+s}
 /* ekranlar */
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));const inFight=!id;$('#pad').classList.toggle('on',inFight&&isTouch);fit()}

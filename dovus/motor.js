@@ -25,10 +25,10 @@ class Engine{
       if(!this.api.cevrimici()){son=n;return}
       art=Math.min(.2,art+(n-son)/1000);son=n;
       try{while(art>=ADIM){art-=ADIM;sim.update(ADIM)}this.api.hizli({id:M.id,s:sim.snapshot()})}catch(e){console.error('dövüş',e&&e.stack||e)}
-      if(sim.game.over){if(!dur)dur=n;else if(n-dur>3500)this.dur()}},33)}
+      if(sim.game.over){if(!dur)dur=n;else if(n-dur>11000)this.dur()}},33)}
   dur(){clearInterval(this.saat);this.saat=null;this.sim=null}
   bitti(M,team){setTimeout(()=>{if(this.match!==M||this.done)return;this.done=true;this.result={champ:team};
-    this.api.end(siralama(M,team))},1500)}
+    this.api.end(siralama(M,team))},9800)}
   tus(pid,d){const g=this.sim&&this.sim.game;if(!g||!d||!d.h)return;const c=d.c||{},R=g.remote[pid];if(!R){g.remote[pid]={h:d.h,c,at:Date.now(),seen:{}};return}
     /* sayfa yenilenince sayaçlar sıfırdan başlar */
     for(const k in R.seen)if((c[k]||0)<R.seen[k])R.seen[k]=c[k]||0;R.h=d.h;R.c=c;R.at=Date.now()}

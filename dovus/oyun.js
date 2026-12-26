@@ -388,9 +388,72 @@ function update(dt){const g=game;if(!g||g.paused)return;
   g.f.forEach((f,i)=>updFighter(f,inps[i],dt));separate();updFx(dt);
   if(g.phase==='ko'){if(g.pt>1.4&&!g.drawRound)for(const f of g.f){if(f.alive&&f.team===g.roundWinner&&f.st!=='win'){f.set('win');f.face='happy'}}
     if(g.pt>3.2){const champ=g.teams.find(t=>g.wins[t]>=2);if(champ!=null)endMatch(champ);else{g.round++;startRound()}}}}
-function endMatch(team){const g=game;if(g.over)return;g.over=true;g.running=false;g.champ=team;
+function endMatch(team){const g=game;if(g.over)return;g.over=true;g.running=false;g.champ=team;g.overAt=performance.now();
   const W_=g.f.find(f=>f.team===team);sndLater(300,'voice',VHAS.has(W_.id+'_q')?W_.id+'_q':'win');if(VHAS.has(W_.id+'_q'))sndLater(2100,'voice','win');
   if(g.net)g.evq.push(['end',team]);if(g.onEnd)g.onEnd(team)}
+
+
+/* ---------------- maç sonu: dede ve babaanne gelip ÖteKavli'nin tapusunu kazanana verir ---------------- */
+const BUYUKLER={
+  dede:{name:'Dede',col:'#c9a26a',h:1.0,look:{skin:'#e6bc96',hair:'halfbald',hairCol:'#ecebe6',moustache:'#f2f0ea',glasses:true,shirt:'#e9e3d2',jacket:'#6a5a48',pants:'#55565e',shoes:'#3a2a20'}},
+  babaanne:{name:'Babaanne',col:'#c27ae0',h:0.9,look:{skin:'#f0caa6',scarf:'#f4f1ea',scarf2:'#8a3242',glasses:true,shirt:'#7a5a8a',dress:'#4a3d5c',apron:'#e9dfc8',pants:'#f0caa6',shoes:'#3a2a20',build:'stout'}}};
+const TAPU_SURE=9.2;
+const eas=x=>x<0?0:x>1?1:1-Math.pow(1-x,2.2);
+function balon(c,x,y,txt){c.save();c.font='700 17px Fredoka,Outfit';const w=c.measureText(txt).width+24;const bx=Math.max(8,Math.min(W-w-8,x-w/2));
+  c.fillStyle='#fffaf0';c.strokeStyle=INK;c.lineWidth=3;rrect(c,bx,y-42,w,34,14);c.fill();c.stroke();
+  c.beginPath();c.moveTo(x-8,y-9);c.lineTo(x,y+4);c.lineTo(x+6,y-9);c.closePath();c.fill();c.stroke();c.fillStyle='#fffaf0';c.fillRect(x-7,y-12,12,5);
+  c.fillStyle=INK;c.textAlign='left';c.fillText(txt,bx+12,y-19);c.restore()}
+function rulo(c,x,y,a,s=1){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);c.strokeStyle=INK;c.lineWidth=2.5;
+  c.fillStyle='#f3e2b8';rrect(c,-24,-8,48,16,7);c.fill();c.stroke();c.fillStyle='#e0c48a';c.beginPath();c.ellipse(-24,0,4,8,0,0,7);c.fill();c.stroke();c.beginPath();c.ellipse(24,0,4,8,0,0,7);c.fill();c.stroke();
+  c.fillStyle='#b5373a';c.fillRect(-3,-8.5,6,17);c.beginPath();c.arc(0,9,4.5,0,7);c.fill();c.stroke();c.restore()}
+function drawTapu(c,g,e){if(e>TAPU_SURE+4)return;
+  const kaz=g.f.filter(f=>f.team===g.champ),K=kaz.find(f=>f.alive)||kaz[0];if(!K)return;
+  const takim=kaz.length>1,ad=kaz.map(f=>f.label).join(' & ');
+  const sagdan=K.x<W/2,yon=sagdan?-1:1,kx=K.x;
+  const hedefD=Math.max(60,Math.min(W-60,kx-yon*100)),hedefB=Math.max(60,Math.min(W-60,kx-yon*178));
+  const bas=sagdan?W+90:-90,yur=3.4;
+  const pD=eas((e-1.6)/yur),pB=eas((e-1.9)/yur);
+  const xD=bas+(hedefD-bas)*pD,xB=bas+(hedefB-bas)*pB;
+  if(e>=1.6&&!g._tapuSes){g._tapuSes=1;try{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.18,'triangle',0.09),i*170))}catch(_){}}
+  const yurD=pD>0&&pD<1,yurB=pB>0&&pB<1,T=e;
+  /* babaanne: bastonuyla */
+  const poseB=yurB?Object.assign(POSES.walk(T*0.55),{lean:0.24}):Object.assign(POSES.idle(T*0.6),{lean:0.18,fa:[0.55,1.3]});
+  if(yurB)poseB.fa=[0.55,1.3];
+  c.fillStyle='rgba(40,25,10,.3)';c.beginPath();c.ellipse(xB,GROUND+6,30,8,0,0,7);c.ellipse(xD,GROUND+6,32,8,0,0,7);c.fill();
+  const hb=drawFighter(c,BUYUKLER.babaanne,xB,GROUND,yon,poseB,e>5?'happy':'normal',T,{});
+  c.save();c.strokeStyle='#6b4423';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(hb.hx,hb.hy-6);c.lineTo(hb.hx+yon*8,GROUND);c.stroke();
+  c.beginPath();c.arc(hb.hx-yon*5,hb.hy-6,6,Math.PI,0,yon<0);c.stroke();c.restore();
+  /* dede: elinde tapu rulosu */
+  const ver=e>5.6&&e<6.6,verildi=e>=6.3;
+  const poseD=yurD?Object.assign(POSES.walk(T*0.5),{lean:0.2}):Object.assign(POSES.idle(T*0.6),{lean:0.14});
+  poseD.fa=ver?[1.55,1.6]:[0.7,1.9];
+  const hd=drawFighter(c,BUYUKLER.dede,xD,GROUND,yon,poseD,e>5?'happy':'normal',T,{});
+  if(!verildi)rulo(c,hd.hx+yon*6,hd.hy-4,yon*0.3,0.9);
+  else{const K2=K;const hx=K2.x+yon*6,hy=K2.y-235*K2.C.h-Math.abs(Math.sin(T*8))*5;rulo(c,hx,hy,Math.sin(T*6)*0.15,1.1)}
+  /* konuşmalar */
+  if(e>4.3&&e<5.5)balon(c,hb.headX,hb.headY-34,takim?'Maşallah çocuklarım!':'Maşallah evladım!');
+  if(e>5.6&&e<7.4)balon(c,hd.headX,hd.headY-34,takim?'ÖteKavli artık sizin!':'ÖteKavli artık senin!');
+}
+function drawTapuKart(c,g,e){if(e>TAPU_SURE+4||e<6.7)return;const kaz=g.f.filter(f=>f.team===g.champ);if(!kaz.length)return;const takim=kaz.length>1,ad=kaz.map(f=>f.label).join(' & ');
+  /* tapu senedi */
+  {const p=eas((e-6.7)/0.6),cx=W/2,cy=258,w=430,h=220;c.save();c.translate(cx,cy);c.scale(0.4+0.6*p,0.4+0.6*p);c.rotate((1-p)*-0.3);c.globalAlpha=Math.min(1,p*1.6);
+    c.fillStyle='rgba(0,0,0,.25)';rrect(c,-w/2+6,-h/2+8,w,h,16);c.fill();
+    const gr=c.createLinearGradient(0,-h/2,0,h/2);gr.addColorStop(0,'#fbf0d2');gr.addColorStop(1,'#ecd9a8');c.fillStyle=gr;c.strokeStyle=INK;c.lineWidth=4;rrect(c,-w/2,-h/2,w,h,16);c.fill();c.stroke();
+    c.strokeStyle='#b08a3e';c.lineWidth=2;rrect(c,-w/2+12,-h/2+12,w-24,h-24,10);c.stroke();
+    c.textAlign='center';c.fillStyle='#8a3242';c.font='700 34px Fredoka,Outfit';c.fillText('TAPU SENEDİ',0,-h/2+52);
+    c.fillStyle=INK;c.font='700 19px Fredoka,Outfit';c.fillText('ÖteKavli Fındık Bahçesi',0,-h/2+88);
+    c.font='600 15px Fredoka,Outfit';c.fillStyle='#5a4630';c.fillText(takim?'Malikleri:':'Maliki:',0,-h/2+120);
+    let fs=28;c.font=`700 ${fs}px Fredoka,Outfit`;while(c.measureText(ad).width>w-60&&fs>14){fs-=2;c.font=`700 ${fs}px Fredoka,Outfit`}c.fillStyle='#1f5446';c.fillText(ad,0,-h/2+154);
+    c.font='600 13px Fredoka,Outfit';c.fillStyle='#5a4630';c.fillText('Veren: Dede ve Babaanne',-w/4+10,h/2-26);
+    if(e>=7.4){const q=eas((e-7.4)/0.25);c.save();c.translate(w/2-62,h/2-44);c.rotate(-0.25);c.scale(2.2-1.2*q,2.2-1.2*q);c.globalAlpha=Math.min(1,q*1.5)*0.9;
+      c.strokeStyle='#c0272d';c.lineWidth=4;c.beginPath();c.arc(0,0,46,0,7);c.stroke();c.lineWidth=2;c.beginPath();c.arc(0,0,39,0,7);c.stroke();
+      c.fillStyle='#c0272d';c.font='700 13px Fredoka,Outfit';c.fillText('ONAYLANDI',0,5);c.font='700 9px Fredoka,Outfit';c.fillText('★ ÖTEKAVLİ ★',0,-14);c.fillText('TAPU',0,22);c.restore();
+      if(!g._muhur){g._muhur=1;try{noise(0.12,0.4,500,0.9);setTimeout(()=>tone(880,0.4,'triangle',0.1),120)}catch(_){}}}
+    c.restore();
+    /* fındık ve konfeti yağmuru */
+    const t=e-6.7;c.save();for(let i=0;i<46;i++){const sx=((i*137.5)%W),sp=170+(i*53)%160,y=-30+t*sp-((i*71)%300);if(y<-20||y>GROUND)continue;const x=sx+Math.sin(t*2+i)*24;
+      if(i%3===0){c.fillStyle='#9a6234';c.strokeStyle=INK;c.lineWidth=1.5;c.beginPath();c.ellipse(x,y,7,8,t*3+i,0,7);c.fill();c.stroke();c.fillStyle='#c48a52';c.beginPath();c.ellipse(x,y-5,6,3,t*3+i,0,7);c.fill()}
+      else{c.fillStyle=TEAMCOL[i%TEAMCOL.length];c.save();c.translate(x,y);c.rotate(t*4+i);c.fillRect(-5,-3,10,6);c.restore()}}c.restore()}}
 
 /* çizim döngüsü */
 function render(){const g=game;ctx.save();if(g&&g.shake>0)ctx.translate((Math.random()-0.5)*g.shake,(Math.random()-0.5)*g.shake);ctx.drawImage(bg,0,0);
@@ -407,9 +470,10 @@ function render(){const g=game;ctx.save();if(g&&g.shake>0)ctx.translate((Math.ra
     if(f.st==='stun'){ctx.save();ctx.fillStyle='#ffe066';ctx.strokeStyle=INK;ctx.lineWidth=2;for(let i=0;i<3;i++){const a=f.T*5+i*2.1;const x=f.x+Math.cos(a)*30,y=f.y-210*f.C.h+Math.sin(a)*8;star(ctx,x,y,7)}ctx.restore()}
     if(many&&f.alive&&!f.lying){const me=f.slot===g.me;const ty=f.y-205*f.C.h-(f.st==='stun'?22:0);ctx.save();ctx.font='700 15px Fredoka,Outfit';ctx.textAlign='center';const txt=me?'▼ SEN':f.label;const w=ctx.measureText(txt).width+14;
       ctx.fillStyle=TEAMCOL[f.team%TEAMCOL.length];ctx.strokeStyle=INK;ctx.lineWidth=2.5;rrect(ctx,f.x-w/2,ty-17,w,22,8);ctx.fill();ctx.stroke();ctx.fillStyle='#1d1622';ctx.fillText(txt,f.x,ty-1);ctx.restore()}}
+  if(g.over&&g.overAt&&g.champ!=null)drawTapu(ctx,g,(performance.now()-g.overAt)/1000);
   drawFx(ctx);
   for(const p of g.parts){ctx.globalAlpha=Math.min(1,p.life*3);if(p.heart){ctx.font='18px serif';ctx.fillText('💗',p.x,p.y)}else{ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}}ctx.globalAlpha=1;
-  ctx.restore();hud();
+  ctx.restore();hud();if(g&&g.over&&g.overAt&&g.champ!=null)drawTapuKart(ctx,g,(performance.now()-g.overAt)/1000);
   if(g.banner){const b=g.banner;const a=Math.min(1,b.life*3);const sc=1+Math.max(0,0.25-(1.6-b.life))*2;ctx.save();ctx.globalAlpha=a;ctx.translate(W/2,H*0.42);ctx.scale(sc,sc);ctx.textAlign='center';
     ctx.font=`700 ${b.t.length>16?50:76}px Fredoka,Outfit`;ctx.lineWidth=12;ctx.strokeStyle=INK;ctx.strokeText(b.t,0,0);ctx.fillStyle=b.col||'#ffd34d';ctx.fillText(b.t,0,0);
     if(b.s){ctx.font='700 30px Fredoka,Outfit';ctx.lineWidth=8;ctx.strokeText(b.s,0,48);ctx.fillStyle='#fff8ec';ctx.fillText(b.s,0,48)}ctx.restore()}}
@@ -449,7 +513,7 @@ function applySnap(m){const g=game;if(!g||!g.view)return;g.lastSnap=performance.
     if(f.st!==st){f.st=st;f.t=t}else if(Math.abs(f.t-t)>0.15)f.t=t;f.hp=hp;f.meter=me;f.spUsed=!!su;f.face=fc;f.lying=!!ly;f.phone=!!ph;f.flash=fl});
   try{const old=g.fx;g.fx=JSON.parse(m.fx,(k,v)=>v&&typeof v==='object'&&v.$f!=null?g.f[v.$f]:v)}catch(e){}
   for(const e of m.ev||[]){if(e[0]==='s')playSnd(e[1],e[2]);else if(e[0]==='p'){const[_,x,y,col,n]=e;for(let i=0;i<n;i++){const a=Math.random()*6.28,v=120+Math.random()*260;g.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,life:0.35+Math.random()*0.25,col,r:3+Math.random()*3,g:600})}}
-    else if(e[0]==='q')g.parts.push(e[1]);else if(e[0]==='end'){g.over=true;g.champ=e[1]}}}
+    else if(e[0]==='q')g.parts.push(e[1]);else if(e[0]==='end'){if(!g.over)g.overAt=performance.now();g.over=true;g.champ=e[1]}}}
 function updView(dt){const g=game;if(!g||!g.view)return;if(g.banner){g.banner.life-=dt;if(g.banner.life<=0)g.banner=null}if(g.shake>0)g.shake=Math.max(0,g.shake-dt*30);
   for(const p of g.parts){p.life-=dt;p.vy+=(p.g||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}g.parts=g.parts.filter(p=>p.life>0);
   const k=Math.min(1,dt*(g.k||14));for(const f of g.f){f.t+=dt;f.T+=dt;if(f.flash>0)f.flash-=dt;if(f.tx!=null){f.x+=(f.tx-f.x)*k;f.y+=(f.ty-f.y)*k}}
