@@ -6,12 +6,12 @@
 <meta name="darkreader-lock">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dörtyol Aile Oyun Salonu</title>
-<meta name="description" content="Ailece canlı oynanan oyunlar: İsim Şehir, Çarkıfelek, Bilgi Yarışması, Kelime Avı, Pişti, Okey ve İstanbul 2027. Ücretsiz, üyelik yok, reklam yok.">
+<meta name="description" content="Ailece canlı oynanan oyunlar: İsim Şehir, Çarkıfelek, Bilgi Yarışması, Kelime Avı, Pişti, Son Kart, Okey ve İstanbul 2027. Ücretsiz, üyelik yok, reklam yok.">
 <meta name="theme-color" content="#1c4a3e">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dörtyol Aile Oyun Salonu">
 <meta property="og:title" content="Dörtyol Aile Oyun Salonu">
-<meta property="og:description" content="İsim Şehir, Çarkıfelek, Bilgi Yarışması, Kelime Avı, Pişti, Okey. Linke tıkla, takma adını yaz, oyna.">
+<meta property="og:description" content="İsim Şehir, Çarkıfelek, Bilgi Yarışması, Kelime Avı, Pişti, Son Kart, Okey. Linke tıkla, takma adını yaz, oyna.">
 <meta property="og:image" content="https://denizdortyol-hue.github.io/img/og-salon.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://denizdortyol-hue.github.io/">
@@ -81,6 +81,11 @@ a.game:hover .wheel{transform:rotate(200deg)}
 .lg svg polyline{stroke-dasharray:180;stroke-dashoffset:180;animation:dr 2.6s ease-in-out infinite}
 @keyframes dr{40%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-180}}
 .s-pisti{background:var(--noise),radial-gradient(ellipse at 50% 45%,#3a8a6a,#245f4a 70%,#184634);background-blend-mode:soft-light,normal}
+.s-sk{background:var(--noise),radial-gradient(ellipse at 50% 45%,#3d5f8f,#263f63 70%,#1a2c47);background-blend-mode:soft-light,normal}
+.sk{position:absolute;width:70px;height:102px;border-radius:10px;padding:4px;background:linear-gradient(160deg,#fff,#f1ece2);box-shadow:0 2px 0 #d9d1c2,0 12px 20px rgba(0,0,0,.4);transition:transform .3s}
+.sk i{position:absolute;inset:4px;border-radius:7px;display:grid;place-items:center;font:800 38px/1 Fraunces,Georgia,serif;font-style:normal;color:#fffaf2;text-shadow:0 3px 0 rgba(0,0,0,.3);box-shadow:inset 0 0 14px rgba(0,0,0,.25)}
+.sk.a{transform:translate(-52px,8px) rotate(-16deg)}.sk.b{transform:translate(0,-4px) rotate(-2deg)}.sk.c{transform:translate(52px,6px) rotate(13deg)}
+a.game:hover .sk.a{transform:translate(-64px,4px) rotate(-22deg)}a.game:hover .sk.c{transform:translate(64px,2px) rotate(19deg)}
 .pc{position:absolute;width:76px;height:108px;border-radius:9px;background:radial-gradient(ellipse at 30% 20%,#fffefa,#f5edde 70%);box-shadow:0 1px 0 #fff inset,0 3px 0 #ded3bd,0 12px 20px rgba(0,0,0,.4);color:#2a2622;font:800 18px/1 Outfit,sans-serif;transition:transform .3s}
 .pc::before{content:"";position:absolute;inset:4px;border:1px solid rgba(138,50,66,.15);border-radius:6px}
 .pc i{position:absolute;left:7px;top:6px;font-style:normal;text-align:center}.pc i small{display:block;font-size:15px}
@@ -197,6 +202,11 @@ footer i{font-style:normal;color:#e9cf8f}
       <div class="art s-pisti"><div class="pc a red"><i>A<small>♥</small></i><b>♥</b></div><div class="pc b"><i>J<small>♠</small></i><b>J♠</b></div></div>
       <div class="body"><h2>Pişti</h2><p>Klasik Pişti. Tek, eşli ya da bilgisayara karşı; 51 veya 101'e kadar.</p>
         <div class="tags"><span>2–4 kişi</span><span>Bilgisayar oyuncusu</span><span>Eşli oyun</span></div><div class="play">Oyna <span class="arr"></span></div></div>
+    </a>
+    <a class="game" href="sonkart/">
+      <div class="art s-sk"><div class="sk a"><i style="background:#2f6aa8">7</i></div><div class="sk b"><i style="background:#e0a72e">⇄</i></div><div class="sk c"><i style="background:#c8463d;font-size:30px">+2</i></div></div>
+      <div class="body"><h2>Son Kart</h2><p>Renk ya da sayı eşle, +2 ve +4'lerle rakibine kart çektir. Elinde tek kart kalınca "Son kart!" demeyi unutma.</p>
+        <div class="tags"><span>2–10 kişi</span><span>Bilgisayar oyuncusu</span><span>Renk kartları</span></div><div class="play">Oyna <span class="arr"></span></div></div>
     </a>
     <a class="game" href="okey/">
       <div class="art s-okey"><div class="rack"><div class="tl"><span style="color:#b5373a">7</span><span style="color:#b5373a">8</span><span style="color:#b5373a">9</span><span class="st" id="star"></span></div><div class="wd"></div></div></div>

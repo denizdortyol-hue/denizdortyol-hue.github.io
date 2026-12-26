@@ -15,6 +15,7 @@ const I={
  sesAcik:S(`<path d="M10 24h10l12-10v36L20 40H10z" fill="currentColor" fill-opacity=".15"/><path d="M42 24a10 10 0 0 1 0 16M48 18a18 18 0 0 1 0 28"/>`),
  sesKapali:S(`<path d="M10 24h10l12-10v36L20 40H10z" fill="currentColor" fill-opacity=".15"/><path d="M42 26l12 12M54 26L42 38"/>`),
  saat:S(`<path d="M18 8h28M18 56h28M22 8c0 14 20 14 20 24S22 42 22 56M42 8c0 14-20 14-20 24s20 10 20 24"/>`),
+ sonkart:S(`<rect x="8" y="16" width="26" height="38" rx="5" transform="rotate(-14 21 35)" fill="#2f6aa8" stroke="${P.ink}"/><rect x="20" y="12" width="26" height="38" rx="5" transform="rotate(-2 33 31)" fill="#e0a72e" stroke="${P.ink}"/><rect x="31" y="10" width="26" height="38" rx="5" transform="rotate(12 44 29)" fill="#c8463d" stroke="${P.ink}"/><text x="44" y="36" transform="rotate(12 44 29)" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="17" fill="${P.krem}" stroke="none">+2</text>`),
  kilit:S(`<rect x="14" y="28" width="36" height="26" rx="5"/><path d="M22 28v-8a10 10 0 0 1 20 0v8"/>`),
  ev:S(`<path d="M10 30L32 12l22 18M16 26v26h32V26"/><path d="M27 52V38h10v14"/>`),
 };
