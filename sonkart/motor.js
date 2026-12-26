@@ -92,7 +92,7 @@ class Engine{
     if((this.isBot(pid)||this.offSince(pid,now))&&now>this.botAt){if(this.botTurn(pid))return true}
     if(this.deadline&&now>this.deadline){if(this.botTurn(pid))return true}return ch}
   pub(){if(!this.on)return null;
-    return{order:this.order,dir:this.dir,turn:this.cur(),top:this.top()||null,under:this.pile.slice(-4,-1),color:this.color,deck:this.deck.length,pend:this.pend,drawing:this.drawn?this.cur():null,
+    return{order:this.order,dir:this.dir,turn:this.cur(),dealer:this.order[this.dealer]||null,top:this.top()||null,under:this.pile.slice(-4,-1),color:this.color,deck:this.deck.length,pend:this.pend,drawing:this.drawn?this.cur():null,
       counts:Object.fromEntries(this.order.map(p=>[p,(this.hands[p]||[]).length])),said:Object.keys(this.said),open:this.open,
       total:this.total,ev:this.ev,handNo:this.handNo,target:this.target,stack:this.stack,tek:this.tek,summary:this.summary,deadline:this.deadline,done:this.done,rank:this.rank||null}}
   privFor(pid){return{hand:(this.hands[pid]||[]).slice(),drawn:this.cur()===pid?this.drawn:null}}
