@@ -1,5 +1,5 @@
 /* Çarkıfelek hazır bulmacaları: [kategori, metin] */
-const PUZ_CATS={atasozu:'Atasözü',deyim:'Deyim',yemek:'Yemek',yer:'Yer',film:'Türk filmi',cizgi:'Çizgi film',esya:'Eşya',hayvan:'Hayvan',meslek:'Meslek',spor:'Spor',meyve:'Meyve ve sebze',gelenek:'Gelenek ve bayram'};
+const PUZ_CATS={atasozu:'Atasözü',deyim:'Deyim',yemek:'Yemek',yer:'Yer',film:'Türk filmi',cizgi:'Çizgi film',esya:'Eşya',hayvan:'Hayvan',meslek:'Meslek',spor:'Spor',meyve:'Meyve ve sebze',gelenek:'Gelenek ve bayram',turku:'Türkü sözü'};
 const PUZ=[
 ['atasozu','DAMLAYA DAMLAYA GÖL OLUR'],['atasozu','AĞAÇ YAŞKEN EĞİLİR'],['atasozu','ÜZÜM ÜZÜME BAKA BAKA KARARIR'],
 ['atasozu','SAKLA SAMANI GELİR ZAMANI'],['atasozu','BİR ELİN NESİ VAR İKİ ELİN SESİ VAR'],['atasozu','AYAĞINI YORGANINA GÖRE UZAT'],
@@ -123,6 +123,15 @@ const PUZ=[
 ['meyve','KUŞKONMAZ'],['meyve','TATLI PATATES'],['gelenek','NİŞAN YÜZÜĞÜ'],['gelenek','ASKER UĞURLAMASI'],
 ['gelenek','BAYRAM ŞEKERİ'],['gelenek','EL ÖPENLERİN ÇOK OLSUN'],['gelenek','HIDIRELLEZ ATEŞİ'],['gelenek','KURŞUN DÖKTÜRMEK'],
 ['gelenek','RAMAZAN DAVULCUSU'],['gelenek','SAHUR SOFRASI'],['gelenek','GELİN ALAYI'],['gelenek','TAKI TÖRENİ'],
-['gelenek','ALTIN GÜNÜ'],['gelenek','HACİVAT VE KARAGÖZ'],['gelenek','MESİR MACUNU ŞENLİĞİ'],['gelenek','YAYLA ŞENLİĞİ']
+['gelenek','ALTIN GÜNÜ'],['gelenek','HACİVAT VE KARAGÖZ'],['gelenek','MESİR MACUNU ŞENLİĞİ'],['gelenek','YAYLA ŞENLİĞİ'],
+/* Türkü sözü: yalnızca anonim halk türküleri ve 19. yüzyıl bestecilerinin (Dede Efendi, Hacı Arif Bey) eserleri */
+['turku',"ÜSKÜDAR'A GİDER İKEN ALDI DA BİR YAĞMUR"],['turku',"ÇANAKKALE İÇİNDE AYNALI ÇARŞI"],['turku',"ANKARA'NIN TAŞINA BAK"],
+['turku',"HAVADA BULUT YOK BU NE DUMANDIR"],['turku',"ERZURUM ÇARŞI PAZAR"],['turku',"ENTARİSİ ALA BENZİYOR"],
+['turku',"KAHVE YEMEN'DEN GELİR"],['turku',"KIZILCIKLAR OLDU MU"],['turku',"HEY ON BEŞLİ ON BEŞLİ"],
+['turku',"KÖPRÜDEN GEÇTİ GELİN"],['turku',"HASTANE ÖNÜNDE İNCİR AĞACI"],['turku',"YÜKSEK YÜKSEK TEPELERE EV KURMASINLAR"],
+['turku',"MAVİLİM MAVİŞELİM"],['turku',"BAHÇELERDE BÖRÜLCE"],['turku',"KARA ÜZÜM HABBESİ"],
+['turku',"MENDİLİMDE KALEM İZİ"],['turku',"ŞU KARŞI YAYLADA GÖÇ KATAR KATAR"],['turku',"OLMAZ İLAÇ SİNE-İ SAD PAREME"],
+['turku',"YİNE BİR GÜLNİHAL ALDI BU GÖNLÜMÜ"],['turku',"DRAMA KÖPRÜSÜ DARDIR GEÇİLMEZ"],['turku',"EVLERİNİN ÖNÜ YONCA"],
+['turku',"KIRMIZI GÜLÜN ALI VAR"],['turku',"BİR MUMDUR İKİ MUMDUR"]
 ];
 if(typeof module==='object'&&module.exports)module.exports={PUZ,PUZ_CATS};
