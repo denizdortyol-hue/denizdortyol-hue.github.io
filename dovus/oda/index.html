@@ -70,6 +70,8 @@ body.land #pad{position:fixed;left:0;right:0;bottom:0;max-width:none;pointer-eve
 body.land .joy,body.land #pad .acts{pointer-events:auto;opacity:.85}
 body.land .joy{width:130px;height:130px}body.land #pad .acts{width:190px;height:150px}
 
+.fhome{position:absolute;z-index:6;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));width:38px;height:38px;border-radius:12px;border:2px solid #2a1d16;background:#fff3dc;color:#2a1d16;font:800 18px Outfit;display:grid;place-items:center;text-decoration:none;box-shadow:0 3px 0 #2a1d16;opacity:.9}
+.fgq{left:max(54px,calc(env(safe-area-inset-left) + 54px));cursor:pointer;font-size:16px}.fgq.off{opacity:.45}
 </style>
 </head>
 <body>
@@ -79,6 +81,7 @@ body.land .joy{width:130px;height:130px}body.land #pad .acts{width:190px;height:
 </div>
 <section class="scr" id="s-game">
   <div id="fight">
+    <a class="home fhome" href="../../" title="Oyun Salonuna dön">⌂</a><button class="fhome fgq" id="b-gq" title="Görsel kalite">✨</button>
     <div id="stage"><canvas id="cv" width="960" height="540"></canvas><div id="wait">Görüntü bekleniyor…</div></div>
   <div id="pad"><div id="rot">📱↻ Telefonu yan çevir, sahne büyüsün</div>
     <div class="joy" id="joy"><div class="jb"><span class="ju">zıpla</span><span class="jd">savun</span></div><div class="jk" id="jk"></div></div>
@@ -92,13 +95,13 @@ body.land .joy{width:130px;height:130px}body.land #pad .acts{width:190px;height:
   </div>
 </section>
 <script>window.SESDIR='../ses/'</script>
-<script src="../oyun.js?v=7"></script>
+<script src="../oyun.js?v=8"></script>
 <script src="../../ortak/ikon.js?v=1"></script>
 <script src="../../ortak/sohbet.js?v=2"></script>
 <script src="../motor.js?v=3"></script>
 <script src="../../ortak/sunucu.js?v=1"></script>
 <script src="../../ortak/ekran.js?v=1"></script>
-<script src="../../ortak/oda.js?v=14"></script>
+<script src="../../ortak/oda.js?v=15"></script>
 <script>
 'use strict';
 const{Engine,ayar,MODES,siralama}=MOTOR.dovus(Oda,{CH,IDS});
@@ -166,6 +169,8 @@ document.addEventListener('touchstart',e=>{if(document.body.classList.contains('
 let lastTE=0;document.addEventListener('touchend',e=>{if(!document.body.classList.contains('fight'))return;const n=Date.now();if(n-lastTE<350&&!e.target.closest('#res button,#ek-kutla,#sb-pan'))e.preventDefault();lastTE=n},{passive:false});
 if(DBG){window.__G=()=>game;window.__app=app}
 </script>
-<script src="../../ortak/tamekran.js?v=1"></script>
+<script src="../../ortak/tamekran.js?v=1">
+;(function(){const b=document.getElementById('b-gq');const u=()=>{b.classList.toggle('off',GQ!=='hi');b.title=GQ==='hi'?'Görsel kalite: Yüksek (dokun: Normal)':'Görsel kalite: Normal (dokun: Yüksek)'};window.onGQ=u;u();b.onclick=()=>setGQ(GQ==='hi'?'normal':'hi',true)})();
+</script>
 </body>
 </html>

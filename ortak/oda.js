@@ -31,6 +31,7 @@ function podiumHTML(rank,meP){const top=rank.slice(0,3),order=[top[1],top[0],top
 function standHTML(rank,mePid,gains){return`<ul class="stand">${rank.map((p,i)=>`<li class="${p.pid===mePid?'me':''}"><span>${i+1}.</span>${av(p.nick,p.bot)}<span class="nm">${esc(p.nick)}</span>${gains&&gains[p.pid]?`<span class="gn">+${gains[p.pid]}</span>`:''}<span class="sc">${p.score??0}</span></li>`).join('')}</ul>`}
 
 const ODA_BASE=(()=>{try{return new URL('.',document.currentScript.src).href}catch(e){return'../ortak/'}})();
+const ODA_HOME=(()=>{try{return new URL('..',ODA_BASE).href}catch(e){return'../'}})();
 if(!window.Salon){const x=document.createElement('script');x.src=ODA_BASE+'salon.js?v=1';document.head.appendChild(x)}
 if(!window.Ekran){const x=document.createElement('script');x.src=ODA_BASE+'ekran.js?v=1';x.onload=()=>{try{window.__oda&&window.__oda.rerender&&window.__oda.rerender()}catch(e){}};document.head.appendChild(x)}
 window.Oda={$,esc,av,col,clean,LS,shuffle,beep,noise,SND,toast,confetti,podiumHTML,standHTML,start,muted};
@@ -45,7 +46,7 @@ function start(cfg){
   const bigLbl=()=>$('#bigtxt').textContent=document.body.classList.contains('big')?'A−':'A+';bigLbl();
   $('#bigtxt').addEventListener('click',()=>{LS.set('aos_big',document.body.classList.toggle('big'));bigLbl()});
   /* giriş ekranı */
-  $('#s-enter').innerHTML=`<div class="top"><a class="home" href="../">← Oyun Salonu</a></div>
+  $('#s-enter').innerHTML=`<div class="top"><a class="home" href="${ODA_HOME}">← Oyun Salonu</a></div>
   <div class="hero"><div class="ico">${cfg.icon||IK.zar||''}</div><h1>${esc(cfg.title)}</h1><p>${esc(cfg.tagline||'')}</p></div>
   <div class="card"><form id="f-enter"><label class="f" for="nick">Takma adın</label><input class="t" id="nick" maxlength="16" autocomplete="nickname" placeholder="ör. Deniz" required>
   <div id="joinBox"><label class="f" for="code">Oda kodu</label><input class="t" id="code" maxlength="6" autocomplete="off" placeholder="ör. K7M2P" style="text-transform:uppercase;letter-spacing:3px"></div>
@@ -53,7 +54,7 @@ function start(cfg){
   <div class="how">${(cfg.how||['Oda kur, linki aileye gönder','Herkes takma adıyla katılsın','Oynayın, eğlenin']).map((h,i)=>`<div><b>${i+1}</b>${esc(h)}</div>`).join('')}</div></div>
   ${cfg.enterExtra||''}`;
   /* lobi */
-  $('#s-lobby').innerHTML=`<div class="top"><a class="home" href="../">← Oyun Salonu</a><span class="chip" id="l-me"></span></div>
+  $('#s-lobby').innerHTML=`<div class="top"><a class="home" href="${ODA_HOME}">← Oyun Salonu</a><span class="chip" id="l-me"></span></div>
   <div class="card" id="l-share"><div class="code" id="l-code"></div></div>
   <div class="card"><h3 class="h">Oyuncular <span class="mut" id="l-count"></span></h3><ul class="plist" id="l-players"></ul>
   <div class="row" id="l-botrow" style="margin-top:10px;display:none"><button class="btn sm ghost" id="b-addbot">🤖 Bilgisayar ekle</button></div><p class="mut" id="l-pnote" style="margin:8px 0 0;font-weight:700"></p></div>
@@ -271,7 +272,7 @@ function start(cfg){
   async function copy(t){try{await navigator.clipboard.writeText(t);toast('Link kopyalandı')}catch(e){prompt('Linki kopyala:',t)}}
   $('#b-start').addEventListener('click',()=>send('start'));
   $('#b-close').addEventListener('click',leaveRoom);
-  document.addEventListener('click',e=>{const a=e.target.closest('a.home,a[href="../"]');if(!a||!sess||!S)return;if(mode==='ws'){send('bye');return}if(isHost()){e.preventDefault();if(confirm('Oyun Salonuna dönersen oda kapanır. Kapatılsın mı?')){send('close');setTimeout(()=>location.href='../',300)}}else send('bye')},true);
+  document.addEventListener('click',e=>{const a=e.target.closest('a.home,a[href="../"],a[href="'+ODA_HOME+'"]');if(!a||!sess||!S)return;if(mode==='ws'){send('bye');return}if(isHost()){e.preventDefault();if(confirm('Oyun Salonuna dönersen oda kapanır. Kapatılsın mı?')){send('close');setTimeout(()=>location.href=ODA_HOME,300)}}else send('bye')},true);
   $('#b-addbot').addEventListener('click',()=>send('addbot'));
   $('#l-players').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const p=S.players.find(x=>x.pid===b.dataset.k);if(p&&(p.bot||confirm(p.nick+' odadan çıkarılsın mı?')))send('kick',{who:b.dataset.k})});
 

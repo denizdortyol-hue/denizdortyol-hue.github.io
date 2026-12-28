@@ -84,6 +84,7 @@ p.s{margin:0 0 14px;font-weight:600;opacity:.92;font-size:clamp(13px,1.9vw,17px)
 @media (max-height:460px){.tm{width:46px;height:50px}.tmap{margin-bottom:6px}}
 .keys{font-size:13px;opacity:.85;margin-top:6px;line-height:1.5}
 .keys kbd{background:#fff3dc;color:#2a1d16;border-radius:5px;padding:0 5px;font:700 12px Outfit;border:1px solid #2a1d16}
+.hm{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:3;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:12px;border:2px solid #2a1d16;background:#fff3dc;color:#2a1d16;font:700 15px Fredoka,Outfit;text-decoration:none;box-shadow:0 3px 0 #2a1d16}
 </style>
 </head>
 <body>
@@ -93,15 +94,18 @@ p.s{margin:0 0 14px;font-weight:600;opacity:.92;font-size:clamp(13px,1.9vw,17px)
     <div class="top"><a class="ib" href="../" title="Oyun Salonu" id="b-home">⌂</a><button class="ib" id="b-snd" title="Ses">🔊</button><button class="ib" id="b-pause" title="Duraklat" style="display:none">⏸</button></div>
 
     <div class="scr on" id="s-title">
+      <a class="hm" href="../">⌂ Oyun Salonu</a>
       <h1>ÖteKavli <em>Kapışması</em></h1>
       <p class="s">Fındık bahçesinde büyük miras kavgası! Her dövüşçünün bir kerelik <b>özel saldırısı</b> var. Vurdukça ve vuruldukça özel gücün dolar, dolunca bir kere kullanırsın.</p>
       <div class="row"><button class="btn" id="m-1p">🤖 Bilgisayara karşı</button><button class="btn g" id="m-2p">👥 İki kişi (aynı bilgisayar)</button></div>
       <div class="row"><button class="btn" id="m-tour" style="background:#ff9a5c">🏆 ÖteKavli Turnuvası</button></div>
       <div class="row"><a class="btn" href="oda/" style="background:#8be05a;display:inline-flex;align-items:center;text-decoration:none">🌐 Online oda kur / katıl</a></div>
+      <div class="row"><button class="btn g" id="b-gq" style="font-size:14px;min-height:38px"></button></div>
       <div class="keys" id="keyhelp">Klavye: 1. oyuncu <kbd>A</kbd><kbd>D</kbd> yürü · <kbd>W</kbd> zıpla · <kbd>S</kbd> savun · <kbd>F</kbd> yumruk · <kbd>G</kbd> tekme · <kbd>R</kbd> özel<br>2. oyuncu <kbd>←</kbd><kbd>→</kbd> yürü · <kbd>↑</kbd> zıpla · <kbd>↓</kbd> savun · <kbd>K</kbd> yumruk · <kbd>L</kbd> tekme · <kbd>O</kbd> özel</div>
     </div>
 
     <div class="scr" id="s-sel">
+      <a class="hm" href="../">⌂ Oyun Salonu</a>
       <h2 id="sel-t">Dövüşçünü seç</h2>
       <div class="grid" id="grid"></div>
       <div class="info" id="sel-info">&nbsp;</div>
@@ -111,6 +115,7 @@ p.s{margin:0 0 14px;font-weight:600;opacity:.92;font-size:clamp(13px,1.9vw,17px)
     </div>
 
     <div class="scr" id="s-end">
+      <a class="hm" href="../">⌂ Oyun Salonu</a>
       <h1 id="end-t">Kazandın!</h1>
       <p class="s" id="end-s"></p>
       <div class="row"><button class="btn" id="end-sel">Yeni dövüş: karakter seç</button><button class="btn g" id="end-again">Aynılarıyla rövanş</button><button class="btn g" id="end-menu">Ana menü</button></div>
@@ -137,11 +142,13 @@ p.s{margin:0 0 14px;font-weight:600;opacity:.92;font-size:clamp(13px,1.9vw,17px)
     </div>
 </div>
 </div>
-<script src="oyun.js?v=7"></script>
+<script src="oyun.js?v=8"></script>
 <script src="../ortak/salon.js?v=1"></script>
 <script>
 'use strict';
+function gqLbl(){$('#b-gq').textContent=GQ==='hi'?'✨ Görsel kalite: Yüksek':'Görsel kalite: Normal (hızlı)'}window.onGQ=gqLbl;
 $('#b-snd').textContent=muted?'🔇':'🔊';$('#b-snd').onclick=()=>{setMuted(!muted);$('#b-snd').textContent=muted?'🔇':'🔊'};
+gqLbl();$('#b-gq').onclick=()=>setGQ(GQ==='hi'?'normal':'hi',true);
 if(isTouch){$('#keyhelp').style.display='none';$('#m-2p').style.display='none'}
 const state={mode:'1p',fmt:'1v1',p1:null,p2:null,diff:1,picking:0};
 function startFight(){const two=state.mode==='2p';let slots;
