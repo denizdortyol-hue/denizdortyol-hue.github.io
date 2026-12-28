@@ -21,7 +21,7 @@ const CH={
   merve:{name:'Merve',col:'#ff7aa8',look:{skin:'#f6dcc0',hair:'long',hairCol:'#3a2518',shirt:'#dfe2ea',stripes:'#5a6070',pants:'#2f3a5a'},h:0.95,spd:1.15,pow:0.92,hp:100,
     sp:{key:'miyav',name:'MİYAV MİYAV SALDIRISI!',desc:'Kedileri Moçi ile Mavi koşup gelir: Moçi ishal saldırısı yapar, Mavi rakibi bir lokmada yutup geri çıkarır.'},quote:'Anneee!'},
   muco:{name:'Müco',col:'#b07aff',look:{skin:'#e9c3a0',hair:'long',hairCol:'#a8743f',shirt:'#6a2e44',pants:'#2b2633',earrings:true},h:0.95,spd:1.15,pow:0.92,hp:100,
-    sp:{key:'fart',name:'OSURMA SALDIRISI!',desc:'Yeşil bulut rakibi bayıltır.'},quote:'Aş aş, biz kazandık!'},
+    sp:{key:'butik',name:'VIOLET BUTİK SALDIRISI!',desc:'Butiğini açar, savaştığı herkesin üstüne kıyafet yağdırır. Kıyafetler canı azaltır, üstüne yığıldıkça rakip ağırlaşıp yavaşlar.'},quote:'Aş aş, biz kazandık!'},
   melo:{name:'Melo',col:'#ffd34d',look:{skin:'#f6dcc0',hair:'part',hairCol:'#ecd28e',dress:'#1d1622',shirt:'#1d1622',pants:'#f6dcc0',earrings:true},h:0.93,spd:1.18,pow:0.9,hp:100,
     sp:{key:'sevda',name:'SEVDA SALDIRISI!',desc:'Sevdalısını çağırır: kocaman sakallı adam eşeğiyle rakibin üstüne koşar.'},quote:'Aşkım, seni yerim!'},
   bahattin:{name:'Bahattin',col:'#9aa4b0',look:{skin:'#e3b48e',hair:'short',hairCol:'#7a7470',beard:'#5a5048',moustache:'#2a1d16',shirt:'#4a4d52',pants:'#2b2f3a',build:'stout'},h:1.05,spd:0.9,pow:1.12,hp:105,
@@ -188,7 +188,7 @@ function humanInput(pi){const m=KEYMAP[pi],o={};for(const k in m)o[k]=keysDown.h
 class Fighter{
   constructor(id,slot,team,x0,label){this.id=id;this.C=CH[id];this.slot=slot;this.team=team;this.x0=x0;this.label=label||CH[id].name;this.inp=null;this.reset()}
   reset(){const C=this.C;this.x=this.x0;this.y=GROUND;this.vx=0;this.vy=0;this.d=this.x0<W/2?1:-1;this.hp=C.hp;this.maxHp=C.hp;this.meter=0;this.spUsed=false;
-    this.st='idle';this.t=0;this.T=0;this.did=false;this.prev={};this.flash=0;this.face='normal';this.stunT=0;this.aiT=0;this.ai={};this.lying=false;this.phone=false;this.hideT=0;this.eaten=0;this.poopT=0}
+    this.st='idle';this.t=0;this.T=0;this.did=false;this.prev={};this.flash=0;this.face='normal';this.stunT=0;this.aiT=0;this.ai={};this.lying=false;this.phone=false;this.hideT=0;this.eaten=0;this.poopT=0;this.slowT=0;this.cloth=0}
   get grounded(){return this.y>=GROUND-0.5}
   get alive(){return this.st!=='ko'}
   set(st){if(this.st!==st){this.st=st;this.t=0;this.did=false}}
@@ -255,10 +255,11 @@ function doSpecial(f){const g=game,o=target(f)||f;f.spUsed=true;f.meter=0;f.set(
   else if(key==='fart'){g.fx.push({k:'fart',f,o,t:0,life:2.6,x:f.x,hit:false});sndLater(900,'fart')}
   else if(key==='snore'){g.fx.push({k:'snore',f,o,t:0,life:3.4,waves:[],n:0})}
   else if(key==='teen'){g.fx.push({k:'teen',f,o,t:0,life:3.0,n:0,cards:[]})}
+  else if(key==='butik'){g.fx.push({k:'butik',f,t:0,life:3.4,n:0,d:f.d});sndLater(0,'tone',660,0.12,'triangle',0.08);sndLater(140,'tone',880,0.16,'triangle',0.08)}
   else if(key==='miyav'){g.fx.push({k:'miyav',f,o,t:0,life:4.8,d:f.d});sndLater(0,'meow');sndLater(380,'meow')}
   else if(key==='terlik'){g.fx.push({k:'terlik',f,o,t:0,life:3.2,kx:f.x+f.d*48,d:f.d})}
   else if(key==='sevda'){g.fx.push({k:'sevda',f,o,t:0,life:3.4,x:f.d>0?-120:W+120,d:f.d,hit:false});sndLater(1900,'voice',f.id+'_q')}
-  if(key!=='miyav')snd('voice',f.id+'_sp')}
+  if(key!=='miyav'&&key!=='butik')snd('voice',f.id+'_sp')}
 const KIDCOL=[['#ffcf4a','#3a2518'],['#ff7a8a','#5a3a20'],['#6fd08a','#2a1d16'],['#7cc4ff','#a8743f'],['#b07aff','#3a2518'],['#6a8ab0','#8a8480']];
 function updFx(dt){const g=game;for(const e of g.fx){e.life-=dt;e.t=(e.t||0)+dt;const f=e.f,o=e.o;
   if(e.k==='nuts'){if(e.t>0.45&&e.n<10&&e.t>0.45+e.n*0.09){e.n++;f.set('throw');const sx=f.x+f.d*30,sy=f.y-150*f.C.h;const tx=o.x+(Math.random()-0.5)*30,ty=o.y-130*o.C.h;const T=0.42;
@@ -289,6 +290,10 @@ function updFx(dt){const g=game;for(const e of g.fx){e.life-=dt;e.t=(e.t||0)+dt;
     if(e.t>0.5&&e.n<4&&e.t>0.5+e.n*0.42){e.n++;g.fx.push({k:'camflash',life:0.18});snd('tone',1800,0.05,'square',0.05);snd('noise',0.08,0.15,4000,1);
       e.cards.push({x:f.x+f.d*40,y:f.y-170*f.C.h,vx:f.d*520,rot:0,hit:false,i:e.n})}
     for(const c of e.cards){if(c.hit)continue;c.x+=c.vx*dt;c.rot+=dt*8;if(Math.abs(c.x-o.x)<40){c.hit=true;damage(o,f,c.i===4?8:5,c.i===4?300:100,c.i===4?1.4:0.25,{special:true,dizzy:c.i===4,sfx:'scream'});floatTxt(o.x,o.y-210*o.C.h,c.i===4?'AAAAA!':'Iyy!','#e6b0ff')}}}
+  else if(e.k==='butik'){if(e.t<0.6)f.set('special');else if(e.t<2.5){if(f.st!=='throw'&&f.st!=='special')f.set('throw')}else if(f.st==='throw'||f.st==='special')f.set('idle');
+    const ens=enemies(f);if(e.t>0.6&&e.n<10&&e.t>0.6+e.n*0.18&&ens.length){const T=ens[e.n%ens.length];e.n++;const sx=f.x+f.d*26,sy=f.y-160*f.C.h,tx=T.x+(Math.random()-0.5)*20,ty=T.y-150*T.C.h,TT=0.5;
+      g.fx.push({k:'cloth',x:sx,y:sy,vx:(tx-sx)/TT,vy:(ty-sy)/TT-0.5*900*TT,g:900,life:1.3,owner:f,target:T,spin:Math.random()*6,kind:e.n%6,col:CLOTHCOL[e.n%CLOTHCOL.length]});snd('whoosh')}}
+  else if(e.k==='cloth'){e.vy+=e.g*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;e.spin+=dt*9;const T=e.target;if(!e.hit&&T.alive&&Math.abs(e.x-T.x)<36*T.C.h&&e.y>T.y-215*T.C.h&&e.y<T.y-10){e.hit=true;e.life=0;damage(T,e.owner,3,60,0.15,{special:true,sfx:'tak'});T.cloth=Math.min(7,(T.cloth||0)+1);T.slowT=6;if(Math.random()<0.45)floatTxt(T.x,T.y-220*T.C.h,['Yeni sezon!','%50 indirim!','Dene bunu!','Tam beden!'][Math.random()*4|0],'#d9a8ff')}if(e.y>GROUND+10)e.life=0}
   else if(e.k==='miyav'){const d=e.d;if(e.t<0.8)f.set('special');else if(f.st==='special')f.set('idle');
     if(!e.mo){e.mo={x:f.x-d*90,ph:0,st:'run'};e.ma={x:(d>0?-80:W+80),ph:0,st:'wait'}}
     const T=o&&o.alive?o:null;const mo=e.mo,ma=e.ma;
@@ -317,6 +322,18 @@ function updFx(dt){const g=game;for(const e of g.fx){e.life-=dt;e.t=(e.t||0)+dt;
   else if(e.k==='txt'){e.y-=40*dt}
  }
  g.fx=g.fx.filter(e=>e.life>0)}
+const CLOTHCOL=['#b07aff','#ff7aa8','#ffd34d','#7cc4ff','#6fd08a','#ff8a5a','#1d1622'];
+function drawCloth(c,k,col,s){c.save();c.scale(s,s);c.fillStyle=col;c.strokeStyle=INK;c.lineWidth=2.2;c.beginPath();
+  if(k===0){c.moveTo(-8,-14);c.lineTo(8,-14);c.lineTo(16,14);c.lineTo(-16,14);c.closePath()}            // elbise
+  else if(k===1){c.moveTo(-14,-10);c.lineTo(-6,-14);c.lineTo(6,-14);c.lineTo(14,-10);c.lineTo(10,-3);c.lineTo(8,-5);c.lineTo(8,12);c.lineTo(-8,12);c.lineTo(-8,-5);c.lineTo(-10,-3);c.closePath()} // tişört
+  else if(k===2){c.moveTo(-16,-4);c.quadraticCurveTo(0,-12,16,-4);c.lineTo(14,4);c.quadraticCurveTo(0,-4,-14,4);c.closePath()} // eşarp
+  else if(k===3){c.moveTo(-12,6);c.lineTo(-12,-2);c.quadraticCurveTo(-4,-4,4,4);c.lineTo(12,4);c.lineTo(12,8);c.lineTo(-12,8);c.closePath()} // topuklu
+  else if(k===4){c.ellipse(0,2,16,6,0,0,7);c.moveTo(9,0);c.ellipse(0,-3,9,8,0,Math.PI,0)}               // şapka
+  else{c.moveTo(0,-12);c.quadraticCurveTo(5,-12,4,-7);c.lineTo(0,-4);c.lineTo(15,6);c.lineTo(-15,6);c.lineTo(0,-4)} // askı
+  c.fill();c.stroke();if(k===0||k===1){c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.5;c.beginPath();c.moveTo(-6,0);c.lineTo(6,0);c.stroke()}c.restore()}
+function drawBoutique(c,x,y){c.save();c.translate(x,y);c.strokeStyle=INK;c.lineWidth=3;c.fillStyle='#8a8a92';c.fillRect(-58,-150,6,150);c.strokeRect(-58,-150,6,150);c.fillRect(52,-150,6,150);c.strokeRect(52,-150,6,150);
+  c.fillRect(-60,-152,120,6);c.strokeRect(-60,-152,120,6);for(let i=0;i<6;i++){c.save();c.translate(-46+i*18,-140);drawCloth(c,i%2?0:1,CLOTHCOL[i],0.95);c.restore()}
+  c.fillStyle='#6a2e8a';rrect(c,-70,-196,140,34,8);c.fill();c.stroke();c.fillStyle='#fff3fb';c.font='700 17px Fredoka,Outfit';c.textAlign='center';c.fillText('VIOLET BUTİK',0,-173);c.restore()}
 const MOCI={fur:'#a3a6ab',dark:'#73767c',belly:'#c9cbcf',eye:'#d9902a',nose:'#c98a8a',tail:'#8f9298',fat:1,s:1.25};
 const MAVI={fur:'#fbf8f2',dark:'#d98a3a',belly:'#ffffff',eye:'#e0a030',nose:'#f4a3b4',tail:'#d98a3a',brows:1,rings:1,bigEars:1,s:1.2};
 function drawPoop(c,s){c.save();c.scale(s,s);c.fillStyle='#7a4a1e';c.strokeStyle=INK;c.lineWidth=2;for(const[y,r]of[[6,13],[-4,10],[-12,6.5]]){c.beginPath();c.ellipse(0,y,r,r*.62,0,0,7);c.fill();c.stroke()}c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(-4,-5,2.5,0,7);c.fill();c.restore()}
@@ -382,6 +399,8 @@ function drawFx(c){const g=game;for(const e of g.fx){
   else if(e.k==='miyav'&&e.mo){const d=e.d;const mo=e.mo,ma=e.ma;
     if(e.t>0.3&&mo.x>-120&&mo.x<W+120)drawCat(c,mo.x,GROUND+4,mo.st==='tail'?-d:mo.st==='leave'?-d:d,MOCI,mo.st==='tail'?'tail':'run',mo.ph,e.t);
     if(ma.st!=='wait'&&ma.x>-120&&ma.x<W+120)drawCat(c,ma.x,GROUND+4,ma.st==='chew'||ma.st==='out'?-d:d,MAVI,ma.st==='open'?'open':ma.st==='chew'?'chew':ma.st==='out'&&e.t-ma.t0<=0.35?'tail':'run',ma.ph,e.t)}
+  else if(e.k==='butik'){const f=e.f;const a=Math.min(1,e.t*4)*Math.min(1,e.life*2.5);const bx=f.x-f.d*70;c.save();c.globalAlpha=a;drawBoutique(c,bx,GROUND+4);c.restore()}
+  else if(e.k==='cloth'){c.save();c.translate(e.x,e.y);c.rotate(Math.sin(e.spin)*0.8);drawCloth(c,e.kind,e.col,1);c.restore()}
   else if(e.k==='poop'){c.save();c.translate(e.x,e.y);c.rotate(Math.sin(e.spin)*0.4);drawPoop(c,1);c.restore()}
   else if(e.k==='terlik'){const f=e.f,t=e.t;if(t>0.45&&t<0.75){c.save();c.globalAlpha=.9;drawFighter(c,{look:KID,h:.6},e.kx,GROUND+4,-e.d,POSES.idle(t),'happy',t);c.restore()}
     if(t>0.7&&t<1.75){const cx=(f.x+e.kx)/2,cy=GROUND-95;c.save();c.strokeStyle=INK;c.lineWidth=3;for(let i=0;i<9;i++){const a=i*0.7+t*9,r=58+Math.sin(t*20+i)*10;c.fillStyle=i%2?'#f2e2c4':'#e6cfa4';c.beginPath();c.arc(cx+Math.cos(a)*r*.75,cy+Math.sin(a)*r*.55,32,0,7);c.fill();c.stroke()}
@@ -397,7 +416,7 @@ function drawFx(c){const g=game;for(const e of g.fx){
 function range(f,o,k){return ATK[k].reach*Math.max(1,f.C.h*0.95)+24*o.C.h}
 function aiInput(f,dt){const o=target(f),g=game;const I={};if(!o)return I;const D=[{react:0.42,blk:0.12,agg:0.45},{react:0.26,blk:0.3,agg:0.6},{react:0.14,blk:0.55,agg:0.75}][g.diff];
   const dist=Math.abs(o.x-f.x),toward=o.x>f.x?'right':'left',away=o.x>f.x?'left':'right';f.aiT-=dt;const A=f.ai;
-  if(f.meter>=100&&!f.spUsed&&Math.random()<dt*(1.2+g.diff)){const k=f.C.sp.key;const ok=k==='nuts'||k==='shake'||k==='stomp'||k==='family'||k==='snore'||k==='sevda'||k==='terlik'||k==='miyav'||dist<420;if(ok){I.special=true;return I}}
+  if(f.meter>=100&&!f.spUsed&&Math.random()<dt*(1.2+g.diff)){const k=f.C.sp.key;const ok=k==='nuts'||k==='shake'||k==='stomp'||k==='family'||k==='snore'||k==='sevda'||k==='terlik'||k==='miyav'||k==='butik'||dist<420;if(ok){I.special=true;return I}}
   if((o.st==='punch'||o.st==='kick')&&dist<120&&!A.blockDecided){A.blockDecided=true;A.blocking=Math.random()<D.blk}
   if(o.st!=='punch'&&o.st!=='kick')A.blockDecided=false;
   if(A.blocking&&(o.st==='punch'||o.st==='kick')){I.block=true;return I}A.blocking=false;
@@ -413,7 +432,7 @@ function netInputFor(f){const R=game.remote[f.pid];if(!R||Date.now()-R.at>3500)r
 function inputFor(f,dt){if(f.ctl==='ai')return aiInput(f,dt);if(f.ctl==='p0')return humanInput(0);if(f.ctl==='p1')return humanInput(1);
   if(f.ctl==='net'){const r=netInputFor(f);return r||aiInput(f,dt)}return{}}
 
-function updFighter(f,inp,dt){const g=game,o=target(f);f.t+=dt;f.T+=dt;if(f.flash>0)f.flash-=dt;
+function updFighter(f,inp,dt){const g=game,o=target(f);f.t+=dt;f.T+=dt;if(f.flash>0)f.flash-=dt;if(f.slowT>0){f.slowT-=dt;if(f.slowT<=0)f.cloth=0}
   const pv=f.prev;const press=k=>inp[k]&&!pv[k];f.prev={...inp};
   const canAct=g.phase==='fight'&&!f.busy();
   if(o&&f.alive&&f.st!=='win'&&g.phase==='fight'&&!f.busy())f.d=o.x>f.x?1:-1;
@@ -424,8 +443,8 @@ function updFighter(f,inp,dt){const g=game,o=target(f);f.t+=dt;f.T+=dt;if(f.flas
       else if(press('kick')){f.set('kick');snd('whoosh')}
       else if(inp.block&&f.grounded){f.set('block');f.vx*=0.6}
       else{let mv=(inp.right?1:0)-(inp.left?1:0);
-        if(press('up')&&f.grounded){f.vy=-700;f.vx=mv*230*f.C.spd;snd('jump')}
-        if(f.grounded){f.vx=mv*(mv===f.d?235:190)*f.C.spd;f.set(mv?'walk':'idle')}else f.set('jump')}
+        const sl=f.slowT>0?Math.max(0.45,1-0.1*f.cloth):1;if(press('up')&&f.grounded){f.vy=-700*(sl<1?0.82:1);f.vx=mv*230*f.C.spd*sl;snd('jump')}
+        if(f.grounded){f.vx=mv*(mv===f.d?235:190)*f.C.spd*sl;f.set(mv?'walk':'idle')}else f.set('jump')}
     }else if(f.st==='block'&&!inp.block)f.set('idle');
   }
   // saldırı zamanlaması: menzildeki bütün rakiplere
@@ -585,6 +604,7 @@ function render(){const g=game;ctx.save();if(g&&g.shake>0)ctx.translate((Math.ra
     ctx.save();if(f.flash>0&&Math.floor(f.flash*40)%2)ctx.globalAlpha=0.55;
     if(f.alive&&(f.st==='special'||(f.meter>=100&&!f.spUsed))){ctx.save();ctx.globalAlpha=0.35+0.2*Math.sin(f.T*12);ctx.fillStyle=f.C.col;ctx.beginPath();ctx.ellipse(f.x,f.y-95*f.C.h,62*f.C.h,110*f.C.h,0,0,7);ctx.fill();ctx.restore()}
     const HN=drawFighter(ctx,f.C,f.x,f.y+(f.st==='ko'||f.lying?-10:0),f.d,f.lying?POSES.idle(0):P,f.lying?'happy':face,f.T,{rot});ctx.restore();
+    if(f.slowT>0&&f.cloth>0&&f.alive&&!f.lying){for(let i=0;i<f.cloth;i++){const ox=((i*37)%5-2)*9,oy=-(i*11)-(i%2?4:0);ctx.save();ctx.translate((i<3?HN.headX:f.x)+ox,(i<3?HN.headY-18+oy*0.4:f.y-120*f.C.h+oy));ctx.rotate(((i*53)%7-3)*0.15);drawCloth(ctx,(i*2)%6,CLOTHCOL[i%CLOTHCOL.length],0.9);ctx.restore()}}
     if(f.poopT>0&&f.alive){f.poopT-=1/60;ctx.save();ctx.translate(HN.headX+f.d*6,HN.headY+4);drawPoop(ctx,.85);ctx.restore()}
     if(f.phone){ctx.save();ctx.translate(HN.hx,HN.hy-8);ctx.fillStyle='#1d1622';ctx.strokeStyle=INK;ctx.lineWidth=2;rrect(ctx,-9,-16,18,30,4);ctx.fill();ctx.stroke();ctx.fillStyle='#7cc4ff';ctx.fillRect(-6,-12,12,20);ctx.restore()}
     if(f.st==='stun'){ctx.save();ctx.fillStyle='#ffe066';ctx.strokeStyle=INK;ctx.lineWidth=2;for(let i=0;i<3;i++){const a=f.T*5+i*2.1;const x=f.x+Math.cos(a)*30,y=f.y-210*f.C.h+Math.sin(a)*8;star(ctx,x,y,7)}ctx.restore()}
@@ -623,13 +643,13 @@ function hud(){const g=game;const c=ctx;c.save();
 /* ---------------- çevrim içi: oda sahibi durumu yollar, diğerleri izler ---------------- */
 function snapshot(){const g=game;const ev=g.evq;g.evq=[];
   return{ph:g.phase,rd:g.round,w:g.wins,tm:Math.round(g.time*10)/10,bn:g.banner,sk:Math.round(g.shake),ov:g.over?1:0,ch:g.champ,
-    f:g.f.map(f=>[Math.round(f.x),Math.round(f.y),Math.round(f.vx),f.d,f.st,Math.round(f.t*100)/100,Math.round(f.hp*10)/10,Math.round(f.meter),f.spUsed?1:0,f.face,f.lying?1:0,f.phone?1:0,Math.max(0,Math.round(f.flash*100)/100),(f.hideT?1:0)|(f.eaten?2:0)|(f.poopT>0?4:0)]),
+    f:g.f.map(f=>[Math.round(f.x),Math.round(f.y),Math.round(f.vx),f.d,f.st,Math.round(f.t*100)/100,Math.round(f.hp*10)/10,Math.round(f.meter),f.spUsed?1:0,f.face,f.lying?1:0,f.phone?1:0,Math.max(0,Math.round(f.flash*100)/100),(f.hideT?1:0)|(f.eaten?2:0)|(f.poopT>0?4:0)|((f.slowT>0?(f.cloth||0):0)<<4)]),
     fx:JSON.stringify(g.fx,(k,v)=>v instanceof Fighter?{$f:v.slot}:v),ev}}
 function makeView(slots,mode,me){const pos=startPositions(slots.length,mode);const f=slots.map((s,i)=>new Fighter(s.id,i,s.team,pos[i],s.label));const teams=[...new Set(f.map(x=>x.team))];
   game={view:true,f,mode,teams,round:1,wins:{},time:60,phase:'intro',pt:0,fx:[],parts:[],banner:null,shake:0,freeze:0,running:false,paused:false,me,net:false,evq:[],over:false,lastSnap:0};
   teams.forEach(t=>game.wins[t]=0);preloadVoices(slots.map(s=>s.id));return game}
 function applySnap(m){const g=game;if(!g||!g.view)return;g.lastSnap=performance.now();g.phase=m.ph;g.round=m.rd;g.wins=m.w;g.time=m.tm;g.banner=m.bn;g.shake=Math.max(g.shake,m.sk);
-  m.f.forEach((a,i)=>{const f=g.f[i];if(!f)return;const[x,y,vx,d,st,t,hp,me,su,fc,ly,ph,fl,hb]=a;f.hideT=hb&1?1:0;f.eaten=hb&2?1:0;if(hb&4){if(!(f.poopT>0))f.poopT=2}else f.poopT=0;f.tx=x;f.ty=y;if(Math.abs(f.x-x)>120)f.x=x;if(Math.abs(f.y-y)>120)f.y=y;f.vx=vx;f.d=d;
+  m.f.forEach((a,i)=>{const f=g.f[i];if(!f)return;const[x,y,vx,d,st,t,hp,me,su,fc,ly,ph,fl,hb]=a;f.hideT=hb&1?1:0;f.eaten=hb&2?1:0;if(hb&4){if(!(f.poopT>0))f.poopT=2}else f.poopT=0;f.cloth=(hb>>4)&7;f.slowT=f.cloth?1:0;f.tx=x;f.ty=y;if(Math.abs(f.x-x)>120)f.x=x;if(Math.abs(f.y-y)>120)f.y=y;f.vx=vx;f.d=d;
     if(f.st!==st){f.st=st;f.t=t}else if(Math.abs(f.t-t)>0.15)f.t=t;f.hp=hp;f.meter=me;f.spUsed=!!su;f.face=fc;f.lying=!!ly;f.phone=!!ph;f.flash=fl});
   try{const old=g.fx;g.fx=JSON.parse(m.fx,(k,v)=>v&&typeof v==='object'&&v.$f!=null?g.f[v.$f]:v)}catch(e){}
   for(const e of m.ev||[]){if(e[0]==='s')playSnd(e[1],e[2]);else if(e[0]==='p'){const[_,x,y,col,n]=e;for(let i=0;i<n;i++){const a=Math.random()*6.28,v=120+Math.random()*260;g.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,life:0.35+Math.random()*0.25,col,r:3+Math.random()*3,g:600})}}
