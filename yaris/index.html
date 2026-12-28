@@ -44,8 +44,12 @@ p.s{max-width:620px;font-weight:600;opacity:.92;margin:0 0 14px;font-size:clamp(
 .dv i{width:22px;height:22px;border-radius:7px;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
 .dv small{display:block;font:600 11px Outfit;opacity:.75}
 .dv.sel{border-color:#ffd34d;background:rgba(255,211,77,.18)}
-#selpane{align-items:flex-start;background:linear-gradient(90deg,rgba(8,20,10,.88),rgba(8,20,10,.55) 55%,rgba(8,20,10,0) 75%)}
-#selpane .wrapL{width:min(100%,580px);text-align:left}
+.scr.side{align-items:flex-start;background:linear-gradient(90deg,rgba(8,20,10,.9),rgba(8,20,10,.6) 45%,rgba(8,20,10,0) 62%)}
+.scr.side .wrapL{width:min(100%,540px);text-align:left}
+.step{font:800 12px Outfit;letter-spacing:1px;color:#9ee06a;margin-bottom:2px}
+.vg{grid-template-columns:repeat(4,minmax(0,1fr))}.vg .dv{flex-direction:column;align-items:flex-start;gap:2px}.vg .dv svg{width:100%;height:30px}
+.cols{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.cols button{width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.25);cursor:pointer;padding:0}.cols button.on{border-color:#ffd34d;transform:scale(1.12)}
+@media (orientation:portrait){.scr.side{background:rgba(8,20,10,.72);align-items:center}}
 /* gösterge paneli */
 #hud{position:fixed;inset:0;z-index:5;pointer-events:none;display:none}
 #hud.on{display:block}
@@ -91,7 +95,7 @@ p.s{max-width:620px;font-weight:600;opacity:.92;margin:0 0 14px;font-size:clamp(
 
 <div class="scr on" id="s-title">
   <h1>Fındık <em>Rallisi</em></h1>
-  <p class="s">Karadeniz'in fındık bahçeleri arasında virajlı dağ yolu! Yoldaki fındıkları topla. <b>10 fındık</b> olunca öndeki arabaya <b>fındık saldırısı</b> yap. Arabalar birbirine çarpar, iter, kaportada iz kalır. 2 tur, 6 araba.</p>
+  <p class="s">Karadeniz'in fındık bahçeleri arasında virajlı dağ yolu! Yoldaki fındıkları topla. <b>10 fındık</b> olunca öndeki arabaya <b>fındık saldırısı</b> yap. Arabalar birbirine çarpar, iter, kaportada iz kalır. Yolda kayalar, kütükler, koniler, fındık çuvalları ve çamur var. 2 tur, 6 araba.</p>
   <div class="row"><button class="btn" id="b-go">🏁 Yarışa başla</button></div>
   <div class="opts">
     <button class="chip" id="o-tilt">📱 Telefonu eğerek sür</button>
@@ -102,12 +106,22 @@ p.s{max-width:620px;font-weight:600;opacity:.92;margin:0 0 14px;font-size:clamp(
   <p class="s" id="keyhelp" style="font-size:13px;margin-top:10px;opacity:.75">Klavye: ← → direksiyon · ↑ gaz · ↓ fren · Boşluk fındık saldırısı</p>
 </div>
 
-<div class="scr" id="selpane">
+<div class="scr side" id="selpane">
   <div class="wrapL">
-    <h2>Sürücünü seç</h2>
+    <div class="step">1 / 2</div><h2>Karakterini seç</h2>
     <div class="grid" id="grid"></div>
-    <p class="s" id="selinfo" style="margin-top:10px">&nbsp;</p>
-    <div class="row" style="justify-content:flex-start"><button class="btn g" id="b-back">◀ Geri</button><button class="btn gr" id="b-start" disabled>Yarış! 🏁</button></div>
+    <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn g" id="b-back">◀ Geri</button><button class="btn gr" id="b-next" disabled>Araç seç ▶</button></div>
+  </div>
+</div>
+
+<div class="scr side" id="vehpane">
+  <div class="wrapL">
+    <div class="step">2 / 2</div><h2 id="veh-h">Aracını seç</h2>
+    <div class="grid vg" id="vgrid"></div>
+    <div class="cols" id="cols"></div>
+    <p class="s" id="vinfo" style="margin:8px 0 4px;font-size:13px">&nbsp;</p>
+    <p class="s" style="margin:0 0 8px;font-size:12px;opacity:.75">Tüm araçların motor gücü, hızı ve yol tutuşu eşittir; fark sadece görünüş ve boyut.</p>
+    <div class="row" style="justify-content:flex-start"><button class="btn g" id="b-vback">◀ Karakter</button><button class="btn gr" id="b-start" disabled>Yarış! 🏁</button></div>
   </div>
 </div>
 
@@ -138,7 +152,7 @@ p.s{max-width:620px;font-weight:600;opacity:.92;margin:0 0 14px;font-size:clamp(
 </div>
 
 <script type="module">
-import * as Y from './oyun.js?v=1';
+import * as Y from './oyun.js?v=2';
 const $=s=>document.querySelector(s);
 const isTouch=matchMedia('(pointer:coarse)').matches||'ontouchstart'in window;
 if(isTouch)$('#keyhelp').style.display='none';
@@ -154,11 +168,21 @@ $('#o-tilt').onclick=async()=>{Y.ac();if(!tilt&&window.DeviceOrientationEvent&&t
 let tiltSteer=0;addEventListener('deviceorientation',e=>{if(!tilt||e.beta==null)return;const ang=(screen.orientation&&screen.orientation.angle!=null)?screen.orientation.angle:(window.orientation||0);let v=ang===90?e.beta:ang===270||ang===-90?-e.beta:e.gamma;v=v/22;if(Math.abs(v)<.06)v=0;tiltSteer=Math.max(-1,Math.min(1,v))});
 /* ---- ekranlar ---- */
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));const fight=!id;$('#hud').classList.toggle('on',fight);$('#pad').classList.toggle('on',fight&&isTouch);$('#ps').classList.toggle('on',fight);$('#hm').style.display=fight?'none':''}
-const G=$('#grid');for(const id of Y.IDS){const D=Y.DRIVERS[id];const b=document.createElement('button');b.className='dv';b.dataset.id=id;b.innerHTML=`<i style="background:${D.paint}"></i><span>${D.name}<small>${D.veh}</small></span>`;b.onclick=()=>pick(id);G.appendChild(b)}
-function pick(id){me=id;try{localStorage.setItem('yr_me',id)}catch(e){}document.querySelectorAll('.dv').forEach(b=>b.classList.toggle('sel',b.dataset.id===id));$('#b-start').disabled=false;Y.previewCar(id);const D=Y.DRIVERS[id];$('#selinfo').innerHTML=`<b>${D.name}</b> · ${D.veh}`}
+const G=$('#grid');for(const id of Y.IDS){const D=Y.DRIVERS[id];const b=document.createElement('button');b.className='dv';b.dataset.id=id;b.innerHTML=`<i style="background:${D.shirt}"></i><span>${D.name}</span>`;b.onclick=()=>pick(id);G.appendChild(b)}
+let veh=null,col=null;try{veh=localStorage.getItem('yr_veh');col=localStorage.getItem('yr_col')}catch(e){}if(!Y.VEHICLES[veh])veh=null;
+const SIL={sedan:'M2 22h4a4 4 0 0 1 8 0h20a4 4 0 0 1 8 0h4v-5l-6-2-6-6H18l-7 6-8 2z',hatch:'M2 22h4a4 4 0 0 1 8 0h18a4 4 0 0 1 8 0h5v-9l-4-4H19l-8 6-8 2z',coupe:'M2 22h4a4 4 0 0 1 8 0h22a4 4 0 0 1 8 0h4v-4l-8-3-7-5H21l-9 6-9 2z',cabrio:'M3 22h4a4 4 0 0 1 8 0h18a4 4 0 0 1 8 0h5v-5l-6-1H22l-3-5-2 5-8 1-6 2z',minivan:'M2 22h4a4 4 0 0 1 8 0h22a4 4 0 0 1 8 0h4V8l-3-3H18l-9 7-7 3z',minibus:'M2 22h4a4 4 0 0 1 8 0h24a4 4 0 0 1 8 0h2V4H14l-6 7-6 3z',pikap:'M2 22h4a4 4 0 0 1 8 0h22a4 4 0 0 1 8 0h4v-7H30V8H18l-6 6-10 2z',traktor:'M4 22a4 4 0 0 1 8 0h18a7 7 0 0 1 14 0h3V3h-14v10H8l-4 3z'};
+const VG=$('#vgrid');for(const v of Y.VEH_IDS){const V=Y.VEHICLES[v];const b=document.createElement('button');b.className='dv';b.dataset.v=v;b.innerHTML=`<svg viewBox="0 0 50 26"><path d="${SIL[v]}" fill="#fff3dc"/></svg><span>${V.name}<small>${V.L.toFixed(2).replace('.',',')} m</small></span>`;b.onclick=()=>pickV(v);VG.appendChild(b)}
+const CO=$('#cols');for(const c of Y.COLORS){const b=document.createElement('button');b.style.background=c;b.dataset.c=c;b.onclick=()=>{col=c;try{localStorage.setItem('yr_col',c)}catch(e){}markC();prev()};CO.appendChild(b)}
+function markC(){document.querySelectorAll('#cols button').forEach(b=>b.classList.toggle('on',b.dataset.c===col))}
+function prev(){if(me)Y.previewCar(me,veh||'sedan',col||Y.DRIVERS[me].paint)}
+function pick(id){me=id;try{localStorage.setItem('yr_me',id)}catch(e){}document.querySelectorAll('#grid .dv').forEach(b=>b.classList.toggle('sel',b.dataset.id===id));$('#b-next').disabled=false;prev()}
+function pickV(v){veh=v;try{localStorage.setItem('yr_veh',v)}catch(e){}document.querySelectorAll('#vgrid .dv').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));$('#b-start').disabled=false;const V=Y.VEHICLES[v];
+  $('#vinfo').innerHTML=`<b>${V.name}</b> · ${V.ref} · ${V.L.toFixed(2).replace('.',',')} × ${V.W.toFixed(2).replace('.',',')} × ${V.H.toFixed(2).replace('.',',')} m`;prev()}
 $('#b-go').onclick=()=>{Y.ac();show('selpane');let v=null;try{v=localStorage.getItem('yr_me')}catch(e){}if(v&&Y.DRIVERS[v])pick(v)};
 $('#b-back').onclick=()=>{Y.clearPreview();show('s-title')};
-function start(){Y.clearPreview();Y.newRace(me,{diff});show(null);paused=false}
+$('#b-next').onclick=()=>{show('vehpane');$('#veh-h').textContent=Y.DRIVERS[me].name+' hangi araçla yarışsın?';if(!col)col=Y.DRIVERS[me].paint;markC();if(!veh){const c=Y.DRIVERS[me].car;veh=Y.VEHICLES[c]?c:'pikap'}pickV(veh)};
+$('#b-vback').onclick=()=>show('selpane');
+function start(){Y.clearPreview();Y.newRace(me,{diff,veh:veh||'sedan',color:col||Y.DRIVERS[me].paint});show(null);paused=false}
 $('#b-start').onclick=start;$('#b-again').onclick=start;$('#b-sel').onclick=()=>{Y.endRace();show('selpane');if(me)pick(me)};
 $('#ps').onclick=()=>{paused=true;show('s-pause')};$('#b-res').onclick=()=>{paused=false;show(null)};$('#b-quit').onclick=()=>{Y.endRace();show('s-title')};
 /* ---- dokunmatik ---- */
@@ -188,7 +212,7 @@ requestAnimationFrame(loop);
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(!e.target.closest('.scr'))e.preventDefault()},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&Y.race&&!Y.race.done){paused=true;show('s-pause')}});
-if(new URLSearchParams(location.search).has('debug')){window.__start=(id)=>{me=id;start()};window.__sim=(sec,inp,auto)=>{for(let i=0;i<sec*60;i++){if(inp)Object.assign(Y.input,inp);if(auto&&Y.race){const c=Y.race.me,T=Y.TRACK;const P=T.pts[(c.si+14)%T.N];let a=Math.atan2(P.p.x-c.x,P.p.z-c.z)-c.yaw;while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;Y.input.steer=Math.max(-1,Math.min(1,a*2.5));if(c.nuts>=10)Y.input.fire=true}Y.step(1/60,ui)}Y.render()};window.__err=[];}
+if(new URLSearchParams(location.search).has('debug')){window.__start=(id,v,c)=>{me=id;veh=v||'sedan';col=c||null;start()};window.__sim=(sec,inp,auto)=>{for(let i=0;i<sec*60;i++){if(inp)Object.assign(Y.input,inp);if(auto&&Y.race){const c=Y.race.me,T=Y.TRACK;const P=T.pts[(c.si+14)%T.N];let a=Math.atan2(P.p.x-c.x,P.p.z-c.z)-c.yaw;while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;Y.input.steer=Math.max(-1,Math.min(1,a*2.5));if(c.nuts>=10)Y.input.fire=true}Y.step(1/60,ui)}Y.render()};window.__err=[];}
 </script>
 </body>
 </html>
