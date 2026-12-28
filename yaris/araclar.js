@@ -109,7 +109,7 @@ const M={};function mats(){if(M.ok)return M;M.ok=1;
   M.headHouse=new THREE.MeshStandardMaterial({color:'#9ea4ab',metalness:1,roughness:.12});
   M.tail=new THREE.MeshPhysicalMaterial({color:'#7a0a0e',emissive:'#ff1a1a',emissiveIntensity:.55,roughness:.15,clearcoat:1});
   M.lens=new THREE.MeshPhysicalMaterial({color:'#ffffff',metalness:0,roughness:.02,transparent:true,opacity:.25,clearcoat:1,envMapIntensity:2});
-  M.amber=new THREE.MeshStandardMaterial({color:'#d07a10',emissive:'#ff9020',emissiveIntensity:.25,roughness:.2});
+  M.tail.name='tail';M.amber=new THREE.MeshStandardMaterial({color:'#d07a10',emissive:'#ff9020',emissiveIntensity:.25,roughness:.2});
   const ty=tyreTex(false);M.tyre=new THREE.MeshStandardMaterial({map:ty.t,normalMap:ty.n,roughness:.92,metalness:0});
   const tl=tyreTex(true);M.tyreLug=new THREE.MeshStandardMaterial({map:tl.t,normalMap:tl.n,roughness:.95});
   M.yellowRim=new THREE.MeshStandardMaterial({color:'#e8b21a',metalness:.4,roughness:.45});

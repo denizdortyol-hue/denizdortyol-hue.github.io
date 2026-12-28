@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Fındık Rallisi · Online oda</title>
+<meta name="description" content="Davet linkiyle odaya gel, Çaltumar'dan Ötekavli'ye 6 kişi birlikte yarışalım!">
+<meta name="theme-color" content="#1f4a2a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dörtyol Aile Oyun Salonu">
+<meta property="og:title" content="Fındık Rallisi · Odaya gel, yarışalım!">
+<meta property="og:description" content="Çaltumar'dan Ötekavli'ye 9 köyden geçen yarış. 6 kişi aynı anda, fındık topla, öndekine saldır!">
+<meta property="og:image" content="https://denizdortyol-hue.github.io/img/og-yaris.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Fredoka:wght@500;600;700&family=Outfit:wght@500;600;700;800;900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../ortak/stil.css?v=5">
+<style>
+*{-webkit-touch-callout:none}
+.chg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.chb{position:relative;border:3px solid #2a1d16;border-radius:14px;padding:8px 4px 6px;background:#f6e6c8;cursor:pointer;box-shadow:0 3px 0 #2a1d16;font:700 13px Fredoka,Outfit;color:#2a1d16;display:flex;flex-direction:column;align-items:center;gap:4px}
+.chb i.sw{width:26px;height:26px;border-radius:50%;border:2px solid #2a1d16}
+.chb svg{width:100%;height:26px}
+.chb.sel{outline:4px solid #ffcf3a;outline-offset:2px;background:#ffe9a8}
+.chb em{position:absolute;top:-8px;right:-4px;font-style:normal;font:800 10px Outfit;background:#fff3dc;border:1.5px solid #2a1d16;border-radius:8px;padding:1px 5px;max-width:90%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cols{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.cols button{width:30px;height:30px;border-radius:50%;border:3px solid #2a1d16;cursor:pointer;padding:0}.cols button.on{outline:3px solid #ffcf3a;outline-offset:2px}
+.pickinfo{margin:8px 0 0;font-weight:700;font-size:14px}
+body.race{overflow:hidden;touch-action:none;background:#0d1a10}
+body.race .wrap,body.race #bigtxt,body.race #mute{display:none}
+#s-game{padding:0;max-width:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:none;z-index:1}
+body.race #gl{display:block}
+#rhome{position:fixed;z-index:8;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));width:42px;height:42px;border-radius:13px;background:rgba(0,0,0,.45);color:#fff;font:800 18px Outfit;display:none;place-items:center;text-decoration:none}
+body.race #rhome{display:grid}
+#wait{position:fixed;z-index:9;left:50%;top:58%;transform:translate(-50%,-50%);background:rgba(10,20,10,.86);color:#ffe9b8;border-radius:16px;padding:12px 18px;font:700 15px Outfit;display:none;text-align:center;min-width:240px}
+#wait ol{text-align:left;margin:8px 0 0;padding-left:22px;font-size:14px}
+#rotx{position:fixed;inset:0;z-index:60;background:#0d1a10;color:#ffd34d;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px;font:700 20px Fredoka}
+@media (orientation:portrait) and (pointer:coarse){body.race #rotx{display:flex}}
+</style>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div class="wrap">
+<section class="scr on" id="s-enter"></section>
+<section class="scr" id="s-lobby"></section>
+</div>
+<section class="scr" id="s-game"></section>
+<canvas id="gl"></canvas>
+<a id="rhome" href="../../" title="Oyun Salonuna dön">⌂</a>
+<div id="wait"></div>
+<div id="rotx"><b style="font-size:60px">📱↻</b>Telefonu yan çevir,<br>yarış yatay ekranda oynanır.</div>
+<script src="../../ortak/ikon.js?v=1"></script>
+<script src="../../ortak/sohbet.js?v=3"></script>
+<script src="../../ortak/ekran.js?v=1"></script>
+<script src="../../ortak/oda.js?v=15"></script>
+<script type="module">
+import * as Y from '../oyun.js?v=3';
+import {setupRaceUI} from '../arayuz.js?v=1';
+const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DBG=new URLSearchParams(location.search).has('debug');
+const isTouch=matchMedia('(pointer:coarse)').matches||'ontouchstart'in window;
+const MIN_CARS=6;
+let ready=false;function boot(){if(ready)return;ready=true;Y.init($('#gl'))}
+const RU={};
+/* ---------- oda motoru (oda sahibinin tarayıcısında) ---------- */
+class Engine{
+  constructor(api,saved){this.api=api;this.picks={};this.match=null;this.done=false;this.result=null;if(saved)Object.assign(this,saved)}
+  reset(){this.match=null;this.done=false;this.result=null}
+  save(){return{picks:this.picks,match:this.match,done:this.done,result:this.result}}
+  start(pids,s){const P=pids.map(id=>this.api.P(id)).filter(Boolean);const used=new Set();const slots=[];
+    for(const p of P){let pk=this.picks[p.pid]||{};let c=pk.c&&Y.DRIVERS[pk.c]&&!used.has(pk.c)?pk.c:Y.IDS.find(i=>!used.has(i));used.add(c);const v=pk.v&&Y.VEHICLES[pk.v]?pk.v:Y.DRIVERS[c].car;slots.push({pid:p.pid,nick:p.nick,bot:!!p.bot,id:c,veh:Y.VEHICLES[v]?v:'sedan',col:pk.col||Y.DRIVERS[c].paint})}
+    let n=1;while(slots.length<MIN_CARS){const c=Y.IDS.find(i=>!used.has(i));used.add(c);const vs=Y.VEH_IDS;slots.push({pid:'cpu'+n,nick:'Bilgisayar',bot:true,cpu:true,id:c,veh:vs[(n*3+slots.length)%vs.length],col:Y.COLORS[(n*4+1)%Y.COLORS.length]});n++}
+    // oyuncular önde, bilgisayarlar arkada değil: karışık dizilsin
+    for(let i=slots.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]]}
+    this.match={id:Date.now().toString(36),slots,diff:s.diff==null?1:s.diff};this.done=false;this.result=null}
+  onMsg(a,d,p,host,phase){
+    if(a==='pick'&&phase==='lobby'&&d){const o=this.picks[p.pid]||{};if(d.c&&Y.DRIVERS[d.c])o.c=d.c;if(d.v&&Y.VEHICLES[d.v])o.v=d.v;if(typeof d.col==='string'&&/^#[0-9a-f]{6}$/i.test(d.col))o.col=d.col;this.picks[p.pid]=o;this.api.publish();return}
+    if(a==='st'&&phase==='game'){if(window.netIn)window.netIn(p.pid,d);return}
+    if(a==='fire'&&phase==='game'){if(window.netFireIn)window.netFireIn(p.pid,d);return}
+    if(a==='done'&&host&&phase==='game'&&this.match&&!this.done&&d.id===this.match.id){this.done=true;this.result={tab:d.tab};this.api.end(d.rank||[]);return}}
+  tick(){return false}
+  pub(){return{picks:this.picks,match:this.match,done:this.done,result:this.result}}
+  privFor(){return null}
+  migrate(o,n){if(this.picks[o]){this.picks[n]=this.picks[o];delete this.picks[o]}if(this.match)this.match.slots.forEach(s=>{if(s.pid===o)s.pid=n})}
+  leave(){}
+}
+const SIL={sedan:'M2 22h4a4 4 0 0 1 8 0h20a4 4 0 0 1 8 0h4v-5l-6-2-6-6H18l-7 6-8 2z',hatch:'M2 22h4a4 4 0 0 1 8 0h18a4 4 0 0 1 8 0h5v-9l-4-4H19l-8 6-8 2z',coupe:'M2 22h4a4 4 0 0 1 8 0h22a4 4 0 0 1 8 0h4v-4l-8-3-7-5H21l-9 6-9 2z',cabrio:'M3 22h4a4 4 0 0 1 8 0h18a4 4 0 0 1 8 0h5v-5l-6-1H22l-3-5-2 5-8 1-6 2z',minivan:'M2 22h4a4 4 0 0 1 8 0h22a4 4 0 0 1 8 0h4V8l-3-3H18l-9 7-7 3z',minibus:'M2 22h4a4 4 0 0 1 8 0h24a4 4 0 0 1 8 0h2V4H14l-6 7-6 3z',pikap:'M2 22h4a4 4 0 0 1 8 0h22a4 4 0 0 1 8 0h4v-7H30V8H18l-6 6-10 2z',traktor:'M4 22a4 4 0 0 1 8 0h18a7 7 0 0 1 14 0h3V3h-14v10H8l-4 3z'};
+const fmt=t=>{const m=Math.floor(t/60),s=(t%60).toFixed(1).padStart(4,'0');return`${m}:${s}`};
+const app=Oda.start({key:'yaris',title:'Fındık Rallisi',prefix:'aile-yaris/v1/',maxPlayers:8,minPlayers:1,bots:true,noLateJoin:true,handoff:'lobby',defaults:{diff:1},
+  icon:'<span style="font-size:88px;line-height:1">🏁</span>',tagline:"Çaltumar'dan Ötekavli'ye 9 köyden geçen yarış. 6 kişi aynı anda; eksik yerlere bilgisayar girer.",
+  how:['Oda kur, linki aileye gönder','Herkes karakterini ve aracını seçsin','Oda sahibi yarışı başlatsın'],Engine,
+  sanitize(s,o){const r={...o};if([0,1,2].includes(s.diff))r.diff=s.diff;return r},
+  playerNote:S=>{const n=S.players.length;return n>=MIN_CARS?`${n} yarışçı hazır.`:`${n} kişi var; kalan ${MIN_CARS-n} arabayı bilgisayar sürecek.`},
+  settingsHTML:`<label class="f">Bilgisayar sürücüleri</label><div class="seg" id="s-diff"><button data-v="0">Kolay</button><button data-v="1">Orta</button><button data-v="2">Zor</button></div>`,
+  showSettings(s){document.querySelectorAll('#s-diff button').forEach(b=>b.classList.toggle('on',+b.dataset.v===(s.diff==null?1:s.diff)))},
+  lobbyExtraHTML:`<div class="card" id="l-pick"><h3 class="h">1 · Karakterin</h3><div class="chg" id="chg"></div><h3 class="h" style="margin-top:14px">2 · Aracın</h3><div class="chg" id="vhg"></div><div class="cols" id="cols"></div><div class="pickinfo" id="pickinfo"></div>
+    <p class="mut" style="margin:8px 0 0;font-weight:700">Tüm araçların gücü eşit. Telefonu yan çevirerek oyna; gaz, fren ve yön tuşları ekranda.</p></div>`,
+  renderLobby:renderLobbyX,render:draw,onFast,final:finalInfo,onHostChange(){leaveRace()}});
+$('#s-diff').addEventListener('click',e=>{const b=e.target.closest('button');if(b)app.sendSettings({diff:+b.dataset.v})});
+const LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+(function(){const G=$('#chg');for(const id of Y.IDS){const D=Y.DRIVERS[id];const b=document.createElement('button');b.className='chb';b.dataset.id=id;b.innerHTML=`<i class="sw" style="background:${D.shirt}"></i>${D.name}<em></em>`;b.onclick=()=>{app.act('pick',{c:id});LSs('yr_me',id)};G.appendChild(b)}
+  const V=$('#vhg');for(const v of Y.VEH_IDS){const b=document.createElement('button');b.className='chb';b.dataset.v=v;b.innerHTML=`<svg viewBox="0 0 50 26"><path d="${SIL[v]}" fill="#2a1d16"/></svg>${Y.VEHICLES[v].name}`;b.onclick=()=>{app.act('pick',{v});LSs('yr_veh',v)};V.appendChild(b)}
+  const C=$('#cols');for(const c of Y.COLORS){const b=document.createElement('button');b.style.background=c;b.dataset.c=c;b.onclick=()=>{app.act('pick',{col:c});LSs('yr_col',c)};C.appendChild(b)}})();
+let autoPicked=false;
+function renderLobbyX(api){leaveRace();setTimeout(boot,400);const S=api.S,g=S.g||{},picks=g.picks||{};const mine=picks[api.pid]||{};
+  if(!autoPicked&&!mine.c){autoPicked=true;const c=LSg('yr_me'),v=LSg('yr_veh'),col=LSg('yr_col');const d={};if(c&&Y.DRIVERS[c])d.c=c;if(v&&Y.VEHICLES[v])d.v=v;if(col)d.col=col;if(Object.keys(d).length)setTimeout(()=>app.act('pick',d),300)}
+  document.querySelectorAll('#chg .chb').forEach(b=>{const id=b.dataset.id;b.classList.toggle('sel',id===mine.c);const who=S.players.filter(p=>p.pid!==api.pid&&(picks[p.pid]||{}).c===id).map(p=>p.nick);const e=b.querySelector('em');e.textContent=who.join(', ');e.style.display=who.length?'':'none'});
+  document.querySelectorAll('#vhg .chb').forEach(b=>b.classList.toggle('sel',b.dataset.v===mine.v));document.querySelectorAll('#cols button').forEach(b=>b.classList.toggle('on',b.dataset.c===mine.col));
+  const D=mine.c&&Y.DRIVERS[mine.c],V=mine.v&&Y.VEHICLES[mine.v];$('#pickinfo').innerHTML=D?`Sen: <b>${D.name}</b>${V?' · '+V.name:''}. Aynı karakteri iki kişi seçerse ikincisine boş bir karakter verilir.`:'Bir karakter ve bir araç seç. Seçmezsen sana boş olan biri verilir.'}
+/* ---------- yarış ---------- */
+let curId=null,mySlot=-1,M=null,lastSend=0,lastFast=0,evs=[],evSeq=0,seenEv=new Set(),endSent=false,firstFin=0,netSt={},running=false;
+function isHost(){return app.isHost()}
+function leaveRace(){if(!curId&&!running)return;curId=null;M=null;running=false;document.body.classList.remove('race');$('#wait').style.display='none';if(RU.showHUD)RU.showHUD(false);Y.endRace()}
+function draw(api){const S=api.S,g=S.g;if(S.phase!=='game'||!g||!g.match){leaveRace();return}boot();if(!RU.ui)Object.assign(RU,setupRaceUI(Y,{isTouch,onFinish:()=>{}}));
+  if(curId!==g.match.id){M=g.match;curId=M.id;endSent=false;firstFin=0;evs=[];seenEv=new Set();netSt={};mySlot=M.slots.findIndex(s=>s.pid===api.pid);const host=isHost();
+    const slots=M.slots.map((s,k)=>({id:s.id,veh:s.veh,col:s.col,pid:s.pid,label:Y.DRIVERS[s.id].name,sub:s.cpu?'bilgisayar':s.nick,ctl:k===mySlot?'me':(host&&s.bot)?'ai':'net'}));
+    const meId=mySlot>=0?M.slots[mySlot].id:M.slots[0].id;if(mySlot<0)slots[0].ctl=host&&M.slots[0].bot?'ai':'net';
+    Y.newRace(meId,{slots,diff:M.diff,intro:!(DBG&&/hizli/.test(location.search)),net:{onFire:(f,t)=>{if(isHost())addEv(f,t);else app.act('fire',{id:curId,f,t})}}});
+    if(mySlot<0)Y.race.me=Y.race.cars[0];try{document.activeElement&&document.activeElement.blur()}catch(e){}document.body.classList.add('race');RU.showHUD(true);running=true}
+  if(g.done)$('#wait').style.display='none'}
+function addEv(f,t){evs.push({q:++evSeq,f,t});if(evs.length>12)evs.shift()}
+/* oda sahibi: oyuncuların durumunu al, herkese dağıt */
+window.netIn=(pid,d)=>{if(!M||!d||d.id!==curId)return;const k=M.slots.findIndex(s=>s.pid===pid);if(k<0||k===mySlot)return;netSt[k]=d.s;Y.netState(k,d.s)};
+window.netFireIn=(pid,d)=>{if(!M||!d||d.id!==curId)return;const k=M.slots.findIndex(s=>s.pid===pid);if(k<0||d.f!==k)return;Y.netFire(d.f,d.t);addEv(d.f,d.t)};
+/* misafir: oda sahibinden gelen anlık durum */
+function onFast(m){if(!m||m.id!==curId||!Y.race||isHost())return;Y.setRaceTime(m.t);for(const row of m.c){const k=row[0];if(k!==mySlot)Y.netState(k,row.slice(1))}for(const e of m.e||[]){if(seenEv.has(e.q))continue;seenEv.add(e.q);if(e.f!==mySlot)Y.netFire(e.f,e.t)}}
+function tickNet(){const R=Y.race;if(!R||!curId)return;const now=performance.now();const me=R.cars[mySlot];
+  if(isHost()){if(now-lastFast>70){lastFast=now;const c=R.cars.map((car,k)=>{if(car.ctl==='net')return netSt[k]?[k,...netSt[k]]:null;return[k,...Y.carState(car)]}).filter(Boolean);app.fast({id:curId,t:+R.t.toFixed(2),c,e:evs})}
+    // bitiş: tüm oyuncular vardıysa ya da ilk varıştan 45 sn sonra
+    const humans=R.cars.filter((c,k)=>!M.slots[k].bot);if(!firstFin&&R.cars.some(c=>c.finished))firstFin=now;
+    if(!endSent&&firstFin&&(humans.every(c=>c.finished)||now-firstFin>45000)){endSent=true;setTimeout(()=>sendEnd(),2500)}}
+  else if(me&&now-lastSend>100){lastSend=now;app.act('st',{id:curId,s:Y.carState(me)})}
+  // varınca bekleme kutusu
+  const w=$('#wait');if(me&&me.finished&&!(app.S&&app.S.g&&app.S.g.done)){const list=R.order||R.cars;w.style.display='block';w.innerHTML=`🏁 Ötekavli'ye vardın! (${list.indexOf(me)+1}.)<br><small>Diğerleri bekleniyor…</small><ol>${list.map(c=>`<li>${esc(c.label)}${c.sub?' · '+esc(c.sub):''} ${c.finished?'— '+fmt(c.fin):''}</li>`).join('')}</ol>`}else w.style.display='none'}
+function sendEnd(){const R=Y.race;if(!R||!M)return;const list=R.order||R.cars;const n=list.length;const tab=list.map((c,i)=>({ch:c.id,label:c.label,sub:c.sub,ft:c.finished?+c.fin.toFixed(2):0}));
+  const rank=list.map((c,i)=>{const s=M.slots[c.k];return s.cpu?null:{pid:s.pid,nick:s.nick,bot:s.bot,score:n-i,ft:c.finished?+c.fin.toFixed(2):0}}).filter(Boolean);app.act('done',{id:curId,rank,tab})}
+function finalInfo(api){const g=api.S.g;if(!g||!g.result||!g.result.tab)return{};const tab=g.result.tab;
+  return{gecikme:1200,fmt:p=>p.ft?fmt(p.ft):'yolda kaldı',birim:'yarış',alt:`Ötekavli'de dede ile babanne bayrağı ${esc(tab[0].label)} için salladı!`,
+    ekHTML:`<h3>Ötekavli finiş sırası</h3><ul class="ek-sira">${tab.map((t,i)=>`<li><span class="no">${i===0?'🏆':i+1+'.'}</span><span class="nm">${esc(t.label)}</span><span class="ek-k">${esc(t.sub||'')} ${t.ft?fmt(t.ft):'—'}</span></li>`).join('')}</ul>`}}
+const HIZ=DBG?+(new URLSearchParams(location.search).get('hiz')||1):1;
+let last=0;function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!running||!Y.race)return;for(let k=0;k<HIZ;k++){RU.readInput();Y.step(HIZ>1?1/60:dt,RU.ui);tickNet()}Y.render()}
+requestAnimationFrame(loop);
+['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>{if(document.body.classList.contains('race'))e.preventDefault()},{passive:false}));
+document.addEventListener('touchmove',e=>{if(document.body.classList.contains('race')&&!e.target.closest('#ek-kutla,#wait'))e.preventDefault()},{passive:false});
+if(DBG){window.__Y=Y;window.__app=app}
+</script>
+</body>
+</html>
