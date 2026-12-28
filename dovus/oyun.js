@@ -28,6 +28,8 @@ const CH={
     sp:{key:'snore',name:'HORLAMA SALDIRISI!',desc:'Yere uzanıp öyle bir horlar (ve osurur) ki rakip uçup gider.'},quote:'Hrrr… Zzz…'},
   bade:{name:'Bade',col:'#c27ae0',look:{skin:'#f0c8a0',hair:'long',hairCol:'#3a2518',shirt:'#1d1622',pants:'#3b3f52'},h:1.0,spd:1.12,pow:0.92,hp:100,
     sp:{key:'teen',name:'ERGEN SALDIRISI!',desc:'Telefonu çıkarır, emo selfileri gören rakip çığlık atar.'},quote:'Fotoğrafımı kimseye atma!'},
+  nazan:{name:'Nazan',col:'#a9c4dc',look:{skin:'#e6ad84',hair:'long',hairCol:'#f4e6b8',sunglasses:true,shirt:'#a9c4dc',dress:'#a9c4dc',pants:'#e6ad84',shoes:'#ffffff'},h:1.0,spd:1.05,pow:1.0,hp:100,
+    sp:{key:'terlik',name:'ÇOCUĞUNU DÖVME SALDIRISI!',desc:'Çantasından çocuğunu çıkarır, terliği kapar. Toz bulutunu gören rakip dehşetten donar, sonra terlik ona uçar.'},quote:'Terliği görmedin mi daha?'},
 };
 const IDS=Object.keys(CH);
 
@@ -104,6 +106,7 @@ function drawHead(c,L,x,y,d,face,t,stout){const r=stout?27:25;c.save();c.transla
     else if(face==='hurt'){c.beginPath();c.moveTo(px-4,ey-3);c.lineTo(px+3,ey);c.lineTo(px-4,ey+3);c.stroke()}
     else{c.beginPath();c.arc(px,ey,3.4,0,7);c.fill()}};
   eye(ex-d*6);eye(ex+d*7);
+  if(L.sunglasses){c.fillStyle='#1d1622';c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.ellipse(ex-d*6,ey,7.5,5.5,0,0,7);c.ellipse(ex+d*8,ey,7.5,5.5,0,0,7);c.fill();c.beginPath();c.moveTo(ex-d*0.5,ey-1);c.lineTo(ex+d*2,ey-1);c.stroke();c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.arc(ex-d*8,ey-2,1.8,0,7);c.arc(ex+d*6,ey-2,1.8,0,7);c.fill()}
   if(L.glasses){c.lineWidth=2;c.beginPath();c.arc(ex-d*6,ey,7,0,7);c.moveTo(ex+d*14,ey);c.arc(ex+d*7,ey,7,0,7);c.stroke()}
   if(face==='angry'||face==='special'){c.lineWidth=3;c.beginPath();c.moveTo(ex-d*12,ey-11);c.lineTo(ex-d*2,ey-7);c.moveTo(ex+d*2,ey-7);c.lineTo(ex+d*12,ey-11);c.stroke()}
   if(L.beard){c.fillStyle=L.beard;c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.moveTo(-r*0.85,0);c.quadraticCurveTo(-r*0.6,r*1.05,d*4,r*1.12);c.quadraticCurveTo(r*0.75,r*0.95,r*0.92,r*0.05);c.quadraticCurveTo(d*4,r*0.45,-r*0.85,0);c.fill();c.stroke()}
@@ -149,7 +152,7 @@ let AC=null,muted=localStorage.getItem('dv_mute')==='1';
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 function tone(f,dur,type='square',vol=0.12,slide=0){const a=ac();if(!a||muted)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),a.currentTime+dur);g.gain.setValueAtTime(vol,a.currentTime);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+dur);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+dur)}
 function noise(dur,vol=0.2,freq=900,q=1){const a=ac();if(!a||muted)return;const n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),dd=b.getChannelData(0);for(let i=0;i<n;i++)dd[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q;const g=a.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}
-const VB={},VL={},VHAS=new Set(["bade_sp", "bahattin_sp", "cooz", "eniste_sp", "hanife_q", "hanife_sp", "leyla_q", "leyla_sp", "maksar_q", "maksar_sp", "melo_q", "melo_sp", "merve_q", "merve_sp", "muco_sp", "necla_q", "necla_sp", "win"]);
+const VB={},VL={},VHAS=new Set(["nazan_sp","bade_sp", "bahattin_sp", "cooz", "eniste_sp", "hanife_q", "hanife_sp", "leyla_q", "leyla_sp", "maksar_q", "maksar_sp", "melo_q", "melo_sp", "merve_q", "merve_sp", "muco_sp", "necla_q", "necla_sp", "win"]);
 function loadVoice(n){if(!VHAS.has(n))return Promise.resolve(null);if(VL[n])return VL[n];const a=ac();if(!a)return Promise.resolve(null);VL[n]=fetch(SESDIR+n+'.mp3?v=1').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(buf=>new Promise((res,rej)=>a.decodeAudioData(buf,res,rej))).then(b=>VB[n]=b).catch(()=>null);return VL[n]}
 function voice(n){const a=ac();if(!a||muted)return;const play=b=>{if(!b)return;const src=a.createBufferSource(),g=a.createGain();g.gain.value=1.4;src.buffer=b;src.connect(g);g.connect(a.destination);src.start()};if(VB[n])play(VB[n]);else loadVoice(n).then(play)}
 function preloadVoices(ids){for(const id of ids){loadVoice(id+'_sp');loadVoice(id+'_q')}loadVoice('win')}
@@ -184,7 +187,7 @@ function humanInput(pi){const m=KEYMAP[pi],o={};for(const k in m)o[k]=keysDown.h
 class Fighter{
   constructor(id,slot,team,x0,label){this.id=id;this.C=CH[id];this.slot=slot;this.team=team;this.x0=x0;this.label=label||CH[id].name;this.inp=null;this.reset()}
   reset(){const C=this.C;this.x=this.x0;this.y=GROUND;this.vx=0;this.vy=0;this.d=this.x0<W/2?1:-1;this.hp=C.hp;this.maxHp=C.hp;this.meter=0;this.spUsed=false;
-    this.st='idle';this.t=0;this.T=0;this.did=false;this.prev={};this.flash=0;this.face='normal';this.stunT=0;this.aiT=0;this.ai={};this.lying=false;this.phone=false}
+    this.st='idle';this.t=0;this.T=0;this.did=false;this.prev={};this.flash=0;this.face='normal';this.stunT=0;this.aiT=0;this.ai={};this.lying=false;this.phone=false;this.hideT=0}
   get grounded(){return this.y>=GROUND-0.5}
   get alive(){return this.st!=='ko'}
   set(st){if(this.st!==st){this.st=st;this.t=0;this.did=false}}
@@ -230,7 +233,7 @@ function damage(target,src,dmg,kb,stun,opts={}){const g=game;if(!target.alive||g
   if(target.hp<=0)ko(target,src);
   return real}
 function spark(x,y,col,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=120+Math.random()*260;game.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,life:0.35+Math.random()*0.25,col,r:3+Math.random()*3,g:600})}if(game.net)game.evq.push(['p',x,y,col,n])}
-function ko(loser,winner){const g=game;if(g.phase!=='fight')return;loser.set('ko');loser.lying=false;loser.phone=false;loser.vy=-380;loser.vx=Math.sign(loser.x-winner.x)*260;snd('ko');
+function ko(loser,winner){const g=game;if(g.phase!=='fight')return;loser.set('ko');loser.lying=false;loser.phone=false;loser.hideT=0;loser.vy=-380;loser.vx=Math.sign(loser.x-winner.x)*260;snd('ko');
   const alive=new Set(g.f.filter(f=>f.alive).map(f=>f.team));
   if(alive.size<=1){const wt=alive.size?[...alive][0]:winner.team;g.phase='ko';g.pt=0;g.slow=1.2;g.wins[wt]++;g.roundWinner=wt;g.drawRound=false;banner('NAKAVT!',g.f.length>2?`${teamName(wt)} raundu aldı`:'',2.2,'#ff6a4a')}
   else floatTxt(loser.x,loser.y-220*loser.C.h,'ELENDİ!','#ff8a6a')}
@@ -251,6 +254,7 @@ function doSpecial(f){const g=game,o=target(f)||f;f.spUsed=true;f.meter=0;f.set(
   else if(key==='fart'){g.fx.push({k:'fart',f,o,t:0,life:2.6,x:f.x,hit:false});sndLater(900,'fart')}
   else if(key==='snore'){g.fx.push({k:'snore',f,o,t:0,life:3.4,waves:[],n:0})}
   else if(key==='teen'){g.fx.push({k:'teen',f,o,t:0,life:3.0,n:0,cards:[]})}
+  else if(key==='terlik'){g.fx.push({k:'terlik',f,o,t:0,life:3.2,kx:f.x+f.d*48,d:f.d})}
   else if(key==='sevda'){g.fx.push({k:'sevda',f,o,t:0,life:3.4,x:f.d>0?-120:W+120,d:f.d,hit:false});sndLater(1900,'voice',f.id+'_q')}
   snd('voice',f.id+'_sp')}
 const KIDCOL=[['#ffcf4a','#3a2518'],['#ff7a8a','#5a3a20'],['#6fd08a','#2a1d16'],['#7cc4ff','#a8743f'],['#b07aff','#3a2518'],['#6a8ab0','#8a8480']];
@@ -283,12 +287,20 @@ function updFx(dt){const g=game;for(const e of g.fx){e.life-=dt;e.t=(e.t||0)+dt;
     if(e.t>0.5&&e.n<4&&e.t>0.5+e.n*0.42){e.n++;g.fx.push({k:'camflash',life:0.18});snd('tone',1800,0.05,'square',0.05);snd('noise',0.08,0.15,4000,1);
       e.cards.push({x:f.x+f.d*40,y:f.y-170*f.C.h,vx:f.d*520,rot:0,hit:false,i:e.n})}
     for(const c of e.cards){if(c.hit)continue;c.x+=c.vx*dt;c.rot+=dt*8;if(Math.abs(c.x-o.x)<40){c.hit=true;damage(o,f,c.i===4?8:5,c.i===4?300:100,c.i===4?1.4:0.25,{special:true,dizzy:c.i===4,sfx:'scream'});floatTxt(o.x,o.y-210*o.C.h,c.i===4?'AAAAA!':'Iyy!','#e6b0ff')}}}
+  else if(e.k==='terlik'){if(e.t<0.72)f.set('special');else if(e.t<1.7){f.set('special');f.hideT=1}else{f.hideT=0;if(f.st==='special')f.set('idle')}
+    if(e.t>0.45&&!e.puff){e.puff=1;spark(e.kx,GROUND-60,'#fff6e0',12);snd('noise',0.12,0.3,1200,0.6)}
+    if(e.t>0.7&&e.t<1.7&&Math.random()<dt*10){snd('tone',300+Math.random()*500,0.05,'square',0.05);floatTxt(f.x+f.d*20+(Math.random()-0.5)*70,GROUND-170-Math.random()*40,['ŞAK!','PAT!','ŞAP!'][Math.random()*3|0],'#ff9a3a')}
+    if(e.t>0.9&&!e.scare){e.scare=1;for(const en of enemies(f)){if(Math.abs(en.x-f.x)<620){damage(en,f,10,30,1.8,{special:true,unblockable:true,dizzy:true,sfx:'scream'});en.face='stun';floatTxt(en.x,en.y-215*en.C.h,'Dehşet!','#ffd34d')}}}
+    if(e.t>1.75&&!e.thrown){e.thrown=1;const T=target(f);if(T){const sx=f.x+f.d*30,sy=f.y-150*f.C.h,tx=T.x,ty=T.y-120*T.C.h,TT=0.45;g.fx.push({k:'slip',x:sx,y:sy,vx:(tx-sx)/TT,vy:(ty-sy)/TT-0.5*900*TT,g:900,life:1.2,owner:f,target:T,spin:0})}}}
+  else if(e.k==='slip'){e.vy+=e.g*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;e.spin+=dt*18;const T=e.target;if(!e.hit&&Math.abs(e.x-T.x)<34*T.C.h&&e.y>T.y-200*T.C.h&&e.y<T.y-10){e.hit=true;e.life=0;damage(T,e.owner,13,360,0.5,{special:true,launch:260,sfx:'kick'});floatTxt(e.x,e.y-12,'TERLİK!','#ff9a3a')}if(e.y>GROUND+10)e.life=0}
   else if(e.k==='sevda'){if(e.t<0.8)f.set('special');else if(f.st==='special')f.set('idle');
     if(e.t>0.8){e.x+=e.d*470*dt;if(Math.random()<dt*8)addPart({x:e.x,y:GROUND-200,vx:-e.d*40,vy:-50,life:1.2,col:'#ff6a8a',r:6,g:-10,heart:true});
       e.hits=e.hits||{};for(const en of enemies(f)){if(!e.hits[en.slot]&&Math.abs(e.x-en.x)<70){e.hits[en.slot]=1;damage(en,f,24,520,0.8,{special:true,unblockable:true,launch:460});floatTxt(en.x,en.y-220,'AŞKIM!','#ff8ab0')}}}}
   else if(e.k==='txt'){e.y-=40*dt}
  }
  g.fx=g.fx.filter(e=>e.life>0)}
+const KID={skin:'#f0c8a0',hair:'part',hairCol:'#5a3a20',shirt:'#ffcf4a',pants:'#3f6fb5'};
+function drawSlipper(c){c.fillStyle='#3a7ad0';c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.ellipse(0,0,20,9,0,0,7);c.fill();c.stroke();c.fillStyle='#e8eef8';c.beginPath();c.ellipse(-4,0,13,5,0,0,7);c.fill();c.strokeStyle='#ffcf4a';c.lineWidth=4;c.beginPath();c.moveTo(4,-8);c.quadraticCurveTo(10,0,4,8);c.stroke()}
 function drawSevda(c,x,y,d,t){const b=Math.abs(Math.sin(t*14))*6;c.save();c.translate(x,y-b);c.strokeStyle=INK;c.lineWidth=3;
   // eşek
   c.fillStyle='#9a9aa2';for(const lx of[-38,-20,22,38]){const a=Math.sin(t*14+lx)*0.4;c.save();c.translate(lx*d,-46);c.rotate(a);c.fillRect(-4,0,8,46);c.strokeRect(-4,0,8,46);c.restore()}
@@ -321,6 +333,12 @@ function drawFx(c){const g=game;for(const e of g.fx){
       c.fillStyle='#1d1622';c.font='700 8px Outfit';c.textAlign='center';c.fillText(['#mood','#yalnızım','#kimse','#anlamaz'][cd.i-1]||'#emo',0,24);c.restore()}}
   else if(e.k==='camflash'){c.save();c.globalAlpha=Math.max(0,e.life/0.18)*0.75;c.fillStyle='#fff';c.fillRect(0,0,W,H);c.restore()}
   else if(e.k==='sevda'&&e.t>0.8){drawSevda(c,e.x,GROUND+4,e.d,e.t)}
+  else if(e.k==='terlik'){const f=e.f,t=e.t;if(t>0.45&&t<0.75){c.save();c.globalAlpha=.9;drawFighter(c,{look:KID,h:.6},e.kx,GROUND+4,-e.d,POSES.idle(t),'happy',t);c.restore()}
+    if(t>0.7&&t<1.75){const cx=(f.x+e.kx)/2,cy=GROUND-95;c.save();c.strokeStyle=INK;c.lineWidth=3;for(let i=0;i<9;i++){const a=i*0.7+t*9,r=58+Math.sin(t*20+i)*10;c.fillStyle=i%2?'#f2e2c4':'#e6cfa4';c.beginPath();c.arc(cx+Math.cos(a)*r*.75,cy+Math.sin(a)*r*.55,32,0,7);c.fill();c.stroke()}
+      c.fillStyle='#ffe066';for(let i=0;i<4;i++){const a=t*7+i*1.6;star(c,cx+Math.cos(a)*70,cy-30+Math.sin(a)*40,9)}
+      const sa=t*30;c.save();c.translate(cx+Math.cos(sa)*55,cy+Math.sin(sa)*35);c.rotate(sa);drawSlipper(c);c.restore();c.restore()}
+    if(t>1.75&&t<3.1){c.save();c.globalAlpha=Math.min(1,(3.1-t)*2);drawFighter(c,{look:KID,h:.6},e.kx,GROUND+4,-e.d,POSES.stun(t),'hurt',t);c.restore()}}
+  else if(e.k==='slip'){c.save();c.translate(e.x,e.y);c.rotate(e.spin);drawSlipper(c);c.restore()}
   else if(e.k==='txt'){c.save();c.globalAlpha=Math.min(1,e.life*2);c.font='700 30px Fredoka,Outfit';c.textAlign='center';c.lineWidth=6;c.strokeStyle=INK;c.strokeText(e.s,e.x,e.y);c.fillStyle=e.col;c.fillText(e.s,e.x,e.y);c.restore()}
   else if(e.k==='flashName'){c.save();c.globalAlpha=Math.max(0,e.life)*0.6;c.fillStyle='#fff8d0';c.fillRect(0,0,W,H);c.restore()}
  }}
@@ -329,7 +347,7 @@ function drawFx(c){const g=game;for(const e of g.fx){
 function range(f,o,k){return ATK[k].reach*Math.max(1,f.C.h*0.95)+24*o.C.h}
 function aiInput(f,dt){const o=target(f),g=game;const I={};if(!o)return I;const D=[{react:0.42,blk:0.12,agg:0.45},{react:0.26,blk:0.3,agg:0.6},{react:0.14,blk:0.55,agg:0.75}][g.diff];
   const dist=Math.abs(o.x-f.x),toward=o.x>f.x?'right':'left',away=o.x>f.x?'left':'right';f.aiT-=dt;const A=f.ai;
-  if(f.meter>=100&&!f.spUsed&&Math.random()<dt*(1.2+g.diff)){const k=f.C.sp.key;const ok=k==='nuts'||k==='shake'||k==='stomp'||k==='family'||k==='snore'||k==='sevda'||dist<420;if(ok){I.special=true;return I}}
+  if(f.meter>=100&&!f.spUsed&&Math.random()<dt*(1.2+g.diff)){const k=f.C.sp.key;const ok=k==='nuts'||k==='shake'||k==='stomp'||k==='family'||k==='snore'||k==='sevda'||k==='terlik'||dist<420;if(ok){I.special=true;return I}}
   if((o.st==='punch'||o.st==='kick')&&dist<120&&!A.blockDecided){A.blockDecided=true;A.blocking=Math.random()<D.blk}
   if(o.st!=='punch'&&o.st!=='kick')A.blockDecided=false;
   if(A.blocking&&(o.st==='punch'||o.st==='kick')){I.block=true;return I}A.blocking=false;
@@ -513,6 +531,7 @@ function render(){const g=game;ctx.save();if(g&&g.shake>0)ctx.translate((Math.ra
   const order=[...g.f].sort((a,b)=>(a.alive?1:0)-(b.alive?1:0));
   for(const f of order){const P=poseFor(f);const face=f.st==='ko'?'ko':f.st==='stun'?'stun':f.st==='hit'?'hurt':f.st==='special'?'special':f.st==='win'?'happy':(f.st==='punch'||f.st==='kick'||f.st==='throw')?'angry':(f.face==='stun'?'stun':'normal');
     const rot=f.st==='ko'?-Math.PI/2*f.d*Math.min(1,f.t*3):f.lying?-Math.PI/2*f.d:0;
+    if(f.hideT&&f.st==='special')continue;
     ctx.save();if(f.flash>0&&Math.floor(f.flash*40)%2)ctx.globalAlpha=0.55;
     if(f.alive&&(f.st==='special'||(f.meter>=100&&!f.spUsed))){ctx.save();ctx.globalAlpha=0.35+0.2*Math.sin(f.T*12);ctx.fillStyle=f.C.col;ctx.beginPath();ctx.ellipse(f.x,f.y-95*f.C.h,62*f.C.h,110*f.C.h,0,0,7);ctx.fill();ctx.restore()}
     const HN=drawFighter(ctx,f.C,f.x,f.y+(f.st==='ko'||f.lying?-10:0),f.d,f.lying?POSES.idle(0):P,f.lying?'happy':face,f.T,{rot});ctx.restore();
