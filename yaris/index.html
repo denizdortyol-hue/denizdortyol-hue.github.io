@@ -113,7 +113,7 @@ p.s{max-width:620px;font-weight:600;opacity:.92;margin:0 0 14px;font-size:clamp(
 
 <button id="ps" title="Duraklat">⏸</button>
 <script type="module">
-import * as Y from './oyun.js?v=3';
+import * as Y from './oyun.js?v=4';
 import {setupRaceUI} from './arayuz.js?v=1';
 const $=s=>document.querySelector(s);
 const isTouch=matchMedia('(pointer:coarse)').matches||'ontouchstart'in window;
@@ -127,7 +127,7 @@ $('#o-q').onclick=()=>{Y.setQ(Y.Q==='hi'?'normal':'hi',true);location.reload()};
 const sLbl=()=>$('#o-snd').textContent=Y.muted?'🔇 Ses kapalı':'🔊 Ses açık';sLbl();$('#o-snd').onclick=()=>{Y.setMuted(!Y.muted);sLbl()};
 $('#o-diff').onclick=e=>{const b=e.target.closest('button');if(!b)return;diff=+b.dataset.v;document.querySelectorAll('#o-diff .chip').forEach(x=>x.classList.toggle('on',x===b))};
 const tLbl=()=>{$('#o-tilt').classList.toggle('on',RU.tilt);$('#o-tilt').textContent=RU.tilt?'📱 Eğerek sürüş: açık':'📱 Telefonu eğerek sür'};tLbl();$('#o-tilt').onclick=async()=>{await RU.toggleTilt();tLbl()};
-function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));const fight=!id;RU.showHUD(fight);$('#ps').classList.toggle('on',fight);$('#hm').style.display=fight?'none':''}
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));const fight=!id;RU.showHUD(fight);$('#ps').classList.toggle('on',fight);$('#hm').style.display=fight?'none':'';const k=$('#kredi');if(k)k.style.display=fight?'none':''}
 show('s-title');
 const G=$('#grid');for(const id of Y.IDS){const D=Y.DRIVERS[id];const b=document.createElement('button');b.className='dv';b.dataset.id=id;b.innerHTML=`<i style="background:${D.shirt}"></i><span>${D.name}</span>`;b.onclick=()=>pick(id);G.appendChild(b)}
 let veh=null,col=null;try{veh=localStorage.getItem('yr_veh');col=localStorage.getItem('yr_col')}catch(e){}if(!Y.VEHICLES[veh])veh=null;
@@ -143,7 +143,7 @@ $('#b-go').onclick=()=>{Y.ac();show('selpane');let v=null;try{v=localStorage.get
 $('#b-back').onclick=()=>{Y.clearPreview();show('s-title')};
 $('#b-next').onclick=()=>{show('vehpane');$('#veh-h').textContent=Y.DRIVERS[me].name+' hangi araçla yarışsın?';if(!col)col=Y.DRIVERS[me].paint;markC();if(!veh){const c=Y.DRIVERS[me].car;veh=Y.VEHICLES[c]?c:'pikap'}pickV(veh)};
 $('#b-vback').onclick=()=>show('selpane');
-function start(){Y.clearPreview();Y.newRace(me,{diff,veh:veh||'sedan',color:col||Y.DRIVERS[me].paint});show(null);paused=false}
+async function start(){const b=$('#b-start');const t0=b.textContent;b.textContent='Arabalar hazırlanıyor…';b.disabled=true;await Y.ready();b.textContent=t0;b.disabled=false;Y.clearPreview();Y.newRace(me,{diff,veh:veh||'sedan',color:col||Y.DRIVERS[me].paint});show(null);paused=false}
 $('#b-start').onclick=start;$('#b-again').onclick=start;$('#b-sel').onclick=()=>{Y.endRace();show('selpane');if(me)pick(me)};
 $('#ps').onclick=()=>{paused=true;show('s-pause')};$('#b-res').onclick=()=>{paused=false;show(null)};$('#b-quit').onclick=()=>{Y.endRace();show('s-title')};
 addEventListener('keydown',e=>{if(e.code==='Escape'&&Y.race&&!Y.race.done){paused=!paused;show(paused?'s-pause':null)}});
@@ -156,5 +156,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&Y.race&&!Y
 if(new URLSearchParams(location.search).has('debug')){window.__start=(id,v,c,o)=>{me=id;veh=v||'sedan';col=c||null;Y.clearPreview();Y.newRace(me,Object.assign({diff,veh,color:col||Y.DRIVERS[me].paint},o||{}));show(null)};
   window.__sim=(sec,inp,auto)=>{for(let i=0;i<sec*60;i++){if(inp)Object.assign(Y.input,inp);if(auto&&Y.race){const c=Y.race.me,T=Y.TRACK;const P=T.pts[Math.min(T.N-1,c.si+14)];let a=Math.atan2(P.p.x-c.x,P.p.z-c.z)-c.yaw;while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;Y.input.steer=Math.max(-1,Math.min(1,a*2.5));if(c.nuts>=10)Y.input.fire=true}Y.step(1/60,RU.ui)}Y.render()}}
 </script>
+<a href="./KAYNAKLAR.md" target="_blank" style="position:fixed;right:6px;bottom:4px;font:10px system-ui;color:rgba(255,255,255,.55);text-decoration:none;z-index:5" id="kredi">Araç modelleri: mint.gg, Innerscene (CC0) · "Asia 3D Assets" by PandhuWibowo (CC BY 4.0, değiştirildi)</a>
 </body>
 </html>

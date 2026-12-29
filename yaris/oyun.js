@@ -7,7 +7,7 @@ import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js';
 import {ShaderPass} from './vendor/jsm/postprocessing/ShaderPass.js';
 import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js';
-import {buildVehicle,VEHICLES,VEH_IDS,COLORS} from './araclar.js?v=2';
+import {buildVehicle,VEHICLES,VEH_IDS,COLORS,preloadVehicles,vehicleReady,fixNormals} from './araclar.js?v=3';
 import {buildWorld,T,VILLAGES,nearestFrom,trackInfo,onTrack,hAt,groundAt,clamp,lerp,rnd,reseed,fbm,noiseCanvas,heightToNormal,tex} from './dunya.js?v=1';
 import {makePerson,EXTRA} from './insanlar.js?v=1';
 import {EngineVoice,RoadSounds,engineType} from './ses.js?v=1';
@@ -34,6 +34,7 @@ export const IDS=Object.keys(DRIVERS);
 export const EQ={vmax:46,acc:13,grip:5.0,mass:1.2};// tüm araçların gücü eşit
 
 /* ---------------- sahne ---------------- */
+let READY=Promise.resolve();export function ready(){return READY}
 let renderer,scene,camera,composer,gradePass,sun,sky,sunDir;const finPeople=[];
 export function init(canvas){
   renderer=new THREE.WebGLRenderer({canvas,antialias:Q==='hi',powerPreference:'high-performance'});
@@ -49,12 +50,12 @@ export function init(canvas){
   scene.environment=pm.fromScene(es,0.03).texture;scene.environmentIntensity=0.9;
   scene.add(new THREE.HemisphereLight(0xd6e6f2,0x56663a,0.95));
   sun=new THREE.DirectionalLight(0xfff0d6,2.7);scene.add(sun,sun.target);sun.castShadow=Q==='hi';sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-75;sc.right=75;sc.top=75;sc.bottom=-75;sc.near=10;sc.far=460;sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.05;
-  buildWorld(scene,Q);buildNuts();buildObstacles();buildParticles();
+  READY=preloadVehicles(VEH_IDS);buildWorld(scene,Q);buildNuts();buildObstacles();buildParticles();
   // finişte dede ve babanne
   const F=T.finSpot;const dede=makePerson('dede',Object.assign({flag:true},EXTRA.dede)),bab=makePerson('babanne',EXTRA.babanne);
   dede.g.position.set(F.x,F.y,F.z);dede.g.rotation.y=F.face;dede.setMode('flag');bab.g.position.set(F.x+F.t.x*1.6+F.r.x*.4,F.y,F.z+F.t.z*1.6+F.r.z*.4);bab.g.rotation.y=F.face;bab.setMode('cheer');
   for(const p of[dede,bab]){p.g.userData.y0=p.g.position.y;scene.add(p.g);finPeople.push(p)}
-  if(Q==='hi'){composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),0.25,0.5,0.93));gradePass=new ShaderPass(GradeShader);composer.addPass(gradePass);composer.addPass(new OutputPass())}
+  if(Q==='hi'){composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));composer.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);if(!(c.r>=0.&&c.r<1e4)||!(c.g>=0.&&c.g<1e4)||!(c.b>=0.&&c.b<1e4))c=vec4(0.,0.,0.,1.);gl_FragColor=c;}'}));composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),0.25,0.5,0.93));gradePass=new ShaderPass(GradeShader);composer.addPass(gradePass);composer.addPass(new OutputPass())}
   addEventListener('resize',resize);resize()}
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(composer)composer.setSize(w,h)}
 const GradeShader={uniforms:{tDiffuse:{value:null},speed:{value:0},time:{value:0}},
@@ -68,12 +69,12 @@ function blobTex(){const c=document.createElement('canvas');c.width=c.height=64;
 let BLOB=null;
 function makeCar(id,vid,color){const D=DRIVERS[id];const A=buildVehicle(vid,color||D.paint,D);const S=A.spec;const V={...EQ,len:S.L,wid:S.W,camH:A.camH};
   BLOB=BLOB||blobTex();const sh=new THREE.Mesh(new THREE.PlaneGeometry(S.W*1.5,S.L*1.18),new THREE.MeshBasicMaterial({map:BLOB,transparent:true,depthWrite:false,opacity:.85}));sh.rotation.x=-Math.PI/2;sh.position.y=.04;A.g.add(sh);
-  let tail=null;A.g.traverse(o=>{if(o.isMesh){if(Q!=='hi')o.castShadow=false;if(o.material&&o.material.name==='tail'){tail=tail||o.material.clone();o.material=tail}}});
+  let tail=A.tail||null;A.g.traverse(o=>{if(o.isMesh){if(Q!=='hi')o.castShadow=false;if(!A.tail&&o.material&&o.material.name==='tail'){tail=tail||o.material.clone();o.material=tail}}});
   return{g:A.g,body:A.body,wheels:A.wheels,V,D,vid,paint:A.paint,driver:A.driver,tail}}
-function dent(car,wx,wz,amt){car.g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(car.body.matrixWorld).invert();const lp=new THREE.Vector3(wx,car.g.position.y+.8,wz).applyMatrix4(inv);
-  car.body.children.forEach(m=>{if(!m.geometry||!m.userData.dent)return;const p=m.geometry.attributes.position;const c=new THREE.Vector3(lp.x-m.position.x,lp.y-m.position.y,lp.z-m.position.z);let ch=false;
-    for(let i=0;i<p.count;i++){const dx=p.getX(i)-c.x,dy=p.getY(i)-c.y,dz=p.getZ(i)-c.z;const d2=dx*dx+dy*dy+dz*dz;if(d2<1.2){const f=(1-d2/1.2)*amt;const l=Math.sqrt(d2)||1;p.setXYZ(i,p.getX(i)-dx/l*f,p.getY(i)-dy/l*f*.4,p.getZ(i)-dz/l*f);ch=true}}
-    if(ch){p.needsUpdate=true;m.geometry.computeVertexNormals()}})}
+function dent(car,wx,wz,amt){car.g.updateMatrixWorld(true);const wp=new THREE.Vector3(wx,car.g.position.y+.8,wz);
+  car.body.traverse(m=>{if(!m.isMesh||!m.userData.dent)return;const sc=m.matrixWorld.getMaxScaleOnAxis()||1;const c=m.worldToLocal(wp.clone());const R2=1.2/(sc*sc),am=amt/sc;const p=m.geometry.attributes.position;let ch=false;
+    for(let i=0;i<p.count;i++){const dx=p.getX(i)-c.x,dy=p.getY(i)-c.y,dz=p.getZ(i)-c.z;const d2=dx*dx+dy*dy+dz*dz;if(d2<R2){const f=(1-d2/R2)*am;const l=Math.sqrt(d2)||1;p.setXYZ(i,p.getX(i)-dx/l*f,p.getY(i)-dy/l*f*.4,p.getZ(i)-dz/l*f);ch=true}}
+    if(ch){p.needsUpdate=true;m.geometry.computeVertexNormals();fixNormals(m.geometry)}})}
 
 /* ---------------- fındıklar ---------------- */
 let nutMesh,goldMesh;const nuts=[];
@@ -280,8 +281,8 @@ function idleCam(dt){const pv=window.__pv;const P=T.pts[pv?PV_I():T.iStart].p;
 export function render(){sky.position.copy(camera.position);if(composer)composer.render();else renderer.render(scene,camera)}
 export function setQ(q,user){Q=q;if(user){Qset=true;try{localStorage.setItem('yr_q',q)}catch(e){}}if(window.onYQ)window.onYQ(q)}
 export function standings(){return race?race.order||race.cars:[]}
-export function previewCar(id,vid,color){if(race)return;if(window.__pv)scene.remove(window.__pv.g);const m=makeCar(id,vid||'sedan',color);const P=T.pts[PV_I()];m.g.position.copy(P.p);m.g.rotation.y=Math.atan2(P.t.x,P.t.z);if(m.driver)m.driver.visible=true;scene.add(m.g);window.__pv=m}
+export function previewCar(id,vid,color){if(race)return;if(!vehicleReady(vid||'sedan')){const tok=window.__pvTok=Math.random();preloadVehicles([vid||'sedan']).then(()=>{if(window.__pvTok===tok)previewCar(id,vid,color)});}if(window.__pv)scene.remove(window.__pv.g);const m=makeCar(id,vid||'sedan',color);const P=T.pts[PV_I()];m.g.position.copy(P.p);m.g.rotation.y=Math.atan2(P.t.x,P.t.z);if(m.driver)m.driver.visible=true;scene.add(m.g);window.__pv=m}
 export function clearPreview(){if(window.__pv){scene.remove(window.__pv.g);window.__pv=null}}
 export function endRace(){if(race){race.cars.forEach(c=>{scene.remove(c.m.g);if(c.person)scene.remove(c.person.g)});race.crowd.forEach(p=>scene.remove(p.g));race.proj=[]}race=null;soundsStop()}
 export const TRACK=T;
-if(DBG)window.__Y={get race(){return race},input,T,setQ,where,get scene(){return scene},THREE};
+if(DBG)window.__Y={get race(){return race},input,T,setQ,where,get scene(){return scene},get camera(){return camera},THREE};

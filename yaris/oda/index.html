@@ -40,6 +40,7 @@ body.race #rhome{display:grid}
 #wait ol{text-align:left;margin:8px 0 0;padding-left:22px;font-size:14px}
 #rotx{position:fixed;inset:0;z-index:60;background:#0d1a10;color:#ffd34d;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px;font:700 20px Fredoka}
 @media (orientation:portrait) and (pointer:coarse){body.race #rotx{display:flex}}
+body.race .kredi{display:none}
 </style>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
 </head>
@@ -58,7 +59,7 @@ body.race #rhome{display:grid}
 <script src="../../ortak/ekran.js?v=1"></script>
 <script src="../../ortak/oda.js?v=15"></script>
 <script type="module">
-import * as Y from '../oyun.js?v=3';
+import * as Y from '../oyun.js?v=4';
 import {setupRaceUI} from '../arayuz.js?v=1';
 const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DBG=new URLSearchParams(location.search).has('debug');
@@ -112,10 +113,11 @@ function renderLobbyX(api){leaveRace();setTimeout(boot,400);const S=api.S,g=S.g|
   document.querySelectorAll('#vhg .chb').forEach(b=>b.classList.toggle('sel',b.dataset.v===mine.v));document.querySelectorAll('#cols button').forEach(b=>b.classList.toggle('on',b.dataset.c===mine.col));
   const D=mine.c&&Y.DRIVERS[mine.c],V=mine.v&&Y.VEHICLES[mine.v];$('#pickinfo').innerHTML=D?`Sen: <b>${D.name}</b>${V?' · '+V.name:''}. Aynı karakteri iki kişi seçerse ikincisine boş bir karakter verilir.`:'Bir karakter ve bir araç seç. Seçmezsen sana boş olan biri verilir.'}
 /* ---------- yarış ---------- */
-let curId=null,mySlot=-1,M=null,lastSend=0,lastFast=0,evs=[],evSeq=0,seenEv=new Set(),endSent=false,firstFin=0,netSt={},running=false;
+let modelsOK=false,waitM=0;let curId=null,mySlot=-1,M=null,lastSend=0,lastFast=0,evs=[],evSeq=0,seenEv=new Set(),endSent=false,firstFin=0,netSt={},running=false;
 function isHost(){return app.isHost()}
 function leaveRace(){if(!curId&&!running)return;curId=null;M=null;running=false;document.body.classList.remove('race');$('#wait').style.display='none';if(RU.showHUD)RU.showHUD(false);Y.endRace()}
 function draw(api){const S=api.S,g=S.g;if(S.phase!=='game'||!g||!g.match){leaveRace();return}boot();if(!RU.ui)Object.assign(RU,setupRaceUI(Y,{isTouch,onFinish:()=>{}}));
+  if(curId!==g.match.id&&!modelsOK){if(!waitM){waitM=1;Y.ready().then(()=>{modelsOK=true;waitM=0;draw(api)})}return}
   if(curId!==g.match.id){M=g.match;curId=M.id;endSent=false;firstFin=0;evs=[];seenEv=new Set();netSt={};mySlot=M.slots.findIndex(s=>s.pid===api.pid);const host=isHost();
     const slots=M.slots.map((s,k)=>({id:s.id,veh:s.veh,col:s.col,pid:s.pid,label:Y.DRIVERS[s.id].name,sub:s.cpu?'bilgisayar':s.nick,ctl:k===mySlot?'me':(host&&s.bot)?'ai':'net'}));
     const meId=mySlot>=0?M.slots[mySlot].id:M.slots[0].id;if(mySlot<0)slots[0].ctl=host&&M.slots[0].bot?'ai':'net';
@@ -148,5 +150,6 @@ requestAnimationFrame(loop);
 document.addEventListener('touchmove',e=>{if(document.body.classList.contains('race')&&!e.target.closest('#ek-kutla,#wait'))e.preventDefault()},{passive:false});
 if(DBG){window.__Y=Y;window.__app=app}
 </script>
+<a class="kredi" href="../KAYNAKLAR.md" target="_blank" style="position:fixed;right:6px;bottom:4px;font:10px system-ui;color:rgba(255,255,255,.55);text-decoration:none;z-index:5">Araç modelleri: mint.gg, Innerscene (CC0) · "Asia 3D Assets" by PandhuWibowo (CC BY 4.0, değiştirildi)</a>
 </body>
 </html>
