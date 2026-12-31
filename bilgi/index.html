@@ -87,7 +87,7 @@
   <div class="resbox" id="g-res" style="display:none"></div>
   <div class="dalga" id="g-dalga" aria-live="polite"></div>
   <ul class="mini" id="g-board"></ul>
-  <div class="row" id="g-host" style="margin-top:14px;display:none"><button class="btn" id="b-next">Sonraki soru</button><button class="btn ghost sm" id="b-dalga" style="display:none"></button><button class="btn ghost sm" id="b-end">Bitir</button></div>
+  <div class="row" id="g-host" style="margin-top:14px;display:none"><button class="btn" id="b-next">Sonraki soru</button><button class="btn ghost sm" id="b-dalga" style="display:none"></button><button class="btn ghost sm" id="b-p18" style="display:none"></button><button class="btn ghost sm" id="b-end">Bitir</button></div>
   <div class="fx"><button>😂</button><button>👏</button><button>😱</button><button>🔥</button><button>🤔</button><button>❤️</button></div>
 </section>
 </div>
@@ -113,7 +113,8 @@ const app=Oda.start({...M.ayar,title:'Aile Bilgi Yarışması',final:finalInfo,i
   how:['Oda kur, linki aileye gönder','Aileye özel soru da yaz','Hızlı ve doğru cevapla'],Engine,
   settingsHTML:`<label class="f">Oyun türü</label><div class="seg" id="s-mode"><button data-v="klasik">🏅 Klasik</button><button data-v="turnuva">⚔️ Turnuva</button></div>
    <p class="mut" id="s-modeinfo" style="margin:6px 0 0;font-weight:700"></p>
-   <div id="w-dalga"><label class="tog"><input type="checkbox" id="s-dalga"> 😜 Elenenle dalga geç: “Deniz malı elendi!” diye sesli söyler</label></div>
+   <div id="w-dalga"><label class="tog"><input type="checkbox" id="s-dalga"> 😜 Elenenle dalga geç: “Deniz malı elendi!” diye sesli söyler, kazananı da över</label>
+    <div id="w-p18"><label class="tog"><input type="checkbox" id="s-p18"> 🔞 +18 dalga: küfürlü sözler de karışsın</label></div></div>
    <div id="w-count"><label class="f">Soru sayısı</label><div class="seg" id="s-count"><button data-v="5">5</button><button data-v="10">10</button><button data-v="15">15</button><button data-v="20">20</button></div></div>
    <label class="f">Cevap süresi</label><div class="seg" id="s-time"><button data-v="10">10 sn</button><button data-v="20">20 sn</button><button data-v="30">30 sn</button></div>
    <label class="f">Konular</label><div class="seg" id="s-cats" style="flex-wrap:wrap">${ALLC.map(c=>`<button data-c="${c}" style="flex:0 1 auto">${Q_CATS[c]}</button>`).join('')}</div>
@@ -121,7 +122,7 @@ const app=Oda.start({...M.ayar,title:'Aile Bilgi Yarışması',final:finalInfo,i
    <label class="tog"><input type="checkbox" id="s-auto"> Cevap gösterildikten sonra otomatik geç</label>`,
   showSettings(s){const md=s.mode||'klasik';document.querySelectorAll('#s-mode button').forEach(b=>b.classList.toggle('on',b.dataset.v===md));$('#w-count').style.display=md==='turnuva'?'none':'';
     $('#s-modeinfo').textContent=md==='turnuva'?'Yanlış cevap veren ya da süreyi kaçıran elenir ve izler. Son kalan kazanır. Herkesin birer kez kullanabileceği 3 jokeri var: Yarı yarıya, Çift cevap, Pas.':'Herkes tüm soruları cevaplar; doğru ve hızlı olan çok puan alır.';document.querySelectorAll('#s-count button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.count));document.querySelectorAll('#s-time button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.time));
-    document.querySelectorAll('#s-cats button').forEach(b=>b.classList.toggle('on',s.cats.includes(b.dataset.c)));document.querySelectorAll('#s-level button').forEach(b=>b.classList.toggle('on',b.dataset.v===s.level));$('#s-auto').checked=s.auto;$('#s-dalga').checked=!!s.dalga;$('#w-dalga').style.display=(s.mode||'klasik')==='turnuva'?'':'none'},
+    document.querySelectorAll('#s-cats button').forEach(b=>b.classList.toggle('on',s.cats.includes(b.dataset.c)));document.querySelectorAll('#s-level button').forEach(b=>b.classList.toggle('on',b.dataset.v===s.level));$('#s-auto').checked=s.auto;$('#s-dalga').checked=!!s.dalga;$('#s-p18').checked=!!s.p18;$('#w-p18').style.display=s.dalga?'':'none';$('#w-dalga').style.display=(s.mode||'klasik')==='turnuva'?'':'none'},
   lobbyExtraHTML:`<div class="card"><h3 class="h">✍️ Aileye özel soru yaz</h3><p class="mut" style="margin:0 0 6px">"Dedemin köyü neresi?" gibi. Senin sorunda sen cevap vermezsin, diğerleri yarışır. Soruların bu telefonda saklanır, bir dahaki sefere yeniden yazmazsın.</p>
     <label class="f" for="cq">Soru</label><input class="t" id="cq" maxlength="140" placeholder="ör. Annemizin en sevdiği yemek hangisi?">
     <label class="f" for="ca">Doğru cevap</label><input class="t" id="ca" maxlength="50">
@@ -134,11 +135,13 @@ const app=Oda.start({...M.ayar,title:'Aile Bilgi Yarışması',final:finalInfo,i
 let seenKey='';function sendSeen(){const S=app.S;if(!S||S.phase!=='lobby')return;const k=S.code+'|'+(S.gameId||'')+'|'+app.pid;if(k===seenKey)return;seenKey=k;
   const m=seenMap(),now=Date.now(),h={};for(const x in m)h[x]=Math.max(0,Math.floor((now-m[x])/36e5));app.act('seen',{h})}
 function setFrom(id,attr){const v=[...document.querySelectorAll(id+' button.on')].map(b=>b.dataset[attr]);return v}
-function readSet(){return{mode:setFrom('#s-mode','v')[0]||'klasik',count:+(setFrom('#s-count','v')[0]||10),time:+(setFrom('#s-time','v')[0]||20),cats:setFrom('#s-cats','c'),level:setFrom('#s-level','v')[0]||'mix',auto:$('#s-auto').checked,dalga:$('#s-dalga').checked}}
+function readSet(){return{mode:setFrom('#s-mode','v')[0]||'klasik',count:+(setFrom('#s-count','v')[0]||10),time:+(setFrom('#s-time','v')[0]||20),cats:setFrom('#s-cats','c'),level:setFrom('#s-level','v')[0]||'mix',auto:$('#s-auto').checked,dalga:$('#s-dalga').checked,p18:$('#s-dalga').checked&&$('#s-p18').checked}}
 ['#s-mode','#s-count','#s-time','#s-level'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));app.sendSettings(readSet())}));
 $('#s-cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.classList.toggle('on');if(!$('#s-cats .on'))b.classList.add('on');app.sendSettings(readSet())});
 $('#s-auto').addEventListener('change',()=>app.sendSettings(readSet()));
 $('#s-dalga').addEventListener('change',()=>{if($('#s-dalga').checked)konus('Dalga modu açık');app.sendSettings(readSet())});
+$('#s-p18').addEventListener('change',()=>app.sendSettings(readSet()));
+$('#b-p18').addEventListener('click',()=>app.act('p18'));
 $('#b-dalga').addEventListener('click',()=>{const g=app.S&&app.S.g;if(g&&!g.dalga)konus('Dalga modu açık');app.act('dalga')});
 /* yazılan aile soruları bu cihazda saklanır; yeni odada tek dokunuşla eklenir */
 const savedQ=()=>{const a=LS.get('bq_mine',[]);return Array.isArray(a)?a:[]};let addedQ=new Set(),addedRoom=null;
@@ -158,7 +161,7 @@ const amAlive=g=>!g||g.mode!=='turnuva'||(g.alive||[]).includes(app.pid);
 let localPick=null,lastKey='',repeatToast=null;
 function render(){draw()}
 function draw(){const S=app.S,g=S&&S.g;if(!g)return;const me=app.me||{},pid=app.pid,key=g.i+'-'+g.phase,tur=g.mode==='turnuva',P=app.P||{};
-  if(g.phase==='final'){saveFinal(S);return}
+  if(g.phase==='final'){saveFinal(S);kazananOku(S,g);return}
   if(key!==lastKey){if(g.phase==='q'){localPick=null;if(lastKey)SND.turn();if(g.q&&g.cat!=='Aileden')markSeen(g.q)}if(g.phase==='reveal'&&g.rev){const r=g.rev.res[pid];if(r&&r.ok)SND.ok();else if(r&&!r.author&&!r.watch&&!r.pas)SND.bad()}lastKey=key}
   if(g.repeat&&repeatToast!==S.gameId&&g.phase==='q'){repeatToast=S.gameId;toast('Son 30 günde sorulmamış soru kalmadı; en uzun süredir sorulmayanlar geliyor.')}
   if(P.dbl!=null&&P.dbl>=0&&localPick===P.dbl)localPick=null;
@@ -188,19 +191,29 @@ function draw(){const S=app.S,g=S&&S.g;if(!g)return;const me=app.me||{},pid=app.
   const rank=S.players.slice().sort((a,b)=>tur?(al(b)-al(a))||(outQ(b)-outQ(a))||((g.scores[b.pid]||0)-(g.scores[a.pid]||0)):(g.scores[b.pid]||0)-(g.scores[a.pid]||0));
   $('#g-board').innerHTML=rank.map((p,i)=>{const r=rev?g.rev.res[p.pid]:null,o=tur&&!al(p);return`<li class="${p.pid===pid?'me':''}${o?' out':''}"><span>${tur?(o?'👀':'❤️'):i+1+'.'}</span>${av(p.nick)}<span class="nm">${esc(p.nick)}${!p.on?' 💤':''}</span>${o&&outQ(p)?`<span class="tg">${outQ(p)}. soruda elendi</span>`:''}${r&&r.pts?`<span class="gn">+${r.pts}</span>`:''}${!rev&&g.answered.includes(p.pid)?'✅':''}<b>${g.scores[p.pid]||0}</b></li>`}).join('');
   const bd=$('#b-dalga');bd.style.display=tur?'':'none';bd.textContent=g.dalga?'😜 Dalga: açık':'😐 Dalga: kapalı';bd.classList.toggle('on',!!g.dalga);
+  const b18=$('#b-p18');b18.style.display=tur&&g.dalga?'':'none';b18.textContent=g.p18?'🔞 +18: açık':'🔞 +18: kapalı';b18.classList.toggle('on',!!g.p18);
   dalgaGec(S,g,rev,nm);
   const h=app.isHost();$('#g-host').style.display=h?'flex':'none';$('#b-next').textContent=g.phase==='q'?'Cevabı göster':g.i+1>=g.n||g.over?'Sonuçlar':'Sonraki soru';}
 /* turnuvada elenenle dalga geçme: oda sahibi açar, herkesin telefonu sesli söyler.
    Sözler her oyunda karışık sırayla gelir; her telefonda aynı söz çıkar. */
 const DALGA=[n=>`${n} malı elendi`,n=>`${n} aptalı elendi`,n=>`${n} salağı elendi`,n=>`${n} öküzü elendi`,n=>`saf ${n} elendi`,n=>`${n} saftiriği elendi`,n=>`${n} cahili elendi`,
-  n=>`${n} sersemi elendi`,n=>`${n} budalası elendi`,n=>`${n} ahmağı elendi`,n=>`${n} şaşkını elendi`,
-  n=>`${n} sikiği elendi`,n=>`${n} amcık elendi`,n=>`${n} götü elendi`,n=>`${n} puştu elendi`];
-function dalgaSira(seed){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}const a=DALGA.map((_,i)=>i);for(let i=a.length-1;i>0;i--){h=Math.imul(h^(h>>>15),2246822507)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+  n=>`${n} sersemi elendi`,n=>`${n} budalası elendi`,n=>`${n} ahmağı elendi`,n=>`${n} şaşkını elendi`];
+/* +18 dalga: oda sahibi ayrıca açarsa bunlar da karışır */
+const DALGA18=[n=>`${n} sikiği elendi`,n=>`${n} amcığı elendi`,n=>`${n} götü elendi`,n=>`${n} puştu elendi`];
+/* dalga modunda turnuvanın sonunda kazananı över */
+const KAZAN=[n=>`Dünyanın en zeki insanı olan ${n} kazandı`,n=>`Yüce hünkârımız ${n} kazandı`,n=>`Destur! ${n} hazretleri kazandı. Selam durun`,
+  n=>`Ayağa kalkın! Tartışmasız şampiyon ${n} kazandı`,n=>`Yürüyen ansiklopedi ${n} kazandı`,n=>`Herkes ${n} önünde eğilsin. ${n} kazandı`,n=>`Dahi ${n} yine kazandı, siz hâlâ düşünün`];
+const KAZAN18=[n=>`${n} kazandı. Bokunu yiyin cahiller`,n=>`Destur! ${n} hazretleri kazandı. Selam durun koduğumunun cahilleri`,
+  n=>`${n} kazandı. Gidin bir kitap okuyun eşşoğlueşşekler`,n=>`${n} kazandı. Geri kalanınız siktirin gidin`,n=>`Yüce ${n} kazandı. Hepiniz götünüzle düşünüyorsunuz`];
+const dalgaL=g=>g.p18?DALGA.concat(DALGA18):DALGA,kazanL=g=>g.p18?KAZAN.concat(KAZAN18):KAZAN;
+function dalgaSira(seed,len){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}const a=[...Array(len).keys()];for(let i=a.length-1;i>0;i--){h=Math.imul(h^(h>>>15),2246822507)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function kazananSoz(S,g){if(!g||g.mode!=='turnuva'||!g.dalga||!g.rank||!g.rank[0])return null;const L=kazanL(g);return L[dalgaSira(S.gameId+'k',L.length)[0]](g.rank[0].nick||'?')}
+let kazanKey=null;function kazananOku(S,g){const c=kazananSoz(S,g);if(!c||kazanKey===S.gameId)return;kazanKey=S.gameId;setTimeout(()=>konus(c),1600)}
 let dalgaKey=null;
 function dalgaGec(S,g,rev,nm){const box=$('#g-dalga');const L=rev&&g.mode==='turnuva'&&g.dalga&&g.rev.outNow&&g.rev.outNow.length?g.rev.outNow:null;
   if(!L){box.classList.remove('on');if(!rev)dalgaKey=null;return}
-  const sira=dalgaSira(S.gameId),once=Object.values(g.out||{}).filter(q=>q<g.i+1).length;
-  const cumle=L.map((pid,j)=>{const n=(S.players.find(p=>p.pid===pid)||{}).nick||'?';return DALGA[sira[(once+j)%sira.length]](n)});
+  const DL=dalgaL(g),sira=dalgaSira(S.gameId,DL.length),once=Object.values(g.out||{}).filter(q=>q<g.i+1).length;
+  const cumle=L.map((pid,j)=>{const n=(S.players.find(p=>p.pid===pid)||{}).nick||'?';return DL[sira[(once+j)%sira.length]](n)});
   box.innerHTML=cumle.map(c=>`😜 ${esc(c)}!`).join('<br>');box.classList.add('on');
   const key=S.gameId+'-'+g.i;if(dalgaKey===key)return;dalgaKey=key;setTimeout(()=>cumle.forEach(konus),700)}
 /* sesli söyleme (telefonun Türkçe sesiyle) */
@@ -219,7 +232,7 @@ function saveFinal(S){const g=S.g,rank=g.rank||[];if(!rank.length)return;const g
 function finalInfo(api){const S=api.S,g=S.g;if(!g||!g.rank)return{};const rank=g.rank.map(r=>({...r,bot:false})),tur=g.mode==='turnuva',al=rank.filter(r=>r.alive);
   const x={rank,birim:'puan',ekHTML:`<h3>Yarışmanın özeti</h3><ul class="ek-sira">${rank.map(r=>`<li><span class="nm">${esc(r.nick)}</span><span class="ek-k">${r.ok} doğru${tur?(r.outQ?` · ${r.outQ}. soruda elendi`:' · ayakta kaldı'):''}${r.fast?` · ${r.fast} kez en hızlı`:''}</span></li>`).join('')}</ul>`};
   if(tur&&rank[0]){x.kazanan=[rank[0].pid];x.alt=al.length===1?`⚔️ ${rank[0].nick} son ayakta kalan oldu!`:al.length>1?`Sorular bitti, ayakta kalanların en yüksek puanlısı kazandı.`:`${rank[0].nick} turnuvada en uzun dayanan oldu.`;
-    x.baslik=rank[0].pid===api.pid?'Turnuvayı kazandın!':`${rank[0].nick} turnuvayı kazandı!`;x.fmt=p=>p.alive?`❤️ ${p.score}`:`${p.score} puan`}
+    x.baslik=rank[0].pid===api.pid?'Turnuvayı kazandın!':`${rank[0].nick} turnuvayı kazandı!`;const ks=kazananSoz(S,g);if(ks)x.alt=`😜 ${ks}!`;x.fmt=p=>p.alive?`❤️ ${p.score}`:`${p.score} puan`}
   return x}
 </script>
 <script src="../ortak/tamekran.js?v=1"></script>
