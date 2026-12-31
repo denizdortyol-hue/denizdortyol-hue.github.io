@@ -193,7 +193,8 @@ function draw(){const S=app.S,g=S&&S.g;if(!g)return;const me=app.me||{},pid=app.
 /* turnuvada elenenle dalga geçme: oda sahibi açar, herkesin telefonu sesli söyler.
    Sözler her oyunda karışık sırayla gelir; her telefonda aynı söz çıkar. */
 const DALGA=[n=>`${n} malı elendi`,n=>`${n} aptalı elendi`,n=>`${n} salağı elendi`,n=>`${n} öküzü elendi`,n=>`saf ${n} elendi`,n=>`${n} saftiriği elendi`,n=>`${n} cahili elendi`,
-  n=>`${n} sersemi elendi`,n=>`${n} budalası elendi`,n=>`${n} ahmağı elendi`,n=>`${n} şaşkını elendi`];
+  n=>`${n} sersemi elendi`,n=>`${n} budalası elendi`,n=>`${n} ahmağı elendi`,n=>`${n} şaşkını elendi`,
+  n=>`${n} sikiği elendi`,n=>`${n} amcık elendi`,n=>`${n} götü elendi`,n=>`${n} puştu elendi`];
 function dalgaSira(seed){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}const a=DALGA.map((_,i)=>i);for(let i=a.length-1;i>0;i--){h=Math.imul(h^(h>>>15),2246822507)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 let dalgaKey=null;
 function dalgaGec(S,g,rev,nm){const box=$('#g-dalga');const L=rev&&g.mode==='turnuva'&&g.dalga&&g.rev.outNow&&g.rev.outNow.length?g.rev.outNow:null;
