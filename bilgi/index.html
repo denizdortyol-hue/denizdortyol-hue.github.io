@@ -114,7 +114,7 @@ const app=Oda.start({...M.ayar,title:'Aile Bilgi Yarışması',final:finalInfo,i
   settingsHTML:`<label class="f">Oyun türü</label><div class="seg" id="s-mode"><button data-v="klasik">🏅 Klasik</button><button data-v="turnuva">⚔️ Turnuva</button></div>
    <p class="mut" id="s-modeinfo" style="margin:6px 0 0;font-weight:700"></p>
    <div id="w-dalga"><label class="tog"><input type="checkbox" id="s-dalga"> 😜 Elenenle dalga geç: “Deniz malı elendi!” diye sesli söyler, kazananı da över</label>
-    <div id="w-p18"><label class="tog"><input type="checkbox" id="s-p18"> 🔞 +18 dalga: küfürlü sözler de karışsın</label></div></div>
+    <div id="w-p18"><label class="tog"><input type="checkbox" id="s-p18"> 🔞 +18 dalga: yalnızca küfürlü sözler</label></div></div>
    <div id="w-count"><label class="f">Soru sayısı</label><div class="seg" id="s-count"><button data-v="5">5</button><button data-v="10">10</button><button data-v="15">15</button><button data-v="20">20</button></div></div>
    <label class="f">Cevap süresi</label><div class="seg" id="s-time"><button data-v="10">10 sn</button><button data-v="20">20 sn</button><button data-v="30">30 sn</button></div>
    <label class="f">Konular</label><div class="seg" id="s-cats" style="flex-wrap:wrap">${ALLC.map(c=>`<button data-c="${c}" style="flex:0 1 auto">${Q_CATS[c]}</button>`).join('')}</div>
@@ -198,14 +198,14 @@ function draw(){const S=app.S,g=S&&S.g;if(!g)return;const me=app.me||{},pid=app.
    Sözler her oyunda karışık sırayla gelir; her telefonda aynı söz çıkar. */
 const DALGA=[n=>`${n} malı elendi`,n=>`${n} aptalı elendi`,n=>`${n} salağı elendi`,n=>`${n} öküzü elendi`,n=>`saf ${n} elendi`,n=>`${n} saftiriği elendi`,n=>`${n} cahili elendi`,
   n=>`${n} sersemi elendi`,n=>`${n} budalası elendi`,n=>`${n} ahmağı elendi`,n=>`${n} şaşkını elendi`];
-/* +18 dalga: oda sahibi ayrıca açarsa bunlar da karışır */
+/* +18 dalga: oda sahibi açarsa yalnızca bunlar söylenir */
 const DALGA18=[n=>`${n} sikiği elendi`,n=>`${n} amcığı elendi`,n=>`${n} götü elendi`,n=>`${n} puştu elendi`];
 /* dalga modunda turnuvanın sonunda kazananı över */
 const KAZAN=[n=>`Dünyanın en zeki insanı olan ${n} kazandı`,n=>`Yüce hünkârımız ${n} kazandı`,n=>`Destur! ${n} hazretleri kazandı. Selam durun`,
   n=>`Ayağa kalkın! Tartışmasız şampiyon ${n} kazandı`,n=>`Yürüyen ansiklopedi ${n} kazandı`,n=>`Herkes ${n} önünde eğilsin. ${n} kazandı`,n=>`Dahi ${n} yine kazandı, siz hâlâ düşünün`];
 const KAZAN18=[n=>`${n} kazandı. Bokunu yiyin cahiller`,n=>`Destur! ${n} hazretleri kazandı. Selam durun koduğumunun cahilleri`,
   n=>`${n} kazandı. Gidin bir kitap okuyun eşşoğlueşşekler`,n=>`${n} kazandı. Geri kalanınız siktirin gidin`,n=>`Yüce ${n} kazandı. Hepiniz götünüzle düşünüyorsunuz`];
-const dalgaL=g=>g.p18?DALGA.concat(DALGA18):DALGA,kazanL=g=>g.p18?KAZAN.concat(KAZAN18):KAZAN;
+const dalgaL=g=>g.p18?DALGA18:DALGA,kazanL=g=>g.p18?KAZAN18:KAZAN;
 function dalgaSira(seed,len){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}const a=[...Array(len).keys()];for(let i=a.length-1;i>0;i--){h=Math.imul(h^(h>>>15),2246822507)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function kazananSoz(S,g){if(!g||g.mode!=='turnuva'||!g.dalga||!g.rank||!g.rank[0])return null;const L=kazanL(g);return L[dalgaSira(S.gameId+'k',L.length)[0]](g.rank[0].nick||'?')}
 let kazanKey=null;function kazananOku(S,g){const c=kazananSoz(S,g);if(!c||kazanKey===S.gameId)return;kazanKey=S.gameId;setTimeout(()=>konus(c),1600)}
