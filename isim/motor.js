@@ -86,7 +86,9 @@ class Host{
       const cats=Array.isArray(m.cats)?[...new Set(m.cats.filter(ok))].slice(0,10):st.cats.filter(ok);
       R.settings={cats:cats.length>=3?cats:st.cats.filter(ok).length>=3?st.cats.filter(ok):PRESETS.klasik.cats.slice(),custom,
         time:[30,45,60,90,120,180].includes(+m.time)?+m.time:st.time,rounds:[3,5,7,10].includes(+m.rounds)?+m.rounds:st.rounds,
-        stop:!!m.stop,easy:!!m.easy,surprise:!!m.surprise,extra:st.extra||{}};this.publish()}return;
+        stop:!!m.stop,easy:!!m.easy,surprise:!!m.surprise,dalga:!!m.dalga,p18:!!m.dalga&&!!m.p18,extra:st.extra||{}};this.publish()}return;
+    case'dalga':{if(!host)return;R.settings.dalga=!R.settings.dalga;if(!R.settings.dalga)R.settings.p18=false;this.publish()}return;
+    case'p18':{if(!host||!R.settings.dalga)return;R.settings.p18=!R.settings.p18;this.publish()}return;
     case'extra':{if(!host||R.phase!=='lobby'||!R.players[m.target])return;const v=[0,15,30,60].includes(+m.sec)?+m.sec:0;R.settings.extra=Object.assign({},R.settings.extra);if(v)R.settings.extra[m.target]=v;else delete R.settings.extra[m.target];this.publish()}return;
     case'start':if(host&&R.phase==='lobby'){if(this.net.server)this.ogrenAl(m.learn);R.hist=[];R.carry={};R.round=0;R.used=[];R.finalFunny=null;R.gameId=R.code+'-'+Date.now().toString(36);this.startRound()}return;
     case'ans':{if(m.round!==R.round)return;const okTime=R.phase==='play'||R.phase==='checking';if(!okTime||Date.now()>this.personalEnd(m.pid)+2500)return;
