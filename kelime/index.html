@@ -54,6 +54,9 @@
 .missed span{background:#ece6f6;border-radius:999px;padding:2px 8px;font-weight:800;font-size:14px}
 .bigtime{font:800 22px Outfit,Nunito,sans-serif}
 #s-lens{flex-wrap:nowrap;gap:5px}#s-lens button{flex:1 1 0;min-width:0;padding:0 2px}
+.tog{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-weight:800;font-size:15px;line-height:1.3}.tog input{width:22px;height:22px;flex:none;accent-color:#c9a24a}
+.dalga{margin:0 0 12px;text-align:center;font:800 20px/1.25 Fraunces,Georgia,serif;color:#fbf5e9;background:rgba(138,50,66,.75);border:2px solid rgba(251,245,233,.35);border-radius:18px;padding:12px 14px;animation:dlg .5s ease}@keyframes dlg{0%{transform:scale(.7) rotate(-4deg);opacity:0}60%{transform:scale(1.06) rotate(1deg)}}
+#g-host .btn.on{background:#8a3242;color:#fbf5e9}
 </style>
 </head>
 <body>
@@ -68,7 +71,7 @@
   <div class="cur"><button class="btn ghost sm" id="b-back" aria-label="Son harfi sil">⌫</button><b id="g-word"></b><button class="btn grn sm" id="b-send">Gönder</button></div>
   <p class="mut" style="color:#fff;opacity:.85;text-align:center;font-weight:700;margin:0;font-size:14px">Yan yana (çapraz da olur) harflere sırayla dokun ya da parmağını kaydır. En az 3 harf. Aynı kareyi bir kelimede iki kez kullanamazsın.</p>
   <div class="found" id="g-found"></div>
-  <div class="row" id="g-host" style="margin-top:14px;display:none"><button class="btn ghost sm" id="b-stop">Turu bitir</button></div>
+  <div class="row" id="g-host" style="margin-top:14px;display:none"><button class="btn ghost sm" id="b-dalga"></button><button class="btn ghost sm" id="b-p18" style="display:none"></button><button class="btn ghost sm" id="b-stop">Turu bitir</button></div>
   <div class="fx"><button>😂</button><button>👏</button><button>😱</button><button>🔥</button><button>🤔</button><button>❤️</button></div>
 </section>
 </div>
@@ -91,15 +94,19 @@ const app=Oda.start({...M.ayar,title:'Kelime Avı',final:a=>finalInfo(a),icon:IK
     <label class="f">Tur sayısı</label><div class="seg" id="s-rounds"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button></div>
     <label class="f">Sayılan kelimeler</label><div class="seg" id="s-lens">${LENS.map(n=>`<button data-v="${n}">${n===10?'10+':n}</button>`).join('')}</div>
     <p class="mut" style="margin:6px 0 0;font-weight:700;font-size:14px">Kapattığın uzunluktaki kelimeler kabul edilmez, puan almaz. En az bir uzunluk açık kalır.</p>
+    <div id="w-dalga"><label class="tog"><input type="checkbox" id="s-dalga"> 😜 Sonuncuyla dalga geç: her tur sonunda “Deniz malı sonuncu oldu!” diye sesli söyler, sonunda kazananı över</label>
+      <div id="w-p18"><label class="tog"><input type="checkbox" id="s-p18"> 🔞 +18 dalga: yalnızca küfürlü sözler</label></div></div>
     <p class="mut" style="margin:8px 0 0;font-weight:700;font-size:14px">Puan: 3-4 harf 1 · 5 harf 2 · 6 harf 3 · 7 harf 5 · 8+ harf 11. Kimsenin bulamadığı kelime çift puan.</p>`,
-  showSettings(s){for(const k of['size','time','rounds'])document.querySelectorAll('#s-'+k+' button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s[k]));const L=Array.isArray(s.lens)?s.lens:LENS;document.querySelectorAll('#s-lens button').forEach(b=>b.classList.toggle('on',L.includes(+b.dataset.v)))},
+  showSettings(s){for(const k of['size','time','rounds'])document.querySelectorAll('#s-'+k+' button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s[k]));const L=Array.isArray(s.lens)?s.lens:LENS;document.querySelectorAll('#s-lens button').forEach(b=>b.classList.toggle('on',L.includes(+b.dataset.v)));$('#s-dalga').checked=!!s.dalga;$('#s-p18').checked=!!s.p18;$('#w-p18').style.display=s.dalga?'':'none'},
   onNote(d){const el=$('#g-word');const M={ok:'',dup:'Bunu zaten buldun',short:'En az 3 harf',len:`${[...(d.w||'')].length} harfli kelimeler bu oyunda kapalı`,grid:'Tabloda yok',dict:'Sözlükte yok',time:'Süre doldu'};
     if(d.r==='ok'){SND.ok();lastNew=d.w;el.textContent=up(d.w)+' ✓';el.className='ok';flashGrid(true)}else{SND.bad();el.textContent=M[d.r]||'Olmadı';el.className='bad';flashGrid(false)}clearTimeout(window.__nt);window.__nt=setTimeout(()=>{if(!path.length){el.textContent='';el.className=''}},1600)},
   render:draw});
 for(const k of['size','time','rounds'])$('#s-'+k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#s-'+k).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
   sendSet()});
 const readLens=()=>[...document.querySelectorAll('#s-lens button.on')].map(b=>+b.dataset.v);
-function sendSet(){const v=id=>+($('#s-'+id+' .on')?.dataset.v);app.sendSettings({size:v('size'),time:v('time'),rounds:v('rounds'),lens:readLens()})}
+function sendSet(){const v=id=>+($('#s-'+id+' .on')?.dataset.v);app.sendSettings({size:v('size'),time:v('time'),rounds:v('rounds'),lens:readLens(),dalga:$('#s-dalga').checked,p18:$('#s-dalga').checked&&$('#s-p18').checked})}
+$('#s-dalga').addEventListener('change',()=>{if($('#s-dalga').checked)konus('Dalga modu açık');$('#w-p18').style.display=$('#s-dalga').checked?'':'none';sendSet()});
+$('#s-p18').addEventListener('change',sendSet);
 $('#s-lens').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;b.classList.toggle('on');if(!readLens().length){b.classList.add('on');toast('En az bir uzunluk açık kalmalı.');return}sendSet()});
 
 let path=[],lastNew=null,gridKey='',resShown=null,dragging=false;
@@ -120,6 +127,8 @@ grid.addEventListener('pointermove',e=>{if(!dragging)return;const el=document.el
 window.addEventListener('pointerup',()=>{if(dragging&&path.length>=3&&movedMulti)sendWord();dragging=false;movedMulti=false});
 let movedMulti=false;grid.addEventListener('pointermove',()=>{if(dragging&&path.length>1)movedMulti=true});
 $('#b-send').addEventListener('click',sendWord);$('#b-back').addEventListener('click',()=>{path.pop();setWord()});
+$('#b-dalga').addEventListener('click',()=>{const g=app.S&&app.S.g;if(g&&!g.dalga)konus('Dalga modu açık');app.act('dalga')});
+$('#b-p18').addEventListener('click',()=>app.act('p18'));
 $('#b-stop').addEventListener('click',()=>{if(confirm('Tur şimdi bitirilsin mi?'))app.act('stop')});
 
 
@@ -129,12 +138,39 @@ function draw(){const S=app.S,g=S&&S.g;if(!g)return;const pid=app.pid;
     grid.innerHTML=g.grid.length?g.grid.map((l,i)=>`<div class="lt" data-i="${i}">${up(l)}</div>`).join(''):`<div class="wait" style="grid-column:1/-1">Harfler karıştırılıyor…</div>`;setWord();if(g.grid.length)SND.turn()}
   const mine=(app.P&&app.P.words)||[];$('#g-found').innerHTML=mine.slice().reverse().map(w=>`<span class="${w===lastNew?'new':''}">${up(w)}</span>`).join('');
   $('#g-prog').innerHTML=S.players.map(p=>`<span>${esc(p.nick)}: ${g.counts[p.pid]||0}</span>`).join('')+(g.allN?`<span>Tabloda ~${g.allN} kelime var</span>`:'');
-  $('#g-host').style.display=app.isHost()&&g.phase==='play'?'flex':'none';showRes(g)}
+  $('#g-host').style.display=app.isHost()&&g.phase==='play'?'flex':'none';
+  const bd=$('#b-dalga');bd.textContent=g.dalga?'😜 Dalga: açık':'😐 Dalga: kapalı';bd.classList.toggle('on',!!g.dalga);const b18=$('#b-p18');b18.style.display=g.dalga?'':'none';b18.textContent=g.p18?'🔞 +18: açık':'🔞 +18: kapalı';b18.classList.toggle('on',!!g.p18);
+  dalgaOku(g);showRes(g)}
 setInterval(()=>{const g=app.S&&app.S.g;if(!g||g.phase!=='play'){if(g&&g.phase!=='play')$('#g-time').textContent='';return}const now=app.hnow(),left=g.endsAt-now,T=g.endsAt-g.t0;
   if(now<g.t0){$('#g-time').textContent='Hazır ol: '+Math.ceil((g.t0-now)/1000);return}$('#g-time').textContent=left>0?`${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`:'Süre doldu';
   const t=$('#g-timer');t.firstChild.style.width=Math.max(0,100*left/T)+'%';t.classList.toggle('low',left<15000)},250);
+/* dalga modu: oda sahibi açar; her tur sonunda o turun sonuncusuyla sesli dalga geçilir, oyun sonunda kazanan övülür.
+   Sözler her oyunda karışık sırayla gelir; her telefonda aynı söz çıkar. */
+const DALGA=[n=>`${n} malı sonuncu oldu`,n=>`${n} aptalı en az kelimeyi buldu`,n=>`${n} salağı harfleri bile okuyamadı`,n=>`${n} öküzü yine sonuncu`,n=>`saf ${n} sonuncu kaldı`,
+  n=>`${n} saftiriği kelime bulamadı`,n=>`${n} cahili alfabeyi unuttu`,n=>`${n} sersemi sonuncu oldu`,n=>`${n} budalası sözlük görmemiş`,n=>`${n} ahmağı en dipte`,n=>`${n} şaşkını harfleri birleştiremedi`];
+const DALGA18=[n=>`${n} sikiği sonuncu oldu`,n=>`${n} amcığı en az kelimeyi buldu`,n=>`${n} götü yine sonuncu`,n=>`${n} puştu kelime bulamadı`];
+const KAZAN=[n=>`Yürüyen sözlük ${n} kazandı`,n=>`Dünyanın en zeki insanı olan ${n} kazandı`,n=>`Yüce hünkârımız ${n} kazandı`,n=>`Destur! ${n} hazretleri kazandı. Selam durun`,
+  n=>`Ayağa kalkın! Tartışmasız şampiyon ${n} kazandı`,n=>`Türk Dil Kurumu ${n} önünde eğilsin. ${n} kazandı`,n=>`Kelime dahisi ${n} yine kazandı, siz hâlâ harf arayın`];
+const KAZAN18=[n=>`${n} kazandı. Bokunu yiyin cahiller`,n=>`Destur! ${n} hazretleri kazandı. Selam durun koduğumunun cahilleri`,
+  n=>`${n} kazandı. Gidin bir kitap okuyun eşşoğlueşşekler`,n=>`${n} kazandı. Geri kalanınız siktirin gidin`,n=>`Yüce ${n} kazandı. Hepiniz götünüzle düşünüyorsunuz`];
+function dalgaSira(seed,len){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}const a=[...Array(len).keys()];for(let i=a.length-1;i>0;i--){h=Math.imul(h^(h>>>15),2246822507)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+/* o turun sonuncuları (en az puan; beraberlikte en çok ikisi, herkes eşitse kimse) */
+function dalgaCumle(g){const S=app.S;if(!g||!g.dalga||!g.res||g.res.rows.length<2)return[];const rows=g.res.rows,min=Math.min(...rows.map(r=>r.pts));
+  if(rows.every(r=>r.pts===min))return[];const son=rows.filter(r=>r.pts===min).slice(0,2);const L=g.p18?DALGA18:DALGA,sira=dalgaSira(S.gameId,L.length);
+  return son.map((r,j)=>L[sira[(g.round-1+j)%sira.length]]((S.players.find(p=>p.pid===r.pid)||{}).nick||'?'))}
+function kazananSoz(g){if(!g||!g.dalga||!g.done||!g.rank||g.rank.length<2||!g.rank[0])return null;const L=g.p18?KAZAN18:KAZAN;return L[dalgaSira(app.S.gameId+'k',L.length)[0]](g.rank[0].nick||'?')}
+let dalgaKey=null;
+function dalgaOku(g){if(g.phase!=='result'){return}const key=app.S.gameId+'-'+g.round;if(dalgaKey===key)return;dalgaKey=key;
+  const c=dalgaCumle(g),k=kazananSoz(g);if(!c.length&&!k)return;setTimeout(()=>{c.forEach(konus);if(k)setTimeout(()=>konus(k),c.length?400:0)},900)}
+/* sesli söyleme (telefonun Türkçe sesiyle) */
+let trSes=null;
+function sesSec(){try{const v=speechSynthesis.getVoices();trSes=v.find(x=>/^tr(-|_|$)/i.test(x.lang))||null}catch(e){}}
+try{sesSec();speechSynthesis.onvoiceschanged=sesSec}catch(e){}
+function konus(t){if(!('speechSynthesis'in window))return;try{if(localStorage.getItem('aos_mute')==='1')return}catch(e){}
+  try{const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';if(trSes)u.voice=trSes;u.rate=1;u.pitch=1.15;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
+document.addEventListener('pointerdown',()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},{once:true});
 function wordsHTML(g){const S=app.S,nick=pid=>(S.players.find(p=>p.pid===pid)||{}).nick||'?';const rows=g.res.rows.slice().sort((a,b)=>b.pts-a.pts);
-  let body=`<h3>${g.round}. turun kelimeleri</h3><ul class="res">${rows.map(r=>`<li><b>${esc(nick(r.pid))}</b> · ${r.list.length} kelime · <b>+${r.pts}</b><div class="wd">${r.list.map(x=>`<span class="${x.u?'u':''}">${up(x.w)} ${x.v}</span>`).join('')||'<span>—</span>'}</div></li>`).join('')}</ul>
+  const dc=dalgaCumle(g);let body=(dc.length?`<div class="dalga">${dc.map(c=>'😜 '+esc(c)+'!').join('<br>')}</div>`:'')+`<h3>${g.round}. turun kelimeleri</h3><ul class="res">${rows.map(r=>`<li><b>${esc(nick(r.pid))}</b> · ${r.list.length} kelime · <b>+${r.pts}</b><div class="wd">${r.list.map(x=>`<span class="${x.u?'u':''}">${up(x.w)} ${x.v}</span>`).join('')||'<span>—</span>'}</div></li>`).join('')}</ul>
     <p class="ek-not">Yeşil kelimeleri yalnızca o kişi buldu (çift puan).</p>`;
   if(g.missed&&g.missed.length)body+=`<h3 style="margin-top:14px">Kimsenin bulamadıklarından</h3><div class="missed">${g.missed.map(w=>`<span>${up(w)}</span>`).join('')}</div>`;return body}
 function showRes(g){if(g.phase!=='result'||g.done){Ekran.turKapat();resShown=null;return}const key=app.S.gameId+'-'+g.round;const S=app.S,h=app.isHost();
@@ -143,7 +179,7 @@ function showRes(g){if(g.phase!=='result'||g.done){Ekran.turKapat();resShown=nul
   const rank=S.players.map(p=>({pid:p.pid,nick:p.nick,bot:p.bot,score:g.total[p.pid]||0})).sort((a,b)=>b.score-a.score);
   Ekran.tur({key,ust:`Tur ${g.round}/${g.rounds} bitti`,baslik:rank[0]?`Önde: ${rank[0].nick}`:'',ekHTML:wordsHTML(g),rank,gains,genelBaslik:'Toplam puan',mePid:app.pid,
     buton:h?{text:'Sonraki tur',onClick:()=>app.act('next')}:null,bekleText:'Oda sahibi sonraki turu başlatacak…'})}
-function finalInfo(api){const g=api.S.g;if(!g||!g.res)return{};return{birim:'toplam puan',ekHTML:wordsHTML(g)}}
+function finalInfo(api){const g=api.S.g;if(!g||!g.res)return{};const k=kazananSoz(g);return{birim:'toplam puan',ekHTML:(k?`<div class="dalga">👑 ${esc(k)}!</div>`:'')+wordsHTML(g)}}
 </script>
 <script src="../ortak/tamekran.js?v=1"></script>
 </body>

@@ -31,7 +31,7 @@ class Engine{
   reset(){this.on=false;this.phase='idle';this.round=0;this.grid=[];this.n=4;this.found={};this.total={};this.endsAt=0;this.res=null;this.allN=0;this.done=false;this.missed=[]}
   save(){const {api,all,...r}=this;return JSON.parse(JSON.stringify(r))}
   /* sözlük hazırsa tur hemen (senkron) kurulur; değilse (tarayıcı, ilk açılış) sözlük inene kadar 'wait' aşamasında beklenir */
-  start(pids,s){this.reset();this.on=true;this.s=s;pids.forEach(p=>this.total[p]=0);const r=this.newRound();if(r)return r.then(()=>this.api.publish());this.api.publish()}
+  start(pids,s){this.reset();this.on=true;this.s=s;this.dalga=!!s.dalga;this.p18=!!s.p18;pids.forEach(p=>this.total[p]=0);const r=this.newRound();if(r)return r.then(()=>this.api.publish());this.api.publish()}
   newRound(){this.round++;this.phase='wait';this.res=null;this.api.publish();if(!WORDS)return loadDict().then(()=>this.deal());this.deal()}
   deal(){const n=this.s.size,b=makeGrid(n);this.n=n;this.grid=b.g;this.all=new Set([...b.s].filter(w=>lenOk(this.s,w.length)));this.allN=this.all.size;this.found={};
     this.api.players.forEach(p=>this.found[p.pid]=[]);this.t0=Date.now()+2500;this.endsAt=this.t0+this.s.time*1000;this.phase='play'}
@@ -42,6 +42,8 @@ class Engine{
     this.res={rows};this.api.players.forEach(p=>p.score=this.total[p.pid]||0);
     if(this.round>=this.s.rounds){this.done=true;const rank=this.api.players.map(p=>({pid:p.pid,nick:p.nick,score:this.total[p.pid]||0})).sort((a,b)=>b.score-a.score);this.rank=rank;this.api.end(rank)}}
   onMsg(a,d,p,host,phase){if(phase!=='game')return;const A=this.api;
+    if(a==='dalga'&&host){this.dalga=!this.dalga;A.publish();return}
+    if(a==='p18'&&host){this.p18=!this.p18;A.publish();return}
     if(a==='word'&&this.phase==='play'){const w=low(String(d.w||'')).replace(/[^a-zçğıöşü]/g,'').slice(0,16);const f=this.found[p.pid]=this.found[p.pid]||[];
       let r='ok';if(Date.now()>this.endsAt+1500)r='time';else if(w.length<3)r='short';else if(!lenOk(this.s,w.length))r='len';else if(f.includes(w))r='dup';else if(!onGrid(this.grid,this.n,w))r='grid';else if(!WORDS||!isWord(w))r='dict';
       if(r==='ok'){f.push(w);A.publish()}A.note(p.pid,{w,r});return}
@@ -50,12 +52,12 @@ class Engine{
   migrate(o,n){for(const k of['found','total'])if(this[k][o]){this[k][n]=this[k][o];delete this[k][o]}}
   join(pid){this.found[pid]=this.found[pid]||[];this.total[pid]=this.total[pid]||0}
   tick(now){if(this.phase==='play'&&now>this.endsAt+1200){this.endRound();return true}if(this.phase==='play'&&!WORDS){loadDict().catch(()=>{})}return false}
-  pub(){if(!this.on)return null;return{lens:this.s&&this.s.lens,phase:this.phase,round:this.round,rounds:this.s&&this.s.rounds,n:this.n,grid:this.phase==='wait'?[]:this.grid,t0:this.t0,endsAt:this.endsAt,counts:Object.fromEntries(Object.entries(this.found).map(([k,v])=>[k,v.length])),allN:this.allN,res:this.res,missed:this.missed,total:this.total,done:this.done,rank:this.rank||null}}
+  pub(){if(!this.on)return null;return{lens:this.s&&this.s.lens,phase:this.phase,round:this.round,rounds:this.s&&this.s.rounds,n:this.n,grid:this.phase==='wait'?[]:this.grid,t0:this.t0,endsAt:this.endsAt,counts:Object.fromEntries(Object.entries(this.found).map(([k,v])=>[k,v.length])),allN:this.allN,res:this.res,missed:this.missed,total:this.total,done:this.done,rank:this.rank||null,dalga:!!this.dalga,p18:!!this.p18}}
   privFor(pid){return{words:(this.found[pid]||[]).slice()}}
 }
 
-const ayar={key:'kelime',sunucu:true,maxPlayers:12,minPlayers:1,defaults:{size:4,time:120,rounds:3,lens:[3,4,5,6,7,8,9,10]},
-  sanitize(s,o){const r={...o};if([4,5,6,7].includes(+s.size))r.size=+s.size;if([90,120,180].includes(+s.time))r.time=+s.time;if([1,3,5].includes(+s.rounds))r.rounds=+s.rounds;if(Array.isArray(s.lens)){const L=[...new Set(s.lens.map(Number))].filter(n=>LENS.includes(n)).sort((a,b)=>a-b);if(L.length)r.lens=L}return r}};
+const ayar={key:'kelime',sunucu:true,maxPlayers:12,minPlayers:1,defaults:{size:4,time:120,rounds:3,lens:[3,4,5,6,7,8,9,10],dalga:false,p18:false},
+  sanitize(s,o){const r={...o};if([4,5,6,7].includes(+s.size))r.size=+s.size;if([90,120,180].includes(+s.time))r.time=+s.time;if([1,3,5].includes(+s.rounds))r.rounds=+s.rounds;if(Array.isArray(s.lens)){const L=[...new Set(s.lens.map(Number))].filter(n=>LENS.includes(n)).sort((a,b)=>a-b);if(L.length)r.lens=L}if(typeof s.dalga==='boolean')r.dalga=s.dalga;if(typeof s.p18==='boolean')r.p18=s.p18&&!!(s.dalga??r.dalga);return r}};
 return {makeGrid,Engine,ayar,LENS,lensTxt,nbrs,PTS,up,low,loadDict};
 }
 if(typeof module==='object'&&module.exports)module.exports=(Oda,ek)=>motor(Oda,ek||{metin:[require('./sozluk.txt'),require('./ortak.txt')]});
