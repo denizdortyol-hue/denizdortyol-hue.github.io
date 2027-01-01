@@ -172,12 +172,20 @@ function addRecent(t){const g=gecmis();g[t]=Date.now();LS.set('cf_gecmis',g)}
 
 /* ================= ses ================= */
 function muted(){try{return localStorage.getItem('aos_mute')==='1'}catch(e){return false}}
-let AC=null;function peg(){if(muted())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const n=Math.floor(AC.sampleRate*.025),b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=3500;f.Q.value=2;g.gain.value=.8;s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
-function beep(f,d,v=.1,type='sine'){if(muted())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+/* ortak ses motoru: tek AudioContext; telefon durdurursa (kilit, bildirim, uygulama değişimi) ilk fırsatta yeniden açılır */
+window.AOS_AC=window.AOS_AC||(function(){let C=null;const K=window.AudioContext||window.webkitAudioContext;
+  function ac(){if(!K)return null;try{if(!C||C.state==='closed')C=new K();if(C.state!=='running')C.resume().catch(()=>{})}catch(e){}return C}
+  const wake=()=>{if(C&&C.state!=='running'){try{C.resume().catch(()=>{})}catch(e){}}};
+  ['pointerdown','touchend','keydown','click'].forEach(e=>document.addEventListener(e,()=>ac(),true));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});window.addEventListener('pageshow',wake);window.addEventListener('focus',wake);
+  setInterval(()=>{if(!document.hidden)wake()},4000);
+  return ac})();
+let AC=null;function peg(){if(muted())return;try{AC=(window.AOS_AC&&AOS_AC())||AC||new(window.AudioContext||window.webkitAudioContext)();const n=Math.floor(AC.sampleRate*.025),b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=3500;f.Q.value=2;g.gain.value=.8;s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
+function beep(f,d,v=.1,type='sine'){if(muted())return;try{AC=(window.AOS_AC&&AOS_AC())||AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const sDing=()=>{beep(880,.15);setTimeout(()=>beep(1320,.25),120)};
 const sBuzz=()=>beep(130,.4,.12,'sawtooth');
 /* "daaat": kısık trompet sesi. notalar: [başlangıç sn, süre sn, frekans, bitiş frekansı] */
-function daat(notalar,v=.3){if(muted())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();daatCal(AC,notalar,v)}catch(e){}}
+function daat(notalar,v=.3){if(muted())return;try{AC=(window.AOS_AC&&AOS_AC())||AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();daatCal(AC,notalar,v)}catch(e){}}
 function daatCal(A,notalar,v){const t0=A.currentTime+.02;for(const[bas,sure,f,son]of notalar){const t=t0+bas,b=t+sure,g=A.createGain(),lp=A.createBiquadFilter();
   lp.type='lowpass';lp.Q.value=4;lp.frequency.setValueAtTime(350,t);lp.frequency.linearRampToValueAtTime(1900,t+Math.min(.12,sure*.35));lp.frequency.linearRampToValueAtTime(600,b);
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.025);g.gain.setValueAtTime(v,Math.max(t+.03,b-.12));g.gain.linearRampToValueAtTime(.0001,b);lp.connect(g);g.connect(A.destination);
@@ -192,7 +200,7 @@ function alkisYap(A,sn){const R=A.sampleRate,n=Math.floor(R*sn),b=A.createBuffer
     for(const k of kisi)for(let t=k.f*sn*.25;t<sn-.05;t+=k.h*(.85+Math.random()*.3)){const i0=Math.floor(t*R),L=Math.floor(R*.028),x=t/sn,zarf=Math.min(1,x*8+.25)*(x>.6?Math.pow((1-x)/.4,1.3):1),r=.94,a1=2*r*Math.cos(k.w),a2=-r*r;let y1=0,y2=0;
       for(let i=0;i<L&&i0+i<n;i++){const y=(Math.random()*2-1)*Math.exp(-i/(R*.0045))+a1*y1+a2*y2;y2=y1;y1=y;d[i0+i]+=y*k.g*zarf*.05}}}
   return b}
-function sesAc(){if(muted())return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function sesAc(){if(muted())return null;try{AC=(window.AOS_AC&&AOS_AC())||AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
 function alkis(sn,v=.8){const A=sesAc();if(!A)return;try{const s=A.createBufferSource(),g=A.createGain();s.buffer=alkisB[sn]=alkisB[sn]||alkisYap(A,sn);g.gain.value=v;s.connect(g);g.connect(A.destination);s.start()}catch(e){}}
 /* ıslık: 0 = "fiyuv fiyuu", 1 = uzun tribün ıslığı */
 function islik(tur){const A=sesAc();if(A)try{islikCal(A,tur)}catch(e){}}

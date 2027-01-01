@@ -140,8 +140,16 @@ function genelHTML(kod,meNick,sekme){const t=odaTablo(kod),me=low(meNick);
 function sekmeBagla(root){root.querySelectorAll('[data-genel] .ek-sekme button').forEach(b=>b.onclick=()=>{const k=b.closest('[data-genel]');k.querySelectorAll('.ek-sekme button').forEach(x=>x.classList.toggle('on',x===b));k.querySelectorAll('[data-p]').forEach(p=>p.style.display=p.dataset.p===b.dataset.s?'':'none');LS.set('aos_ek_sekme',b.dataset.s)})}
 
 /* ---------- ses ve konfeti ---------- */
+/* ortak ses motoru: tek AudioContext; telefon durdurursa (kilit, bildirim, uygulama değişimi) ilk fırsatta yeniden açılır */
+window.AOS_AC=window.AOS_AC||(function(){let C=null;const K=window.AudioContext||window.webkitAudioContext;
+  function ac(){if(!K)return null;try{if(!C||C.state==='closed')C=new K();if(C.state!=='running')C.resume().catch(()=>{})}catch(e){}return C}
+  const wake=()=>{if(C&&C.state!=='running'){try{C.resume().catch(()=>{})}catch(e){}}};
+  ['pointerdown','touchend','keydown','click'].forEach(e=>document.addEventListener(e,()=>ac(),true));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});window.addEventListener('pageshow',wake);window.addEventListener('focus',wake);
+  setInterval(()=>{if(!document.hidden)wake()},4000);
+  return ac})();
 let AC=null;
-function ton(f,t0,d,v,type){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function ton(f,t0,d,v,type){try{AC=(window.AOS_AC&&AOS_AC())||AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
 function fanfar(){if(muted())return;[[523,0],[659,.14],[784,.28],[1047,.42]].forEach(([f,t])=>ton(f,t,.3,.11));[[784,.72],[1047,.72],[1319,.72]].forEach(([f,t])=>ton(f,t,1.1,.07));ton(392,.72,1.1,.06,'sine')}
 function konfeti(sure){const cv=document.getElementById('ek-konf')||(()=>{const c=document.createElement('canvas');c.id='ek-konf';document.body.appendChild(c);return c})();
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
