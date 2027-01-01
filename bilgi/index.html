@@ -93,6 +93,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
 <script src="../ortak/ikon.js?v=1"></script>
+<script src="../ortak/dalgases.js?v=1"></script>
 <script src="../ortak/sohbet.js?v=3"></script>
 <script src="../ortak/sunucu.js?v=1"></script>
 <script src="../ortak/ekran.js?v=1"></script>
@@ -114,7 +115,7 @@ const app=Oda.start({...M.ayar,title:'Aile Bilgi Yarışması',final:finalInfo,i
   settingsHTML:`<label class="f">Oyun türü</label><div class="seg" id="s-mode"><button data-v="klasik">🏅 Klasik</button><button data-v="turnuva">⚔️ Turnuva</button></div>
    <p class="mut" id="s-modeinfo" style="margin:6px 0 0;font-weight:700"></p>
    <div id="w-dalga"><label class="tog"><input type="checkbox" id="s-dalga"> 😜 Elenenle dalga geç: “Deniz malı elendi!” diye sesli söyler, kazananı da över</label>
-    <div id="w-p18"><label class="tog"><input type="checkbox" id="s-p18"> 🔞 +18 dalga: yalnızca küfürlü sözler</label></div></div>
+    <div id="w-p18"><label class="tog"><input type="checkbox" id="s-p18"> 🔞 +18 dalga: yalnızca küfürlü sözler <small style="opacity:.6;font-weight:600">· sesler: ElevenLabs</small></label></div></div>
    <div id="w-count"><label class="f">Soru sayısı</label><div class="seg" id="s-count"><button data-v="5">5</button><button data-v="10">10</button><button data-v="15">15</button><button data-v="20">20</button></div></div>
    <label class="f">Cevap süresi</label><div class="seg" id="s-time"><button data-v="10">10 sn</button><button data-v="20">20 sn</button><button data-v="30">30 sn</button></div>
    <label class="f">Konular</label><div class="seg" id="s-cats" style="flex-wrap:wrap">${ALLC.map(c=>`<button data-c="${c}" style="flex:0 1 auto">${Q_CATS[c]}</button>`).join('')}</div>
@@ -220,7 +221,8 @@ function dalgaGec(S,g,rev,nm){const box=$('#g-dalga');const L=rev&&g.mode==='tur
 let trSes=null;
 function sesSec(){try{const v=speechSynthesis.getVoices();trSes=v.find(x=>/^tr(-|_|$)/i.test(x.lang))||null}catch(e){}}
 try{sesSec();speechSynthesis.onvoiceschanged=sesSec}catch(e){}
-function konus(t){if(!('speechSynthesis'in window))return;try{if(localStorage.getItem('aos_mute')==='1')return}catch(e){}
+function konus(t){if(window.DalgaSes){DalgaSes.soyle(t,trKonus);return}trKonus(t)}
+function trKonus(t){if(!('speechSynthesis'in window))return;try{if(localStorage.getItem('aos_mute')==='1')return}catch(e){}
   try{const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';if(trSes)u.voice=trSes;u.rate=1;u.pitch=1.15;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
 /* iPhone'da ses ancak bir dokunuştan sonra açılır */
 document.addEventListener('pointerdown',()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},{once:true});

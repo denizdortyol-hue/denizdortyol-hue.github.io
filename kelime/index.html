@@ -77,6 +77,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
 <script src="../ortak/ikon.js?v=1"></script>
+<script src="../ortak/dalgases.js?v=1"></script>
 <script src="../ortak/sohbet.js?v=3"></script>
 <script src="../ortak/sunucu.js?v=1"></script>
 <script src="../ortak/ekran.js?v=1"></script>
@@ -95,7 +96,7 @@ const app=Oda.start({...M.ayar,title:'Kelime Avı',final:a=>finalInfo(a),icon:IK
     <label class="f">Sayılan kelimeler</label><div class="seg" id="s-lens">${LENS.map(n=>`<button data-v="${n}">${n===10?'10+':n}</button>`).join('')}</div>
     <p class="mut" style="margin:6px 0 0;font-weight:700;font-size:14px">Kapattığın uzunluktaki kelimeler kabul edilmez, puan almaz. En az bir uzunluk açık kalır.</p>
     <div id="w-dalga"><label class="tog"><input type="checkbox" id="s-dalga"> 😜 Sonuncuyla dalga geç: her tur sonunda “Deniz malı sonuncu oldu!” diye sesli söyler, sonunda kazananı över</label>
-      <div id="w-p18"><label class="tog"><input type="checkbox" id="s-p18"> 🔞 +18 dalga: yalnızca küfürlü sözler</label></div></div>
+      <div id="w-p18"><label class="tog"><input type="checkbox" id="s-p18"> 🔞 +18 dalga: yalnızca küfürlü sözler <small style="opacity:.6;font-weight:600">· sesler: ElevenLabs</small></label></div></div>
     <p class="mut" style="margin:8px 0 0;font-weight:700;font-size:14px">Puan: 3-4 harf 1 · 5 harf 2 · 6 harf 3 · 7 harf 5 · 8+ harf 11. Kimsenin bulamadığı kelime çift puan.</p>`,
   showSettings(s){for(const k of['size','time','rounds'])document.querySelectorAll('#s-'+k+' button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s[k]));const L=Array.isArray(s.lens)?s.lens:LENS;document.querySelectorAll('#s-lens button').forEach(b=>b.classList.toggle('on',L.includes(+b.dataset.v)));$('#s-dalga').checked=!!s.dalga;$('#s-p18').checked=!!s.p18;$('#w-p18').style.display=s.dalga?'':'none'},
   onNote(d){const el=$('#g-word');const M={ok:'',dup:'Bunu zaten buldun',short:'En az 3 harf',len:`${[...(d.w||'')].length} harfli kelimeler bu oyunda kapalı`,grid:'Tabloda yok',dict:'Sözlükte yok',time:'Süre doldu'};
@@ -166,7 +167,8 @@ function dalgaOku(g){if(g.phase!=='result'){return}const key=app.S.gameId+'-'+g.
 let trSes=null;
 function sesSec(){try{const v=speechSynthesis.getVoices();trSes=v.find(x=>/^tr(-|_|$)/i.test(x.lang))||null}catch(e){}}
 try{sesSec();speechSynthesis.onvoiceschanged=sesSec}catch(e){}
-function konus(t){if(!('speechSynthesis'in window))return;try{if(localStorage.getItem('aos_mute')==='1')return}catch(e){}
+function konus(t){if(window.DalgaSes){DalgaSes.soyle(t,trKonus);return}trKonus(t)}
+function trKonus(t){if(!('speechSynthesis'in window))return;try{if(localStorage.getItem('aos_mute')==='1')return}catch(e){}
   try{const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';if(trSes)u.voice=trSes;u.rate=1;u.pitch=1.15;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
 document.addEventListener('pointerdown',()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},{once:true});
 function wordsHTML(g){const S=app.S,nick=pid=>(S.players.find(p=>p.pid===pid)||{}).nick||'?';const rows=g.res.rows.slice().sort((a,b)=>b.pts-a.pts);

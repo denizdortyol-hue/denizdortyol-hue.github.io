@@ -388,6 +388,7 @@ function dalgaBtn(){const bd=$('#b-dalga'),b18=$('#b-p18');if(!bd||!S||!S.settin
 let trSes=null;
 function sesSec(){try{const v=speechSynthesis.getVoices();trSes=v.find(x=>/^tr(-|_|$)/i.test(x.lang))||null}catch(e){}}
 try{sesSec();speechSynthesis.onvoiceschanged=sesSec}catch(e){}
-function konus(t){if(!('speechSynthesis'in window))return;try{if(localStorage.getItem('aos_mute')==='1')return}catch(e){}
+function konus(t){if(window.DalgaSes){DalgaSes.soyle(t,trKonus);return}trKonus(t)}
+function trKonus(t){if(!('speechSynthesis'in window))return;try{if(localStorage.getItem('aos_mute')==='1')return}catch(e){}
   try{const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';if(trSes)u.voice=trSes;u.rate=1;u.pitch=1.15;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
 document.addEventListener('pointerdown',()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},{once:true});
