@@ -52,7 +52,7 @@ class Host{
     if(m.t==='settings'&&host&&st.phase==='lobby'){const s=st.settings;
       if([3,4,5,7].includes(m.rounds))s.rounds=m.rounds;if([100,250,500].includes(m.vowel))s.vowel=m.vowel;
       if(Array.isArray(m.cats)){const c=m.cats.filter(x=>PUZ_CATS[x]);s.cats=c}
-      if(typeof m.timer==='boolean')s.timer=m.timer;if(typeof m.pres==='boolean')this.P(this.pid).pres=m.pres;this.publish();return}
+      if(typeof m.timer==='boolean')s.timer=m.timer;if(typeof m.dalga==='boolean')s.dalga=m.dalga;if(typeof m.p18==='boolean')s.p18=m.p18&&!!s.dalga;if(typeof m.pres==='boolean')this.P(this.pid).pres=m.pres;this.publish();return}
     if(m.t==='addpz'){const txt=normPuzzle(m.text),cat=clean(m.cat,24)||'Aileden';
       if(!/[A-ZÇĞİÖŞÜ]/.test(txt)||!wrapRows(txt)){this.net.to(m.pid,{t:'pzok',ok:false});return}
       if(this.custom.filter(x=>x.author===m.pid).length>=10)return;
@@ -61,6 +61,8 @@ class Host{
     if(m.t==='clrpz'){this.custom=this.custom.filter(x=>x.author!==m.pid);this.queue=this.queue.filter(x=>x.author!==m.pid);delete st.pz[m.pid];this.net.to(m.pid,{t:'pzok',ok:true,n:0,clr:true});this.publish();return}
     if(m.t==='kick'&&host&&m.who!==this.pid){st.players=st.players.filter(x=>x.pid!==m.who);this.net.to(m.who,{t:'kicked'});if(st.turn===m.who)this.nextTurn();this.publish();return}
     if(m.t==='start'&&host&&st.phase==='lobby'){if(!st.players.some(x=>!x.pres))return;if(this.net.server){const n=Date.now();this.eski=Object.assign({},m.gecmis);for(const x of Array.isArray(m.recent)?m.recent.slice(-300):[])if(typeof x==='string'&&!this.eski[x])this.eski[x]=n-TEKRAR/2}this.startGame();return}
+    if(m.t==='dalga'&&host){st.settings.dalga=!st.settings.dalga;if(!st.settings.dalga)st.settings.p18=false;this.publish();return}
+    if(m.t==='p18'&&host&&st.settings.dalga){st.settings.p18=!st.settings.p18;this.publish();return}
     if(m.t==='next'&&host&&st.phase==='roundEnd'){this.nextRound();return}
     if(m.t==='endnow'&&host&&(st.phase==='play'||st.phase==='roundEnd')){this.final();return}
     if(m.t==='lobby'&&host&&st.phase==='final'){st.phase='lobby';st.players.forEach(x=>{x.score=0;x.round=0});st.round=0;st.log='';this.publish();return}
@@ -94,7 +96,7 @@ class Host{
   allOpen(){return![...this.answer].some(c=>isL(c)&&!this.st.used.includes(c))}
   refreshBoard(full){const st=this.st;st.board=wrapRows(this.answer).map(r=>[...r].map(c=>!isL(c)||full||st.used.includes(c)?c:'_').join(''));st.consLeft=this.consLeft();st.vowLeft=this.vowLeft()}
   resolveSpin(idx){const st=this.st;if(st.phase!=='play'||st.step!=='spinning')return;const p=this.P(st.turn),v=WHEEL[idx];
-    if(v==='İFLAS'){const lost=p?p.round:0;if(p)p.round=0;this.log(`İFLAS! ${p?.nick||''} ${lost?lost+' puanını kaybetti':'şanssız'}. Sıra değişti.`);st.lastHit={bust:true,id:st.logId};this.nextTurn()}
+    if(v==='İFLAS'){const lost=p?p.round:0;if(p)p.round=0;this.log(`İFLAS! ${p?.nick||''} ${lost?lost+' puanını kaybetti':'şanssız'}. Sıra değişti.`);st.lastHit={bust:true,id:st.logId,pid:p?p.pid:null,lost};this.nextTurn()}
     else if(v==='PAS'){this.log(`PAS! Sıra değişti.`);st.lastHit={pas:true,id:st.logId};this.nextTurn()}
     else{st.wedge=v;st.step='consonant';st.deadline=this.dl(CONS_MS);this.log(`${v} puan! ${p?.nick||''} bir ünsüz harf seçsin.`)}
     this.publish()}

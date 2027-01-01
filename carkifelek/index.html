@@ -170,6 +170,9 @@ h3.h{font-size:24px;margin-bottom:10px}
 .hist{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 .hist li{background:#f7f5fb;border-radius:12px;padding:8px 12px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
 .solvebox{display:none;margin-top:10px}.solvebox.on{display:block}
+.dalga{margin:0 0 12px;text-align:center;font:800 20px/1.25 Fraunces,Georgia,serif;color:#fbf5e9;background:rgba(138,50,66,.78);border:2px solid rgba(251,245,233,.35);border-radius:18px;padding:12px 14px;animation:dlg .5s ease}@keyframes dlg{0%{transform:scale(.7) rotate(-4deg);opacity:0}60%{transform:scale(1.06) rotate(1deg)}}
+#hostbar .btn.on{background:#8a3242;color:#fbf5e9}
+.dlgpop{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:60;max-width:88vw;width:max-content;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.35);transition:opacity .4s}
 </style>
 </head>
 <body>
@@ -229,6 +232,8 @@ h3.h{font-size:24px;margin-bottom:10px}
       <label class="f">Sesli harf fiyatı</label>
       <div class="seg" id="l-vowel"><button data-v="100">100</button><button data-v="250">250</button><button data-v="500">500</button></div>
       <label class="tog"><input type="checkbox" id="l-timer" checked> Süre sınırı (hamle başına 30 sn)</label>
+      <div id="w-dalga"><label class="tog"><input type="checkbox" id="l-dalga"> 😜 Dalga geç: İFLAS'ta ve her bulmaca sonunda sonuncuyla sesli dalga geçer, sonunda kazananı över</label>
+      <div id="w-p18" style="display:none"><label class="tog"><input type="checkbox" id="l-p18"> 🔞 +18 dalga: yalnızca küfürlü sözler</label></div></div>
       <label class="tog"><input type="checkbox" id="l-pres"> Ben sunucuyum, oynamayacağım</label>
     </div>
     <p class="mut" id="l-guestnote" style="display:none;margin:0">Ayarları oda sahibi seçiyor.</p>
@@ -271,6 +276,7 @@ h3.h{font-size:24px;margin-bottom:10px}
   <div class="fx" id="fx"><button>😂</button><button>👏</button><button>😱</button><button>🔥</button><button>🤔</button><button>❤️</button></div>
   <div class="row" id="hostbar" style="margin-top:16px;display:none">
     <button class="btn sm ghost" id="b-pass">Sırayı geç</button>
+    <button class="btn sm ghost" id="b-dalga"></button><button class="btn sm ghost" id="b-p18" style="display:none"></button>
     <button class="btn sm ghost" id="b-endnow">Oyunu bitir</button>
   </div>
 </section>

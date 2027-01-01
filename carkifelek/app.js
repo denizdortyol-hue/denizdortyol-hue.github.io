@@ -216,7 +216,7 @@ async function copy(t){try{await navigator.clipboard.writeText(t);toast('Link ko
 
 let lastPhase=null,lastLog=-1,lastBoard=null,wheelAngle=0,spinAnim=null,lastSpin=0,lastRoundShown=null;
 function render(prev){if(!S||!sess)return;const bl=$('#b-leave');if(bl)bl.textContent=isHost()?'Odayı kapat':'Odadan ayrıl';const ph=S.phase;$('#hostpin').style.display=H?'':'none';if(isHost()||ph==='play')keepAwake();
-  $('#hostbar').style.display=isHost()&&ph==='play'?'flex':'none';
+  $('#hostbar').style.display=isHost()&&ph==='play'?'flex':'none';dalgaBtn();
   if(ph==='lobby'){show2('s-lobby');renderLobby()}
   else if(ph==='play'||ph==='roundEnd'){show2('s-play');renderPlay(prev);renderRound()}
   else if(ph==='final'){if(!$('#s-play').classList.contains('on')){show('s-play');try{renderPlay(prev)}catch(e){}}renderFinal()}
@@ -226,11 +226,12 @@ function show2(id){if(!$('#'+id).classList.contains('on'))show(id)}
 
 /* lobi */
 const catsEl=$('#l-cats');catsEl.innerHTML=Object.entries(PUZ_CATS).map(([k,v])=>`<button data-c="${k}">${v}</button>`).join('');
-function curSettings(){return{rounds:+($('#l-rounds button.on')?.dataset.v||4),vowel:+($('#l-vowel button.on')?.dataset.v||250),cats:[...document.querySelectorAll('#l-cats button.on')].map(b=>b.dataset.c),timer:$('#l-timer').checked,pres:$('#l-pres').checked}}
+function curSettings(){return{rounds:+($('#l-rounds button.on')?.dataset.v||4),vowel:+($('#l-vowel button.on')?.dataset.v||250),cats:[...document.querySelectorAll('#l-cats button.on')].map(b=>b.dataset.c),timer:$('#l-timer').checked,pres:$('#l-pres').checked,dalga:$('#l-dalga').checked,p18:$('#l-dalga').checked&&$('#l-p18').checked}}
 function sendSettings(){if(isHost())send('settings',curSettings())}
 document.querySelectorAll('#l-rounds button,#l-vowel button').forEach(b=>b.addEventListener('click',()=>{b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));sendSettings()}));
 catsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.classList.toggle('on');if(!catsEl.querySelector('.on'))b.classList.add('on');sendSettings()});
-$('#l-timer').addEventListener('change',sendSettings);$('#l-pres').addEventListener('change',sendSettings);
+$('#l-timer').addEventListener('change',sendSettings);$('#l-dalga').addEventListener('change',()=>{if($('#l-dalga').checked)konus('Dalga modu açık');$('#w-p18').style.display=$('#l-dalga').checked?'':'none';sendSettings()});$('#l-p18').addEventListener('change',sendSettings);
+$('#b-dalga').addEventListener('click',()=>{if(S&&!S.settings.dalga)konus('Dalga modu açık');send('dalga')});$('#b-p18').addEventListener('click',()=>send('p18'));$('#l-pres').addEventListener('change',sendSettings);
 $('#b-start').addEventListener('click',()=>send('start',sess&&sess.ws?{recent:Object.entries(gecmis()).sort((a,b)=>a[1]-b[1]).slice(-300).map(x=>x[0])}:{}));
 $('#b-leave').addEventListener('click',leaveRoom);
 document.addEventListener('click',e=>{const a=e.target.closest('a.home');if(!a||!sess||!S)return;if(sess.ws){send('bye');return}if(isHost()){e.preventDefault();if(confirm('Oyun Salonuna dönersen oda kapanır. Kapatılsın mı?')){H.close();setTimeout(()=>location.href='../',300)}}else send('bye')},true);
@@ -256,7 +257,7 @@ function renderLobby(){const host=isHost(),s=S.settings;renderMine();
   document.querySelectorAll('#l-rounds button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.rounds));
   document.querySelectorAll('#l-vowel button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.vowel));
   document.querySelectorAll('#l-cats button').forEach(b=>b.classList.toggle('on',s.cats.includes(b.dataset.c)));
-  $('#l-timer').checked=s.timer;$('#l-pres').checked=!!S.players.find(p=>p.pid===S.hostPid)?.pres;
+  $('#l-timer').checked=s.timer;$('#l-dalga').checked=!!s.dalga;$('#l-p18').checked=!!s.p18;$('#w-p18').style.display=s.dalga?'':'none';$('#l-pres').checked=!!S.players.find(p=>p.pid===S.hostPid)?.pres;
   const pzn=Object.values(S.pz).reduce((a,b)=>a+b,0);
   $('#l-summary').textContent=`${s.rounds} bulmaca · sesli harf ${s.vowel} · ${s.timer?'süreli':'süresiz'} · ${s.cats.map(c=>PUZ_CATS[c]).join(', ')}${pzn?` · ailenin yazdığı ${pzn} bulmaca`:''}`;
   $('#b-start').style.display=host?'':'none';$('#b-start').disabled=!real.length;$('#b-start').textContent=real.length<2?'Oyunu başlat (tek kişi de olur)':'Oyunu başlat';
@@ -287,7 +288,7 @@ function renderPlay(prev){const me=S.players.find(p=>p.pid===sess.pid)||{},cur=S
   const cc=$('#pstrip .cur');if(cc&&S.logId!==lastLog)cc.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
   /* duyuru */
   if(S.logId!==lastLog){const lg=$('#log');lg.textContent=S.log;lg.classList.remove('big');void lg.offsetWidth;lg.classList.add('big');
-    if(lastLog>=0&&S.lastHit&&S.lastHit.id===S.logId){if(S.lastHit.L)sDing();else if(S.lastHit.bust)sIflas();else if(S.lastHit.pas)sPas();else if(S.lastHit.miss)sBuzz()}
+    if(lastLog>=0&&S.lastHit&&S.lastHit.id===S.logId){if(S.lastHit.L)sDing();else if(S.lastHit.bust){sIflas();dalgaIflas(S.lastHit)}else if(S.lastHit.pas)sPas();else if(S.lastHit.miss)sBuzz()}
     if(lastLog>=0&&mine&&prev&&prev.turn!==S.turn&&S.step==='choose'){beep(660,.12);if(navigator.vibrate)navigator.vibrate(120)}
     lastLog=S.logId}
   /* çark */
@@ -335,18 +336,18 @@ function renderRound(){if(S.phase!=='roundEnd'||!S.solved){return}
   const P=S.players.filter(p=>!p.pres).slice().sort((a,b)=>b.score-a.score).map(p=>({pid:p.pid,nick:p.nick,score:p.score}));
   const last=S.round>=S.settings.rounds;
   Ekran.tur({key,ust:`Bulmaca ${S.round}/${S.settings.rounds} çözüldü`,baslik:s.by===sess.pid?'Bulmacayı sen çözdün!':`${s.nick} çözdü!`,alt:`+${s.earned} puan kazandı`,
-    ekHTML:`<div class="mut" style="font-weight:800;text-align:center">${esc(s.cat)}</div><div class="solved" style="text-align:center">${esc(s.text)}</div>`,
+    ekHTML:dalgaKutu(dalgaSon())+`<div class="mut" style="font-weight:800;text-align:center">${esc(s.cat)}</div><div class="solved" style="text-align:center">${esc(s.text)}</div>`,
     rank:P,gains:s.gains||{},genelBaslik:'Toplam puan',mePid:sess.pid,gecikme:1400,
     buton:isHost()?{text:last?'Sonuçları göster':'Sonraki bulmaca',onClick:()=>send('next')}:null,bekleText:'Oda sahibi sonraki bulmacayı açacak…'});
-  if(lastRoundShown!==key){lastRoundShown=key;setTimeout(()=>{if(S.phase==='roundEnd'){sWin();alkis(2.4,.5);setTimeout(()=>islik(0),500);if(s.by===sess.pid)confetti()}},1400)}}
+  if(lastRoundShown!==key){lastRoundShown=key;setTimeout(()=>{if(S.phase==='roundEnd'){sWin();alkis(2.4,.5);setTimeout(()=>islik(0),500);if(s.by===sess.pid)confetti();const dc=dalgaSon();if(dc.length)setTimeout(()=>dc.forEach(konus),1900)}},1400)}}
 $('#b-pass').addEventListener('click',()=>send('pass'));
 $('#b-endnow').addEventListener('click',()=>{if(confirm('Oyun şimdi bitirilsin mi?'))send('endnow')});
 
 /* final */
 function renderFinal(){const R=(S.ranked||[]).map(p=>({...p}));if(!R.length)return;const ilk=lastFinal!==S.gameId;lastFinal=S.gameId;
-  Ekran.kutla({oyun:'Çarkıfelek',kod:S.code,gameId:S.gameId,mePid:sess.pid,meNick:sess.nick,rank:R,birim:'puan',host:isHost(),gecikme:600,
+  Ekran.kutla({oyun:'Çarkıfelek',kod:S.code,gameId:S.gameId,mePid:sess.pid,meNick:sess.nick,rank:R,birim:'puan',host:isHost(),gecikme:600,ekHTML:kazananSoz()?`<div class="dalga" style="margin:0">👑 ${esc(kazananSoz())}!</div>`:'',
     onAgain:()=>send('lobby'),onLeave:leaveRoom});
-  if(ilk){setTimeout(kutlama,600);saveGame()}}
+  if(ilk){setTimeout(kutlama,600);saveGame();const k=kazananSoz();if(k)setTimeout(()=>konus(k),2600)}}
 let lastFinal=null;
 function saveGame(){if(!S.gameId||!S.ranked||!S.ranked.length)return;const g=LS.get('cf_games',[]);if(g.some(x=>x.id===S.gameId))return;g.unshift({id:S.gameId,at:Date.now(),r:S.ranked.map(x=>[x.nick,x.score])});LS.set('cf_games',g.slice(0,50));renderHist();if(window.Salon){const m=S.players.find(p=>p.pid===sess.pid),n=Salon.add({i:S.gameId,g:'cark',t:Date.now(),p:S.ranked.map(x=>[x.nick,x.score])},m?m.nick:'');if(n)setTimeout(()=>toast(n.win?`🏆 Aile Ligi: +${n.pt} puan!`:`Aile Ligi: +${n.pt} puan`),2600)}}
 function renderHist(){const g=LS.get('cf_games',[]);if(!g.length){$('#histCard').style.display='none';return}const w={};g.forEach(x=>{const n=x.r[0]&&x.r[0][0];if(n)w[n]=(w[n]||0)+1});
@@ -360,3 +361,33 @@ if(window.Sohbet)Sohbet.init({send:d=>{if(topics&&sess)pub(topics.fx,Object.assi
 function confetti(){const cv=$('#confetti'),c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const ps=Array.from({length:150},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.6,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6,s:6+Math.random()*6,c:['#ffc93c','#fff','#1fae6a','#2f6fe0','#e23a4f'][Math.floor(Math.random()*5)]}));let t=0;(function f(){t++;c.clearRect(0,0,cv.width,cv.height);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.r+=.1;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore()}if(t<260)requestAnimationFrame(f);else c.clearRect(0,0,cv.width,cv.height)})()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S){wlk=null;keepAwake()}});
 if(qp.get('debug'))window.__cf={get S(){return S},get H(){return H},send};
+
+/* dalga modu: oda sahibi açar. İFLAS'a düşenle, her bulmaca sonunda toplamda sonuncu olanla sesli dalga geçilir; oyun sonunda kazanan övülür.
+   Sözler her oyunda karışık sırayla gelir; her telefonda aynı söz çıkar. */
+const DALGA_IF=[n=>`${n} malı iflas etti`,n=>`${n} aptalı yine iflas etti`,n=>`Batık ${n} iflas etti`,n=>`${n} saftiriği parasını çarka yedirdi`,n=>`${n} öküzü iflas etti`,n=>`Beceriksiz ${n} iflas etti`,n=>`${n} şaşkını her şeyi kaybetti`,n=>`${n} sersemi iflasa çevirdi`];
+const DALGA_IF18=[n=>`${n} sikiği iflas etti`,n=>`${n} amcığı yine iflas etti`,n=>`${n} götü parasını çarka yedirdi`,n=>`${n} puştu iflas etti`];
+const DALGA=[n=>`${n} malı sonuncu`,n=>`${n} aptalı en dipte`,n=>`${n} salağı harfleri bile okuyamıyor`,n=>`${n} öküzü yine sonuncu`,n=>`saf ${n} sonuncu kaldı`,
+  n=>`${n} saftiriği çarkı bile çeviremiyor`,n=>`${n} cahili alfabeyi unuttu`,n=>`${n} sersemi sonuncu`,n=>`${n} budalası bulmacadan anlamıyor`,n=>`${n} ahmağı en dipte`,n=>`${n} şaşkını sesli harf satın almayı bilmiyor`];
+const DALGA18=[n=>`${n} sikiği sonuncu`,n=>`${n} amcığı en dipte`,n=>`${n} götü yine sonuncu`,n=>`${n} puştu bulmacadan anlamıyor`];
+const KAZAN=[n=>`Çarkın efendisi ${n} kazandı`,n=>`Dünyanın en zeki insanı olan ${n} kazandı`,n=>`Yüce hünkârımız ${n} kazandı`,n=>`Destur! ${n} hazretleri kazandı. Selam durun`,
+  n=>`Ayağa kalkın! Tartışmasız şampiyon ${n} kazandı`,n=>`Çark bile ${n} önünde eğildi. ${n} kazandı`,n=>`Bulmaca dahisi ${n} yine kazandı, siz hâlâ harf arayın`];
+const KAZAN18=[n=>`${n} kazandı. Bokunu yiyin cahiller`,n=>`Destur! ${n} hazretleri kazandı. Selam durun koduğumunun cahilleri`,
+  n=>`${n} kazandı. Gidin bir kitap okuyun eşşoğlueşşekler`,n=>`${n} kazandı. Geri kalanınız siktirin gidin`,n=>`Yüce ${n} kazandı. Hepiniz götünüzle düşünüyorsunuz`];
+function dalgaSira(seed,len){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}const a=[...Array(len).keys()];for(let i=a.length-1;i>0;i--){h=Math.imul(h^(h>>>15),2246822507)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const dOn=()=>S&&S.settings&&S.settings.dalga,d18=()=>!!(S&&S.settings&&S.settings.p18),dNick=pid=>(S.players.find(p=>p.pid===pid)||{}).nick||'?';
+const dalgaKutu=L=>L.length?`<div class="dalga">${L.map(c=>'😜 '+esc(c)+'!').join('<br>')}</div>`:'';
+/* bulmaca sonunda toplamda sonuncular (beraberlikte en çok ikisi; herkes eşitse kimse) */
+function dalgaSon(){if(!dOn()||S.phase!=='roundEnd')return[];const P=S.players.filter(p=>!p.pres);if(P.length<2)return[];const min=Math.min(...P.map(p=>p.score));if(P.every(p=>p.score===min))return[];
+  const L=d18()?DALGA18:DALGA,sira=dalgaSira(S.gameId,L.length);return P.filter(p=>p.score===min).slice(0,2).map((p,j)=>L[sira[(S.round-1+j)%sira.length]](p.nick))}
+let ifN=0;
+function dalgaIflas(h){if(!dOn()||!h.pid)return;const L=d18()?DALGA_IF18:DALGA_IF,c=L[dalgaSira(S.gameId+'i',L.length)[(h.id||ifN++)%L.length]](dNick(h.pid));
+  let d=$('#dlgpop');if(!d){d=document.createElement('div');d.id='dlgpop';d.className='dalga dlgpop';document.body.appendChild(d)}d.textContent='😜 '+c+'!';d.style.opacity='1';d.style.display='';clearTimeout(d._t);d._t=setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.style.display='none',400)},3200);setTimeout(()=>konus(c),700)}
+function kazananSoz(){if(!dOn()||!S.ranked||S.ranked.length<2)return null;const L=d18()?KAZAN18:KAZAN;return L[dalgaSira(S.gameId+'k',L.length)[0]](S.ranked[0].nick||'?')}
+function dalgaBtn(){const bd=$('#b-dalga'),b18=$('#b-p18');if(!bd||!S||!S.settings)return;bd.textContent=S.settings.dalga?'😜 Dalga: açık':'😐 Dalga: kapalı';bd.classList.toggle('on',!!S.settings.dalga);b18.style.display=S.settings.dalga?'':'none';b18.textContent=S.settings.p18?'🔞 +18: açık':'🔞 +18: kapalı';b18.classList.toggle('on',!!S.settings.p18)}
+/* sesli söyleme (telefonun Türkçe sesiyle) */
+let trSes=null;
+function sesSec(){try{const v=speechSynthesis.getVoices();trSes=v.find(x=>/^tr(-|_|$)/i.test(x.lang))||null}catch(e){}}
+try{sesSec();speechSynthesis.onvoiceschanged=sesSec}catch(e){}
+function konus(t){if(!('speechSynthesis'in window))return;try{if(localStorage.getItem('aos_mute')==='1')return}catch(e){}
+  try{const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';if(trSes)u.voice=trSes;u.rate=1;u.pitch=1.15;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
+document.addEventListener('pointerdown',()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},{once:true});
